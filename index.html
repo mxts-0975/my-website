@@ -1,0 +1,3132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>工程清单报价小程序</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  :root{
+    --primary:#2563eb; --primary-d:#1d4ed8; --bg:#f4f6f9; --card:#ffffff;
+    --line:#e5e7eb; --text:#1f2937; --muted:#6b7280; --danger:#ef4444;
+    --ok:#16a34a; --warn:#f59e0b; --radius:14px;
+  }
+  body{ font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); padding-bottom:80px; font-size:14px; }
+  .app{ max-width:900px; margin:0 auto; padding:12px; }
+
+  /* 顶部 */
+  header{ background:linear-gradient(135deg,#2563eb,#3b82f6); color:#fff; padding:16px;
+    border-radius:0 0 18px 18px; position:sticky; top:0; z-index:20; box-shadow:0 4px 14px rgba(37,99,235,.25); }
+  header h1{ font-size:18px; font-weight:600; display:flex; align-items:center; gap:8px;}
+  header p{ font-size:12px; opacity:.9; margin-top:4px; }
+
+  .card{ background:var(--card); border-radius:var(--radius); padding:14px; margin-top:12px;
+    box-shadow:0 1px 4px rgba(0,0,0,.05); }
+  .card h2{ font-size:15px; margin-bottom:10px; display:flex; align-items:center; gap:6px;
+    border-left:4px solid var(--primary); padding-left:8px; }
+
+  label{ font-size:12px; color:var(--muted); display:block; margin:8px 0 4px; }
+  input,select,textarea{ width:100%; padding:9px 10px; border:1px solid var(--line);
+    border-radius:9px; font-size:14px; background:#fbfcfe; outline:none; transition:.2s; }
+  input:focus,select:focus,textarea:focus{ border-color:var(--primary); background:#fff;
+    box-shadow:0 0 0 3px rgba(37,99,235,.1); }
+  .row{ display:flex; gap:8px; flex-wrap:wrap; }
+  .row>div{ flex:1; min-width:120px; }
+
+  button{ border:none; border-radius:9px; padding:9px 14px; font-size:14px; cursor:pointer;
+    transition:.2s; font-weight:500; }
+  .btn{ background:var(--primary); color:#fff; }
+  .btn:active{ background:var(--primary-d); transform:scale(.98); }
+  .btn-o{ background:#fff; color:var(--primary); border:1px solid var(--primary); }
+  .btn-g{ background:#f3f4f6; color:#374151; }
+  .btn-d{ background:#fee2e2; color:var(--danger); }
+  .btn-s{ padding:6px 10px; font-size:12px; }
+  .btns{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+
+  /* 清单表格 */
+  .list-head,.item{ display:grid; grid-template-columns: 24px 1fr 1fr 52px 52px 58px 58px 38px 38px 32px;
+    gap:5px; align-items:center; }
+  .list-head{ font-size:11px; color:var(--muted); padding:6px 4px; border-bottom:1px solid var(--line);
+    font-weight:600; }
+  .item{ padding:7px 4px; border-bottom:1px dashed var(--line); }
+  .item input,.item select{ padding:6px 5px; font-size:13px; text-align:center; }
+  .item .name{ text-align:left; }
+  .item .idx{ text-align:center; font-size:12px; color:var(--muted); }
+  .item .amt{ font-weight:600; color:var(--primary); text-align:right; font-size:13px;}
+  .del{ background:none; color:var(--danger); font-size:18px; padding:0; line-height:1; }
+
+  /* 分组 */
+  .group-title{ display:flex; align-items:center; gap:6px; margin:12px 0 4px; font-weight:600; font-size:13px; color:#374151;}
+  .group-title input{ width:auto; flex:1; font-weight:600; }
+
+  /* 汇总 */
+  .sum-row{ display:flex; justify-content:space-between; padding:7px 0; font-size:14px; }
+  .sum-row b{ font-weight:600; }
+  .sum-row.total{ border-top:2px solid var(--primary); margin-top:6px; padding-top:10px;
+    font-size:17px; color:var(--primary); }
+  .sum-row.total b{ font-size:20px; }
+  .rate-box{ display:flex; align-items:center; gap:8px; }
+  .rate-box input{ width:80px; text-align:center; }
+
+  /* 底部Tab */
+  .tabbar{ position:fixed; bottom:0; left:0; right:0; background:#fff; display:flex;
+    border-top:1px solid var(--line); padding:6px 0 max(6px,env(safe-area-inset-bottom));
+    z-index:30; box-shadow:0 -2px 8px rgba(0,0,0,.04); }
+  .tabbar button{ flex:1; background:none; color:var(--muted); font-size:11px; padding:4px 0;
+    display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .tabbar button .ico{ font-size:20px; }
+  .tabbar button.on{ color:var(--primary); font-weight:600; }
+
+  .page{ display:none; } .page.on{ display:block; }
+  .hint{ font-size:11px; color:var(--muted); margin-top:6px; line-height:1.6; }
+  .empty{ text-align:center; color:var(--muted); padding:20px; font-size:13px; }
+
+  /* 预览/打印 */
+  #preview{ background:#fff; padding:16px; font-size:13px; }
+  #preview{ max-width:900px; margin:0 auto; }
+  #preview table{ width:100%; border-collapse:collapse; margin:0; table-layout:fixed; }
+  #preview th,#preview td{ border:1px solid #999; padding:5px; text-align:center;
+    word-break:break-all; overflow-wrap:anywhere; }
+  #preview th{ background:#f0f0f0; }
+  #preview h2{ text-align:center; border:none; font-size:18px; margin:0 0 8px; }
+  #preview .info{ display:flex; justify-content:space-between; margin:0; }
+  #preview .pv-head,#preview .pv-foot{
+    width:100%; border:1px solid #999; background:#fafafa;
+    padding:8px 10px; box-sizing:border-box; font-size:13px; }
+  #preview .pv-head{ border-bottom:none; }
+  #preview .pv-foot{ border-top:none; }
+  #preview .pv-foot .info{ padding:3px 0; }
+  #preview .pv-sign{ display:flex; justify-content:space-between; margin-top:20px; font-size:12px; }
+  #preview col.c-no{width:7%} #preview col.c-name{width:24%} #preview col.c-spec{width:27%}
+  #preview col.c-unit{width:8%} #preview col.c-qty{width:9%} #preview col.c-price{width:12%} #preview col.c-amt{width:13%}
+
+  .tag{ font-size:10px; background:#dbeafe; color:var(--primary); padding:2px 6px; border-radius:4px; }
+
+  /* 智能参考价 */
+  .price-wrap{ position:relative; }
+  .price-wrap input{ padding-right:4px; }
+  .ref-btn{ background:linear-gradient(135deg,#f59e0b,#fbbf24); color:#fff; border:none;
+    border-radius:6px; font-size:11px; padding:4px 0; cursor:pointer; font-weight:600; line-height:1;
+    width:38px; text-align:center; justify-self:center; }
+  .item .price-in{ padding-right:5px; }
+  .sugg{ position:absolute; z-index:50; background:#fff; border:1px solid var(--line);
+    border-radius:9px; box-shadow:0 6px 20px rgba(0,0,0,.12); max-height:260px; overflow:auto;
+    width:250px; }
+  .sugg-item{ padding:8px 10px; border-bottom:1px dashed var(--line); cursor:pointer; }
+  .sugg-item:active,.sugg-item:hover{ background:#f0f6ff; }
+  .sugg-item .nm{ font-size:13px; font-weight:600; }
+  .sugg-item .mt{ font-size:11px; color:var(--muted); margin-top:2px; }
+  .sugg-item .rg{ color:var(--primary); font-weight:600; }
+  .ref-pop{ position:fixed; inset:0; background:rgba(0,0,0,.4); z-index:100; display:none;
+    align-items:flex-end; }
+  .ref-pop.on{ display:flex; }
+  .ref-sheet{ background:#fff; width:100%; max-width:900px; margin:0 auto; border-radius:18px 18px 0 0;
+    padding:16px; max-height:80vh; overflow:auto; }
+  .ref-sheet h3{ font-size:16px; margin-bottom:4px; }
+  .city-tabs{ display:flex; gap:6px; flex-wrap:wrap; margin:10px 0; }
+  .city-tabs .ct{ font-size:12px; padding:5px 10px; border-radius:14px; background:#f3f4f6;
+    color:#374151; border:none; cursor:pointer; }
+  .city-tabs .ct.on{ background:var(--primary); color:#fff; }
+  .price-table{ width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+  .price-table th,.price-table td{ border:1px solid var(--line); padding:6px; text-align:center; }
+  .price-table th{ background:#f0f6ff; }
+  .price-table tr.hl td{ background:#fff7ed; font-weight:600; }
+  .stat-box{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .stat-box .st{ flex:1; min-width:80px; background:#f8fafc; border-radius:9px; padding:8px; text-align:center; }
+  .stat-box .st b{ display:block; font-size:16px; color:var(--primary); }
+  .stat-box .st span{ font-size:10px; color:var(--muted); }
+  .src-note{ font-size:10px; color:var(--muted); margin-top:8px; line-height:1.6; }
+  /* 分部（大项）切换 */
+  .div-tabs{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; padding-bottom:8px;
+    border-bottom:1px dashed var(--line); }
+  .div-tabs .dt{ font-size:12px; padding:6px 12px; border-radius:14px; background:#f3f4f6;
+    color:#374151; border:none; cursor:pointer; font-weight:500; }
+  .div-tabs .dt.on{ background:#1e3a8a; color:#fff; }
+  /* 分项手风琴 */
+  .acc-box{ margin-top:8px; max-height:46vh; overflow:auto; border:1px solid var(--line);
+    border-radius:9px; background:#fbfdff; }
+  .acc-group{ border-bottom:1px solid var(--line); }
+  .acc-group:last-child{ border-bottom:none; }
+  .acc-head{ display:flex; align-items:center; gap:8px; padding:9px 10px; cursor:pointer;
+    background:#f0f6ff; font-size:12.5px; font-weight:600; color:#1e3a8a; user-select:none; }
+  .acc-head:hover{ background:#e4eefe; }
+  .acc-head .code{ font-size:10px; background:#dbeafe; color:#1e40af; padding:1px 6px; border-radius:4px; }
+  .acc-head .add-all{ font-size:10px; background:#16a34a; color:#fff; padding:2px 7px; border-radius:4px; white-space:nowrap; }
+  .acc-head .add-all:hover{ background:#15803d; }
+  .acc-head .cnt{ font-size:10px; color:var(--muted); font-weight:400; }
+  .acc-head .arrow{ font-size:10px; transition:transform .15s; color:#64748b; }
+  .acc-group.open .acc-head .arrow{ transform:rotate(90deg); }
+  .acc-group.open .acc-head{ background:#dbeafe; }
+  .acc-body{ display:none; }
+  .acc-group.open .acc-body{ display:block; }
+  .acc-item{ display:grid; grid-template-columns:1.5fr 1.6fr 42px 46px 46px 46px; gap:4px;
+    padding:6px 10px; font-size:11px; border-top:1px solid #eef2f7; cursor:pointer; align-items:center; }
+  .acc-item:hover{ background:#fff7ed; }
+  .acc-item .nm{ font-weight:600; color:#111827; }
+  .acc-item .sp{ color:#6b7280; font-size:10px; }
+  .acc-item .u{ text-align:center; color:#6b7280; }
+  .acc-item .p{ text-align:center; background:#f8fafc; border-radius:4px; padding:2px 0; }
+  .acc-item .p.mid{ background:#fff7ed; font-weight:700; color:#c2410c; }
+  .acc-th{ display:grid; grid-template-columns:1.5fr 1.6fr 42px 46px 46px 46px; gap:4px;
+    padding:5px 10px; font-size:10px; color:var(--muted); background:#f8fafc; border-top:1px solid var(--line); }
+  .acc-th div{ text-align:center; }
+  .acc-th div:first-child{ text-align:left; }
+  .badge-ai{ font-size:9px; background:#fef3c7; color:#b45309; padding:1px 4px; border-radius:3px; margin-left:4px; }
+
+  @media print{
+    .tabbar,.noprint{ display:none!important; }
+    body{ background:#fff; padding:0; }
+    .card{ box-shadow:none; padding:0; border:none; }
+    #preview{ padding:0; max-width:none; }
+    tr{ page-break-inside:avoid; }
+    thead{ display:table-header-group; }
+    .pv-head{ page-break-after:avoid; }
+    .pv-foot{ page-break-before:avoid; }
+    @page{ margin:12mm; }
+  }
+
+  /* 综合单价分析弹窗（原缺样式，补全） */
+  .pa-kv{ display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+  .pa-kv .k{ font-size:11px; background:#f1f5f9; color:#475569; padding:3px 7px; border-radius:5px; }
+  .pa-txt{ font-size:12px; line-height:1.7; color:#374151; margin:4px 0; }
+  .pa-bar{ display:flex; height:8px; border-radius:5px; overflow:hidden; background:#e5e7eb; margin:8px 0 2px; }
+  .pa-bar i{ display:block; height:100%; }
+  .pa-sec{ font-size:13px; font-weight:700; color:#1e3a8a; margin:14px 0 6px; padding-left:8px; border-left:4px solid var(--primary); }
+  .pa-table{ width:100%; border-collapse:collapse; font-size:12px; margin:4px 0; }
+  .pa-table th,.pa-table td{ border:1px solid var(--line); padding:5px 6px; text-align:center; vertical-align:middle; }
+  .pa-table th{ background:#f0f6ff; color:#334155; font-weight:600; }
+  .pa-table td.l,.pa-table th.l{ text-align:left; }
+  .pa-table tr.sum td{ background:#f8fafc; font-weight:600; }
+  .pa-table tr.total td{ background:#dbeafe; font-weight:700; color:#1e3a8a; }
+  .pa-in{ width:52px; padding:3px 4px; border:1px solid var(--line); border-radius:5px; text-align:center; font-size:12px; background:#fff; }
+  .pa-warn{ font-size:11px; line-height:1.7; color:#92400e; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:8px 10px; margin-top:12px; }
+  .pa-quick{ display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
+  .pa-quick button{ font-size:12px; padding:6px 10px; border:none; border-radius:7px; background:#eef2ff; color:#3730a3; cursor:pointer; }
+  .pa-quick button:active{ transform:scale(.97); }
+  /* 预算定额子目 */
+  .qa-tbl input{ width:100%; min-width:36px; padding:4px 3px; font-size:11px; border:1px solid var(--line); border-radius:5px; text-align:center; background:#fbfcfe; }
+  .qa-tbl input.txt{ text-align:left; }
+  .qa-tbl td{ padding:3px 4px; }
+  .qa-del{ background:#fee2e2; color:var(--danger); border:none; border-radius:5px; padding:3px 6px; cursor:pointer; font-size:11px; }
+  .qa-sum{ font-size:12px; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:7px 10px; margin-top:6px; color:#065f46; font-weight:600; }
+  .qa-add{ font-size:11px; padding:4px 10px; border:none; border-radius:6px; background:var(--primary); color:#fff; cursor:pointer; }
+  .qa-gen{ font-size:11px; padding:4px 10px; border:none; border-radius:6px; background:#f59e0b; color:#fff; cursor:pointer; }
+  /* 报价单内详细材料明细 */
+  #preview .res-detail{ background:#fbfdff; padding:4px 6px 6px; }
+  #preview .res-detail table{ width:100%; border-collapse:collapse; font-size:10px; margin:2px 0 4px; }
+  #preview .res-detail th,#preview .res-detail td{ border:1px solid #bbb; padding:2px 4px; text-align:center; }
+  #preview .res-detail th{ background:#eef2f7; color:#475569; }
+  #preview .res-detail td.l{ text-align:left; }
+  #preview .res-detail .gt{ font-weight:700; color:#1e3a8a; background:#eef2ff; text-align:left; padding:2px 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🧾 工程清单报价</h1>
+  <p>快速编制工程量清单 · 自动计算 · 本地保存 · 支持导出打印</p>
+</header>
+
+<div class="app">
+
+  <!-- ========== 编辑页 ========== -->
+  <div class="page on" id="page-edit">
+
+    <!-- 项目信息 -->
+    <div class="card">
+      <h2>📋 项目信息</h2>
+      <div class="row">
+        <div><label>方案名称</label><input id="pPlanName" placeholder="如：A方案-精装报价"></div>
+        <div><label>项目名称</label><input id="pName" placeholder="如：XX办公室装修工程"></div>
+      </div>
+      <div class="row">
+        <div><label>报价日期</label><input type="date" id="pDate"></div>
+      </div>
+      <label>备注说明</label>
+      <textarea id="pRemark" rows="3" placeholder="如：本报价含税含运费，不含XXX..."></textarea>
+    </div>
+
+    <!-- 清单明细 -->
+    <div class="card">
+      <h2>📦 清单明细</h2>
+      <div class="list-head">
+        <div>#</div><div>名称</div><div>规格/说明</div><div>单位</div><div>数量</div><div>单价</div><div>合价</div><div>参考</div><div>分析</div><div></div>
+      </div>
+      <div id="listBox"></div>
+      <div class="btns">
+        <button class="btn btn-o btn-s" onclick="addItem()">＋ 添加条目</button>
+        <button class="btn btn-g btn-s" onclick="addGroup()">＋ 添加分组</button>
+        <button class="btn btn-g btn-s" onclick="loadDemo()">📄 载入示例</button>
+        <button class="btn btn-g btn-s" onclick="cleanZeroQty()">🧹 清除数量为0的条目</button>
+      </div>
+    </div>
+
+    <!-- 费用汇总 -->
+    <div class="card">
+      <h2>💰 费用汇总</h2>
+      <div class="sum-row"><span>直接费合计（Σ合价）</span><b id="sSub">¥0.00</b></div>
+      <div class="sum-row">
+        <span class="rate-box">管理费
+          <input type="number" id="rMg" value="0" oninput="calc()"> %
+        </span>
+        <b id="sMg">¥0.00</b>
+      </div>
+      <div class="sum-row">
+        <span class="rate-box">税金
+          <input type="number" id="rTax" value="0" oninput="calc()"> %
+        </span>
+        <b id="sTax">¥0.00</b>
+      </div>
+      <div class="sum-row">
+        <span class="rate-box">利润
+          <input type="number" id="rProfit" value="0" oninput="calc()"> %
+        </span>
+        <b id="sProfit">¥0.00</b>
+      </div>
+      <div class="sum-row total"><span>报价总价</span><b id="sTotal">¥0.00</b></div>
+      <div class="hint">计费基数 = 直接费合计；管理费/税金/利润按百分比叠加。大写：<span id="sCapital">零元整</span></div>
+      <div class="rate-box" style="margin-top:8px;font-size:12px;color:var(--muted)">
+        🌐 参考价城市：
+        <select id="citySel" onchange="setCityFromSel()" style="width:auto;padding:4px 8px"></select>
+        <button class="btn btn-o btn-s" onclick="fillAllRef()">⚡ 一键填参考价</button>
+        <button class="btn btn-g btn-s" onclick="openRefForAdd()">📥 按分项带入清单</button>
+        <button class="btn btn-o btn-s" onclick="document.getElementById('impTblEdit').click()">📊 导入表格生成报价</button>
+      </div>
+      <div class="rate-box" style="margin-top:8px;font-size:12px;color:var(--muted)">
+        📐 定额体系：
+        <select id="stdSel" onchange="setStd()" style="width:auto;padding:4px 8px">
+          <option value="NM2017" selected>内蒙古2017预算定额（DNM3-101-2017）</option>
+        </select>
+        <button class="btn btn-o btn-s" onclick="document.getElementById('nmQuotaFile').click()">📚 导入定额库CSV</button>
+        <button class="btn btn-g btn-s" onclick="showNmStdInfo()">ℹ️ 定额说明</button>
+        <button class="btn btn-g btn-s" onclick="clearNmQuota()">🗑 清导入库</button>
+      </div>
+      <input type="file" id="nmQuotaFile" accept=".csv,.txt" style="display:none" onchange="importNmQuotaCsv(event)">
+      <div class="hint">内置参考库按内蒙古2017十七章归并，章-序号为程序映射号；导入官方定额子目（章号,定额号,名称,规格,单位,人工费,材料费,机械费,计算规则,工作内容）后，名称智能匹配将优先套用官方子目。正式计价请以《内蒙古自治区房屋建筑与装饰工程预算定额(2017)》上下册及当地最新信息价为准。</div>
+    </div>
+
+    <div class="btns noprint">
+      <button class="btn" onclick="save()">💾 保存</button>
+      <button class="btn btn-g" onclick="resetAll()">🗑 清空</button>
+      <button class="btn btn-o" onclick="backupNow()">💾 立即备份</button>
+      <button class="btn btn-o" onclick="document.getElementById('impFile').click()">📥 导入备份</button>
+    </div>
+  </div>
+
+  <!-- ========== 预览页 ========== -->
+  <div class="page" id="page-preview">
+    <div class="card">
+      <h2>👁 报价预览</h2>
+      <div id="preview"></div>
+      <div class="btns noprint">
+        <button class="btn" onclick="window.print()">🖨 打印 / 存为PDF</button>
+        <button class="btn btn-o" onclick="exportTxt()">📤 导出文本</button>
+        <button class="btn btn-o" onclick="exportItemsCsv()">📊 导出CSV</button>
+        <button class="btn btn-o" onclick="exportMaterialCsv()">📋 导出详细材料清单</button>
+        <button class="btn btn-o" onclick="exportAnalysisCsv()">📐 导出综合单价分析</button>
+      </div>
+      <p class="hint">打印时可在浏览器中选择“另存为 PDF”，即可得到正式报价单。</p>
+    </div>
+  </div>
+
+  <!-- ========== 我的页 ========== -->
+  <div class="page" id="page-me">
+    <div class="card">
+      <h2>📁 已保存方案</h2>
+      <div id="savedBox"></div>
+      <p class="hint">数据仅保存在本机浏览器（localStorage），不上传服务器。</p>
+    </div>
+
+    <div class="card">
+      <h2>🗄 备份与导入</h2>
+      <div class="stat" id="storeStat"></div>
+      <div class="btns">
+        <button class="btn" onclick="exportBackup()">📦 导出全部备份</button>
+        <button class="btn btn-o" onclick="document.getElementById('impFile').click()">📥 导入备份</button>
+        <button class="btn btn-o" onclick="document.getElementById('impItemFile').click()">📄 导入清单CSV</button>
+        <button class="btn btn-g" onclick="clearAllStore()">🗑 清空本地数据</button>
+        <button class="btn" style="margin-top:8px" onclick="document.getElementById('impTbl').click()">📊 导入表格文件生成报价</button>
+      </div>
+      <input type="file" id="impFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
+      <input type="file" id="impItemFile" accept=".csv,.txt" style="display:none" onchange="importItemsCsv(event)">
+      <input type="file" id="impTbl" accept=".csv,.txt,.tsv,.xlsx,.xls,.htm,.html" style="display:none" onchange="importTableWizard(event)">
+      <input type="file" id="impTblEdit" accept=".csv,.txt,.tsv,.xlsx,.xls,.htm,.html" style="display:none" onchange="importTableWizard(event)">
+      <p class="hint" style="font-size:12px;line-height:1.9;">
+        <b>导出全部备份</b>：把「已保存方案 + 上次备份时间」打包成一个 .json 文件存到手机/电脑，换设备或清缓存前务必导一份。<br>
+        <b>导入备份</b>：读取 .json 备份，可选「合并」（同名方案自动改名保留）或「覆盖」（清空后写入）。<br>
+        <b>导入清单CSV</b>：读取 CSV/表格文本（名称,规格,单位,数量,单价），追加到当前清单，方便在 Excel 里算完再导回。<br>
+        <b>自动草稿</b>：编辑内容每 30 秒自动存一份草稿，意外退出后可恢复。<br>
+        <b>导入表格文件生成报价</b>：支持 .xlsx / .xls / .csv / .tsv / 网页表格，自动识别表头与列（名称·规格·单位·数量·单价·合价），可先预览核对、套参考价、再生成完整报价单（含管理费/税金/利润与大写金额）。
+      </p>
+      <div id="draftBox"></div>
+    </div>
+
+    <div class="card">
+      <h2>ℹ️ 使用说明</h2>
+      <p class="hint" style="font-size:12px;line-height:1.9;">
+        1. 在「编辑」页填写项目信息与清单明细；<br>
+        2. 单价×数量自动算合价，底部自动汇总；<br>
+        3. 管理费/税金/利润按比例可自行调整；<br>
+        4. 点「保存」存到本地，「预览」可打印/导出；<br>
+        5. 可添加“分组”对清单分类（如土建、水电）。
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- 智能参考价弹层 -->
+<div class="ref-pop" id="refPop" onclick="if(event.target===this)closeRef()">
+  <div class="ref-sheet ref-sheet-lg">
+    <h3>💡 智能参考价 <span class="tag" id="refTitle"></span><span class="tag" id="refMode" style="display:none;background:#dcfce7;color:#166534">带入模式</span>
+    <button id="addAllDivBtn" onclick="addDivAll()" style="display:none;margin-left:auto;font-size:11px;padding:5px 10px;border:none;border-radius:14px;background:#16a34a;color:#fff;cursor:pointer;font-weight:600">📥 整分部带入</button>
+    </h3>
+    <div style="font-size:11px;color:var(--muted)">按 <b>土建工程 → 分项 → 单项</b> 分级取价，综合各地信息价与市场价，点行即套用</div>
+    <input id="refSearch" placeholder="搜索单项名称 / 关键词…" oninput="onRefSearch()" style="margin-top:10px">
+    <div class="city-tabs" id="cityTabs"></div>
+    <!-- 分部（大项）切换：土建工程 / 水电安装 / 人工 / 材料 -->
+    <div class="div-tabs" id="divTabs"></div>
+    <div class="stat-box" id="refStat"></div>
+    <!-- 分项手风琴列表 -->
+    <div id="accBox" class="acc-box"></div>
+    <!-- 搜索结果表（搜索时显示） -->
+    <table class="price-table" id="searchTable" style="display:none">
+      <thead><tr><th>名称</th><th>规格</th><th>单位</th><th>低</th><th>中</th><th>高</th></tr></thead>
+      <tbody id="refBody"></tbody>
+    </table>
+    <div class="src-note">
+      数据来源：各地工程造价信息价、建材市场综合价的经验区间，按城市系数换算（元）。
+      当前城市系数 <b id="curRate">1</b>。价格随行波动，请以当地造价站最新发布的信息价为准。
+    </div>
+    <div class="btns">
+      <button class="btn btn-g" onclick="closeRef()">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 导入表格 → 生成报价 向导弹层 ===== -->
+<div class="ref-pop" id="impPop" onclick="if(event.target===this)closeImport()">
+  <div class="ref-sheet ref-sheet-lg">
+    <h3>📊 导入表格生成报价 <span class="tag" id="impStepTag">步骤 1/3</span>
+      <button onclick="closeImport()" style="margin-left:auto;border:none;background:none;font-size:20px;color:#94a3b8;cursor:pointer">✕</button>
+    </h3>
+    <div style="font-size:11px;color:var(--muted)">支持 Excel（.xlsx/.xls）、CSV、TSV、网页表格；自动识别表头，可改列映射</div>
+    <div id="impBody" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- 底部Tab -->
+<div class="tabbar">
+  <button class="on" data-tab="edit" onclick="tab('edit',this)"><span class="ico">✏️</span>编辑</button>
+  <button data-tab="preview" onclick="tab('preview',this)"><span class="ico">👁</span>预览</button>
+  <button data-tab="me" onclick="tab('me',this)"><span class="ico">📁</span>我的</button>
+</div>
+
+<script>
+/* ---------- 数据 ---------- */
+let items = [];   // {type:'item'|'group', ...}
+let seq = 0;
+
+function uid(){ return 'id'+(++seq)+Date.now(); }
+
+function addItem(afterId){
+  const it = { id:uid(), type:'item', name:'', spec:'', unit:'项', qty:1, price:0, quotas:[] };
+  if(afterId){
+    const i = items.findIndex(x=>x.id===afterId);
+    items.splice(i+1,0,it);
+  } else items.push(it);
+  render();
+}
+function addGroup(){
+  items.push({ id:uid(), type:'group', name:'新分组' });
+  render();
+}
+function delItem(id){
+  items = items.filter(x=>x.id!==id);
+  render();
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  const box = document.getElementById('listBox');
+  if(items.length===0){
+    box.innerHTML = '<div class="empty">暂无条目，点击下方「添加条目」开始</div>';
+    calc(); return;
+  }
+  let html='', no=0;
+  items.forEach(it=>{
+    if(it.type==='group'){
+      html += `<div class="group-title">
+        <span class="tag">分组</span>
+        <input value="${esc(it.name)}" oninput="upd('${it.id}','name',this.value)">
+        <button class="btn-d btn-s" style="padding:4px 8px" onclick="delItem('${it.id}')">✕</button>
+      </div>`;
+    } else {
+      no++;
+      const amt = (num(it.qty)*num(it.price));
+      html += `<div class="item">
+        <div class="idx">${no}</div>
+        <div class="price-wrap" id="wrap_${it.id}" style="position:relative">
+          <input class="name" value="${esc(it.name)}" placeholder="名称(智能)" oninput="onNameInput('${it.id}',this.value)">
+        </div>
+        <input value="${esc(it.spec)}" placeholder="规格/说明" oninput="upd('${it.id}','spec',this.value)">
+        <input value="${esc(it.unit)}" oninput="upd('${it.id}','unit',this.value)">
+        <input type="number" value="${it.qty}" oninput="upd('${it.id}','qty',this.value)">
+        <input type="number" id="price_${it.id}" class="price-in" value="${it.price}" oninput="upd('${it.id}','price',this.value)">
+        <div class="amt" id="amt_${it.id}">${money(amt)}</div>
+        <button class="ref-btn" title="单价参考" onclick="openRef('${it.id}')">参考</button>
+        <button class="ref-btn" style="background:linear-gradient(135deg,#0ea5e9,#38bdf8)" title="综合单价分析（人材机·管理费·利润）" onclick="openPriceAnalysis('${it.id}')">分析</button>
+        <button class="del" onclick="delItem('${it.id}')">×</button>
+      </div>`;
+    }
+  });
+  box.innerHTML = html;
+  calc();
+  hookDraft();
+}
+function upd(id,k,v){
+  const it = items.find(x=>x.id===id); if(!it) return;
+  it[k] = (k==='qty'||k==='price') ? num(v) : v;
+  if(k==='qty'||k==='price'){
+    const el=document.getElementById('amt_'+id);
+    if(el) el.textContent = money(num(it.qty)*num(it.price));
+  }
+  calc();
+}
+function calc(){
+  let sub=0;
+  items.forEach(it=>{ if(it.type==='item') sub += num(it.qty)*num(it.price); });
+  const mg = sub*num(document.getElementById('rMg').value)/100;
+  const tax = sub*num(document.getElementById('rTax').value)/100;
+  const pf = sub*num(document.getElementById('rProfit').value)/100;
+  const total = sub+mg+tax+pf;
+  document.getElementById('sSub').textContent = money(sub);
+  document.getElementById('sMg').textContent = money(mg);
+  document.getElementById('sTax').textContent = money(tax);
+  document.getElementById('sProfit').textContent = money(pf);
+  document.getElementById('sTotal').textContent = money(total);
+  document.getElementById('sCapital').textContent = capital(total);
+}
+
+/* ---------- 工具 ---------- */
+function num(v){ const n=parseFloat(v); return isNaN(n)?0:n; }
+function money(n){ return '¥'+n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+function capital(n){
+  n = Math.round(num(n)*100)/100;
+  if(n===0) return '零元整';
+  const dg='零壹贰叁肆伍陆柒捌玖'.split('');
+  const un=['','拾','佰','仟'];
+  const big=['','万','亿'];
+  let i=Math.floor(n), f=Math.round((n-i)*100);
+  let s='';
+  if(i===0) s=''; else{
+    let str=String(i), g=[], idx=0;
+    while(str.length>0){ g.unshift(str.slice(-4)); str=str.slice(0,-4); }
+    g.forEach((grp,gi)=>{
+      let gs='', zero=false;
+      for(let k=0;k<grp.length;k++){
+        const d=+grp[k], p=grp.length-1-k;
+        if(d===0){ zero=true; }
+        else{ if(zero&&gs) gs+='零'; zero=false; gs+=dg[d]+un[p]; }
+      }
+      if(gs){ const bn=big[g.length-1-gi]; s+=gs+bn; }
+      else if(s && gi<g.length-1) {}
+    });
+    s+='元';
+  }
+  if(f===0){ s+=(s?'整':''); }
+  else{
+    const j=Math.floor(f/10), fn=f%10;
+    if(j>0) s+=dg[j]+'角';
+    if(fn>0) s+=dg[fn]+'分'; else if(j>0) s+='整';
+  }
+  return s||'零元整';
+}
+
+/* ========== 智能参考价系统 ==========
+   数据为各地建设工程材料信息价 + 市场综合价的经验区间（元），
+   按城市系数从“基准价”换算，供报价参考，实际以当地最新信息价为准。 */
+const CITIES = {
+  '全国均价':1.00,'北京':1.18,'上海':1.20,'广州':1.12,'深圳':1.15,
+  '天津':1.08,'重庆':0.95,'成都':0.96,'杭州':1.10,'南京':1.06,
+  '武汉':0.97,'西安':0.92,'郑州':0.93,'长沙':0.95,'济南':0.98,
+  '合肥':0.94,'福州':1.02,'沈阳':0.90,'哈尔滨':0.89,'昆明':0.92,
+  '呼和浩特':0.93,'阿拉善盟':0.90,'银川':0.91,'兰州':0.90,'乌鲁木齐':0.94,
+  '南昌':0.94,'贵阳':0.93,'南宁':0.96,'海口':1.05,'石家庄':0.95,'太原':0.94
+};
+
+/* ============================================================
+   内蒙古2017预算定额框架  DNM3-101-2017
+   《内蒙古自治区房屋建筑与装饰工程预算定额(2017)》共十七章。
+   章名为官方公布；网络仅公开各章说明/计算规则，具体子目人材机
+   消耗量载于正式出版定额（上下两册），本程序不内置官方消耗量。
+   下方“参考映射”仅把内置经验参考库按章归并，章-序号为程序映射号，
+   非官方定额号；如需正式套额，请用“导入定额库CSV”载入官方子目。
+   ============================================================ */
+const NM_STD_ID='DNM3-101-2017';
+const NM_STD_NAME='内蒙古2017房屋建筑与装饰预算定额';
+const NM_CHAPTERS=[
+  {no:1,name:'土石方工程'},
+  {no:2,name:'地基处理及边坡支护工程'},
+  {no:3,name:'桩基工程'},
+  {no:4,name:'砌筑工程'},
+  {no:5,name:'混凝土及钢筋混凝土工程'},
+  {no:6,name:'金属结构工程'},
+  {no:7,name:'木结构工程'},
+  {no:8,name:'门窗工程'},
+  {no:9,name:'屋面及防水工程'},
+  {no:10,name:'保温、隔热、防腐工程'},
+  {no:11,name:'楼地面装饰工程'},
+  {no:12,name:'墙柱面装饰工程'},
+  {no:13,name:'天棚装饰工程'},
+  {no:14,name:'油漆、涂料、裱糊装饰工程'},
+  {no:15,name:'其他装饰工程'},
+  {no:16,name:'蒙元文化装饰工程'},
+  {no:17,name:'措施项目'}
+];
+/* ------------------------------------------------------------
+   官方数据导入（来自公开渠道，逐章说明 / 工程量计算规则）
+   来源：方波造价 fbcost.com 逐章页；内建工〔2017〕558号发布通知；
+         内建标〔2021〕148号人工费调整通知。
+   注：官方“子目人材机消耗量表”不在公开范围，需正式定额书或计价软件导出。
+   ------------------------------------------------------------ */
+const NM_POLICY={
+  stdId:NM_STD_ID,
+  execFrom:'2018-01-01',
+  basePrice:'定额基价材料按呼和浩特地区2015届建设工程材料预算价格',
+  laborAdjust:'内建标〔2021〕148号：DNM3-101-2017 定额人工费调增10%（自2021-08-04起，调增部分只计规费和税金）',
+  source:'内蒙古自治区住房和城乡建设厅 / 内蒙古自治区建设工程标准定额总站'
+};
+/* 已核实的官方工程量计算规则（逐章原文要点）。仅公开渠道可得的章在此录入，其余章保留经验规则并标注。 */
+const NM_RULES={
+  1:{name:'土石方工程',rule:'土石方开挖、回填、运输均按开挖前天然密实体积计算；沟槽按沟槽长×断面面积、基坑/一般土方按设计尺寸另加工作面与放坡宽度乘开挖深度以体积计算；平整场地按首层建筑面积计算；余土外运=挖方总体积−回填土体积（折算天然密实）。',src:'fbcost 第一章 土石方工程'},
+  2:{name:'地基处理及边坡支护工程',rule:'填料加固按设计图示尺寸以体积计算；强夯按设计强夯处理范围以面积计算；灰土桩/砂石桩/碎石桩/CFG桩按设计桩长(含桩尖)×设计桩外径截面积以体积计算；搅拌桩、旋喷桩按设计桩长加50cm×设计桩外径截面积以体积计算；注浆按加固土体体积计算；钢板桩打拔按设计桩体以质量计算；钢支撑按设计图示尺寸以质量计算。',src:'fbcost 第二章 地基处理与边坡支护'},
+  4:{name:'砌筑工程',rule:'砖基础、砖墙、砌块墙按设计图示尺寸以体积计算，扣门窗洞口及嵌入的混凝土柱梁等，不扣单个≤0.3㎡孔洞；外墙按中心线、内墙按净长计算；围墙高度算至压顶上表面；轻质隔墙按设计图示尺寸以面积计算；垫层按设计图示尺寸以体积计算；砖散水、地坪按面积计算。',src:'fbcost 第四章 砌筑工程'},
+  9:{name:'屋面及防水工程',rule:'各种屋面按设计图示尺寸以面积计算(斜屋面按斜面)，不扣烟囱、风帽底座、风道、小气窗、斜沟、脊瓦等；屋面防水按设计图示尺寸以面积计算，女儿墙/伸缩缝/天窗弯起部分按设计计算，无规定时按500mm并入；屋面排水管按设计图示以长度计算；墙、楼地面防水防潮按主墙间净面积计算，上翻≤300mm并入平面，>300mm按立面；变形缝与止水带按设计图示以长度计算。',src:'fbcost 第九章 屋面及防水工程'}
+};
+/* 取条目已套子目/名称匹配对应的官方章计算规则 */
+function nmOfficialRuleFor(it){
+  if(!it) return null;
+  const qs=Array.isArray(it.quotas)?it.quotas:[];
+  for(let i=0;i<qs.length;i++){
+    const q=qs[i];
+    if(q && q._ruleOfficial && q._chapterNo && NM_RULES[q._chapterNo]) return NM_RULES[q._chapterNo];
+    if(q && q._imported && q.chapter){
+      const no=parseInt(q.chapter,10);
+      if(no && NM_RULES[no]) return NM_RULES[no];
+    }
+  }
+  /* 未套定额时，按名称匹配参考库章节 */
+  try{
+    const m=matchPrice(it.name||'');
+    if(m.length){
+      const ch=nmChapterOf(m[0]);
+      if(ch && NM_RULES[ch.no]) return NM_RULES[ch.no];
+    }
+  }catch(e){}
+  return null;
+}
+/* 内置参考库分项 → 定额章（参考归并）；0=安装工程另册，不属本定额 */
+const NM_SUB_CHAPTER={
+  'A.1':1,'A.2':4,'A.3':5,'A.4':9,'A.5':10,'A.6':11,'A.7':12,'A.8':13,
+  'A.9':8,'A.10':15,'A.11':17,'A.12':15,'A.13':17,
+  'B.1':0,'B.2':0,'B.3':0,
+  'E.1':6,'E.2':6,'E.3':6,'E.4':6,'E.5':6,'E.6':6,'E.7':6
+};
+function nmChapterOf(d){
+  const no=NM_SUB_CHAPTER[d&&d.subCode]||0;
+  return no?NM_CHAPTERS[no-1]:null;
+}
+function nmRefCode(d){
+  const no=NM_SUB_CHAPTER[d&&d.subCode]||0;
+  if(!no) return '安装另册';
+  const same=PRICE_DB.filter(x=>(NM_SUB_CHAPTER[x.subCode]||0)===no);
+  const i=same.indexOf(d)+1;
+  return no+'-'+i;   /* 章-序号（程序参考映射号，非官方定额号） */
+}
+
+/* ============================================================
+   参考价库：土建工程单项体系
+   结构：分部(大项) → 分项(子目组) → 子目(清单单项)
+   子目字段：n名称 / s规格 / u单位 / l低 / m中 / h高 / k关键词
+   ============================================================ */
+const PRICE_TREE = [
+  { code:'A', name:'土建工程', groups:[
+    { code:'A.1', name:'土石方工程', items:[
+      {n:'人工挖土方',s:'一、二类土 深度2m内',u:'m³',l:28,m:35,h:48,k:'挖土 土方 开挖 人工挖'},
+      {n:'人工挖土方(三类土)',s:'三类土 深度2m内',u:'m³',l:38,m:48,h:65,k:'挖土 三类土 坚土 开挖'},
+      {n:'机械挖土方',s:'挖掘机挖土 装车',u:'m³',l:6,m:9,h:15,k:'机械挖土 挖掘机 土方'},
+      {n:'机械挖地槽基槽',s:'挖掘机 带形基础',u:'m³',l:7,m:11,h:18,k:'挖槽 基槽 地槽 开挖'},
+      {n:'人工清底修坡',s:'基底清理 边坡修整',u:'㎡',l:4,m:6,h:10,k:'清底 修坡 基底 边坡'},
+      {n:'土方回填',s:'夯填 就地取土',u:'m³',l:18,m:25,h:35,k:'回填 夯填 土方 还土'},
+      {n:'素土回填(外购土)',s:'含购土 分层夯实',u:'m³',l:35,m:48,h:68,k:'购土 外购土 回填 素土'},
+      {n:'级配砂石回填',s:'砂石垫层 分层夯实',u:'m³',l:120,m:160,h:220,k:'级配砂石 砂石 回填 垫层'},
+      {n:'灰土回填',s:'3:7灰土 分层夯实',u:'m³',l:90,m:130,h:180,k:'灰土 三七灰土 回填'},
+      {n:'余土外运',s:'自卸汽车 运距5km',u:'m³',l:30,m:42,h:60,k:'外运 余土 弃土 运输'},
+      {n:'余土外运(每增1km)',s:'自卸汽车 增运',u:'m³',l:3,m:5,h:8,k:'增运 外运 运距'},
+      {n:'场地平整',s:'机械平整 ±30cm',u:'㎡',l:3,m:5,h:8,k:'平整 场地 场平'},
+      {n:'原土碾压',s:'压路机 分层碾压',u:'㎡',l:3,m:5,h:8,k:'碾压 压路 原土 夯实'},
+      {n:'基坑支护',s:'钢板桩/土钉墙',u:'㎡',l:120,m:200,h:350,k:'支护 基坑 钢板桩 土钉'},
+      {n:'井点降水',s:'轻型井点 含设备',u:'座·天',l:180,m:280,h:450,k:'降水 井点 排水 地下水'},
+      {n:'拆除混凝土',s:'机械破碎 含清运',u:'m³',l:120,m:180,h:280,k:'拆除 破碎 混凝土 凿除'}
+    ]},
+    { code:'A.2', name:'砌筑工程', items:[
+      {n:'加气块砌墙',s:'200厚 加气混凝土砌块',u:'㎡',l:90,m:120,h:160,k:'砌墙 隔墙 加气块 轻质砖 砌筑'},
+      {n:'加气块砌墙(100厚)',s:'100厚 加气混凝土砌块',u:'㎡',l:65,m:88,h:120,k:'砌墙 100厚 隔墙 加气块'},
+      {n:'红砖砌墙',s:'240厚 水泥砂浆',u:'㎡',l:130,m:165,h:220,k:'红砖 砖墙 砌墙 240墙'},
+      {n:'红砖砌墙(120厚)',s:'120厚 半砖墙',u:'㎡',l:75,m:98,h:135,k:'半砖墙 120墙 红砖 砌墙'},
+      {n:'空心砖砌墙',s:'190厚 烧结空心砖',u:'㎡',l:85,m:110,h:150,k:'空心砖 砌墙 隔墙'},
+      {n:'砖基础',s:'MU10砖 M5水泥砂浆',u:'m³',l:380,m:460,h:580,k:'砖基础 基础 砌筑'},
+      {n:'毛石基础',s:'浆砌毛石',u:'m³',l:280,m:350,h:460,k:'毛石 浆砌 石基础'},
+      {n:'砖砌检查井',s:'M7.5砂浆 抹面',u:'座',l:600,m:900,h:1500,k:'检查井 井 砖井 窨井'},
+      {n:'砖砌化粪池',s:'含盖板抹面',u:'座',l:2500,m:4000,h:7000,k:'化粪池 砖砌 污水处理'},
+      {n:'砖砌台阶',s:'砖砌 水泥砂浆面',u:'㎡',l:80,m:110,h:150,k:'台阶 砖台阶 踏步'},
+      {n:'构造柱',s:'钢筋混凝土 C25',u:'m',l:60,m:80,h:115,k:'构造柱 柱 混凝土柱'},
+      {n:'过梁',s:'预制/现浇 C25',u:'根',l:70,m:95,h:140,k:'过梁 梁 门窗过梁'},
+      {n:'圈梁',s:'钢筋混凝土 C25',u:'m',l:55,m:75,h:105,k:'圈梁 梁'},
+      {n:'墙体拉结筋',s:'植筋/预埋 Φ6',u:'m',l:5,m:8,h:14,k:'拉结筋 植筋 钢筋 拉结'},
+      {n:'砌体植筋',s:'化学锚固 Φ10-12',u:'根',l:6,m:10,h:18,k:'植筋 化学锚栓 锚固'}
+    ]},
+    { code:'A.3', name:'混凝土及钢筋混凝土工程', items:[
+      {n:'C30商品混凝土',s:'泵送',u:'m³',l:430,m:480,h:560,k:'混凝土 商品砼 C30 砼 泵送'},
+      {n:'C25商品混凝土',s:'泵送',u:'m³',l:410,m:460,h:540,k:'混凝土 C25 砼'},
+      {n:'C35商品混凝土',s:'泵送',u:'m³',l:450,m:505,h:590,k:'混凝土 C35 砼 泵送'},
+      {n:'C40商品混凝土',s:'泵送',u:'m³',l:470,m:530,h:620,k:'混凝土 C40 砼 高强'},
+      {n:'细石混凝土',s:'C20 填充/找坡',u:'m³',l:420,m:480,h:560,k:'细石混凝土 C20 找坡'},
+      {n:'钢筋制安',s:'HRB400螺纹钢',u:'t',l:4800,m:5400,h:6200,k:'钢筋 螺纹钢 制安 HRB 绑扎'},
+      {n:'钢筋制安(圆钢)',s:'HPB300 光圆',u:'t',l:4900,m:5500,h:6300,k:'圆钢 光圆 HPB 钢筋'},
+      {n:'钢筋网片',s:'成品CRB550 焊接网',u:'㎡',l:22,m:32,h:48,k:'网片 钢筋网 焊接网 钢丝网'},
+      {n:'现浇楼板',s:'120厚 C30 含模板',u:'㎡',l:110,m:145,h:195,k:'楼板 现浇板 板 屋面板'},
+      {n:'现浇梁',s:'C30 含模板',u:'m³',l:650,m:780,h:980,k:'梁 现浇梁 框架梁'},
+      {n:'现浇柱',s:'C30 含模板',u:'m³',l:680,m:820,h:1050,k:'柱 现浇柱 框架柱'},
+      {n:'现浇楼梯',s:'C30 含模板',u:'㎡',l:180,m:240,h:330,k:'楼梯 现浇楼梯 踏步 梯段'},
+      {n:'混凝土垫层',s:'C15 100厚',u:'㎡',l:35,m:48,h:65,k:'垫层 混凝土垫层 基础垫层'},
+      {n:'独立基础',s:'C30 钢筋混凝土',u:'m³',l:550,m:650,h:820,k:'独基 独立基础 基础'},
+      {n:'条形基础',s:'C25/C30 钢筋混凝土',u:'m³',l:520,m:620,h:780,k:'条基 条形基础 基础'},
+      {n:'筏板基础',s:'C30 大体积 抗渗',u:'m³',l:530,m:620,h:780,k:'筏板 满堂基础 大体积'},
+      {n:'后浇带',s:'C35微膨胀 钢丝网',u:'m',l:90,m:130,h:190,k:'后浇带 膨胀 施工缝'},
+      {n:'混凝土反坎',s:'C20 厨卫止水',u:'m',l:25,m:38,h:55,k:'反坎 止水坎 导墙 混凝土坎'},
+      {n:'模板工程',s:'复合木模板 支撑',u:'㎡',l:38,m:52,h:72,k:'模板 支模 木模板'},
+      {n:'模板(梁柱)' ,s:'定型钢模/木模',u:'㎡',l:45,m:60,h:82,k:'梁模板 柱模板 支模'},
+      {n:'止水钢板',s:'300宽 3mm厚',u:'m',l:35,m:50,h:75,k:'止水钢板 钢板 止水 施工缝'},
+      {n:'混凝土养护',s:'覆膜/洒水养护',u:'㎡',l:2,m:4,h:7,k:'养护 混凝土养护 洒水 覆膜'},
+      {n:'泵车台班',s:'地泵/车泵',u:'台班',l:1200,m:1800,h:2800,k:'泵车 地泵 车泵 混凝土泵'}
+    ]},
+    { code:'A.4', name:'屋面及防水工程', items:[
+      {n:'卫生间防水',s:'JS/聚氨酯涂膜1.5mm',u:'㎡',l:35,m:48,h:65,k:'防水 涂膜 卫生间 卷材 防潮'},
+      {n:'屋面防水',s:'SBS改性沥青卷材',u:'㎡',l:40,m:55,h:78,k:'屋面防水 SBS 卷材 沥青'},
+      {n:'屋面保温',s:'挤塑板50mm',u:'㎡',l:28,m:40,h:58,k:'保温 挤塑板 XPS 隔热'},
+      {n:'刚性防水层',s:'细石混凝土40mm',u:'㎡',l:32,m:45,h:62,k:'刚性防水 细石混凝土 防水'},
+      {n:'闭水试验',s:'24h蓄水试验',u:'㎡',l:3,m:5,h:9,k:'闭水 蓄水 试验'},
+      {n:'防水附加层',s:'阴阳角 管根加强',u:'m',l:8,m:14,h:22,k:'附加层 加强层 阴阳角 管根'},
+      {n:'卷材防水(自粘)',s:'自粘改性沥青卷材',u:'㎡',l:38,m:52,h:72,k:'自粘 卷材 防水 湿铺'},
+      {n:'聚氨酯防水涂膜',s:'双组份 2mm厚',u:'㎡',l:45,m:62,h:88,k:'聚氨酯 涂膜 防水 双组分'},
+      {n:'屋面找坡',s:'轻质陶粒混凝土 2%坡',u:'㎡',l:30,m:42,h:60,k:'找坡 陶粒 屋面 坡度'},
+      {n:'屋面瓦',s:'水泥瓦/沥青瓦',u:'㎡',l:45,m:70,h:120,k:'屋面瓦 沥青瓦 水泥瓦 瓦片'},
+      {n:'彩钢瓦屋面',s:'0.5mm单层',u:'㎡',l:45,m:65,h:95,k:'彩钢瓦 彩钢板 屋面 压型钢板'},
+      {n:'檐沟天沟',s:'镀锌/彩钢板',u:'m',l:45,m:65,h:95,k:'檐沟 天沟 落水 排水沟'},
+      {n:'落水管',s:'PVC Φ110 含管卡',u:'m',l:25,m:38,h:55,k:'落水管 雨水管 PVC 排水管'},
+      {n:'屋面排气管',s:'PVC Φ75 透气',u:'个',l:25,m:40,h:65,k:'排气管 透气 排气孔'},
+      {n:'变形缝',s:'屋面/墙面 金属盖板',u:'m',l:60,m:90,h:140,k:'变形缝 伸缩缝 沉降缝'},
+      {n:'渗漏维修',s:'局部注浆/修补',u:'处',l:150,m:300,h:600,k:'渗水 维修 注浆 堵漏 补漏'},
+      {n:'地下室防水',s:'外贴卷材+保护层',u:'㎡',l:55,m:78,h:110,k:'地下室 防水 外墙防水 背水面'}
+    ]},
+    { code:'A.5', name:'保温隔热工程', items:[
+      {n:'外墙外保温',s:'EPS/岩棉 50mm',u:'㎡',l:55,m:75,h:105,k:'外保温 外墙保温 岩棉 EPS'},
+      {n:'内墙保温',s:'保温砂浆20mm',u:'㎡',l:25,m:35,h:50,k:'内保温 保温砂浆'},
+      {n:'隔音棉',s:'墙体填充',u:'㎡',l:20,m:30,h:45,k:'隔音 吸音 隔音棉'},
+      {n:'屋面挤塑板',s:'XPS 30-50mm',u:'㎡',l:26,m:38,h:55,k:'挤塑板 XPS 屋面保温 隔热'},
+      {n:'保温钉',s:'塑料锚栓 8×120',u:'个',l:0.4,m:0.7,h:1.2,k:'保温钉 锚栓 胀栓'},
+      {n:'耐碱网格布',s:'160g/㎡ 抗裂',u:'㎡',l:2,m:4,h:7,k:'网格布 耐碱 抗裂 玻纤网'},
+      {n:'地暖保温板',s:'挤塑板20mm 反射膜',u:'㎡',l:18,m:28,h:42,k:'地暖 保温板 反射膜 地热'},
+      {n:'管道保温',s:'橡塑海绵 20mm厚',u:'m',l:8,m:14,h:22,k:'管道保温 橡塑 保温管 防冻'},
+      {n:'外墙真石漆',s:'含抗碱底漆罩面',u:'㎡',l:45,m:65,h:95,k:'真石漆 外墙涂料 仿石 质感漆'}
+    ]},
+    { code:'A.6', name:'楼地面工程', items:[
+      {n:'水泥砂浆找平',s:'20-30mm厚',u:'㎡',l:20,m:26,h:35,k:'找平 砂浆 地面 水泥'},
+      {n:'自流平',s:'水泥自流平3-5mm',u:'㎡',l:30,m:40,h:55,k:'自流平 地面 找平'},
+      {n:'贴地砖',s:'800×800 干铺',u:'㎡',l:50,m:68,h:95,k:'地砖 瓷砖 铺贴 地面 石材'},
+      {n:'贴地砖(小规格)',s:'300×300/600×600',u:'㎡',l:55,m:75,h:105,k:'小砖 地砖 厨卫砖 铺贴'},
+      {n:'贴石材地面',s:'大理石 湿贴',u:'㎡',l:150,m:220,h:350,k:'石材 大理石 地面 铺贴'},
+      {n:'木地板',s:'强化/复合 含辅料',u:'㎡',l:60,m:95,h:160,k:'木地板 地板 复合地板 强化'},
+      {n:'实木地板',s:'含水仙木龙骨',u:'㎡',l:180,m:280,h:450,k:'实木地板 地板 龙骨'},
+      {n:'SPC石塑地板',s:'4mm锁扣 防潮',u:'㎡',l:55,m:85,h:130,k:'SPC 石塑 地板 锁扣 PVC地板'},
+      {n:'地坪漆',s:'环氧砂浆 2mm',u:'㎡',l:45,m:65,h:95,k:'地坪漆 环氧 地坪 地面漆'},
+      {n:'水磨石地面',s:'现浇/预制',u:'㎡',l:90,m:130,h:190,k:'水磨石 磨石 地面'},
+      {n:'防滑地砖',s:'厨卫 300×300',u:'㎡',l:52,m:70,h:98,k:'防滑砖 厨卫砖 地砖'},
+      {n:'波打线/边带',s:'石材/瓷砖 边框',u:'m',l:25,m:40,h:65,k:'波打线 边带 圈边 镶边'},
+      {n:'过门石',s:'大理石 含安装',u:'块',l:80,m:130,h:220,k:'过门石 门槛石 门槛'},
+      {n:'踢脚线',s:'实木/复合/瓷砖',u:'m',l:10,m:18,h:35,k:'踢脚线 地脚线 角线'},
+      {n:'地面凿毛',s:'基层处理',u:'㎡',l:5,m:8,h:12,k:'凿毛 拉毛 基层处理'},
+      {n:'地面找坡',s:'厨卫排水坡',u:'㎡',l:12,m:18,h:28,k:'找坡 排水坡 泛水'},
+      {n:'固化地坪',s:'混凝土密封固化剂',u:'㎡',l:25,m:38,h:58,k:'固化 密封固化剂 硬化地坪'},
+      {n:'楼梯踏步砖',s:'含防滑条',u:'步',l:45,m:65,h:95,k:'踏步 楼梯砖 防滑条 梯步'}
+    ]},
+    { code:'A.7', name:'墙柱面工程', items:[
+      {n:'墙面抹灰',s:'水泥砂浆20mm',u:'㎡',l:22,m:28,h:38,k:'抹灰 抹面 砂浆 墙面 粉刷'},
+      {n:'墙面铲除',s:'原腻子层铲除至基层',u:'㎡',l:6,m:8,h:12,k:'铲除 墙面 腻子 清除'},
+      {n:'墙面批腻子',s:'耐水腻子两遍+打磨',u:'㎡',l:14,m:18,h:25,k:'腻子 批荡 墙面 找平'},
+      {n:'乳胶漆',s:'底漆一遍面漆两遍',u:'㎡',l:16,m:22,h:35,k:'乳胶漆 涂料 油漆 墙面'},
+      {n:'贴墙砖',s:'300×600 水泥砂浆铺贴',u:'㎡',l:45,m:60,h:85,k:'墙砖 瓷砖 铺贴 面砖'},
+      {n:'墙面挂网',s:'钢丝网/网格布',u:'㎡',l:6,m:10,h:16,k:'挂网 网格布 钢丝网 抗裂'},
+      {n:'背景墙',s:'木饰面/硬包基层',u:'㎡',l:120,m:200,h:400,k:'背景墙 硬包 软包 木饰面'},
+      {n:'墙砖(大板薄贴)',s:'750×1500 瓷砖胶',u:'㎡',l:65,m:90,h:130,k:'大板 岩板 薄贴 瓷砖胶'},
+      {n:'瓷砖美缝',s:'双组份美缝剂',u:'m',l:5,m:9,h:16,k:'美缝 勾缝 填缝 美缝剂'},
+      {n:'墙砖阴阳角条',s:'PVC/不锈钢收口',u:'m',l:4,m:7,h:12,k:'阳角条 阴角 收口 护角'},
+      {n:'墙纸墙布',s:'含基膜辅料',u:'㎡',l:20,m:35,h:65,k:'墙纸 墙布 壁纸 壁布'},
+      {n:'硅藻泥',s:'肌理造型',u:'㎡',l:45,m:70,h:120,k:'硅藻泥 肌理 艺术涂料'},
+      {n:'艺术涂料',s:'马来漆/微水泥',u:'㎡',l:80,m:140,h:260,k:'艺术涂料 微水泥 马来漆'},
+      {n:'木饰面墙面',s:'免漆板/烤漆板',u:'㎡',l:150,m:240,h:400,k:'木饰面 护墙板 饰面板'},
+      {n:'软包墙面',s:'阻燃海绵+布艺',u:'㎡',l:160,m:250,h:420,k:'软包 布艺 吸音 床头'},
+      {n:'石材墙面干挂',s:'钢骨架+花岗岩',u:'㎡',l:320,m:450,h:680,k:'干挂 石材幕墙 花岗岩 挂件'},
+      {n:'石材湿贴',s:'大理石 挂铜丝灌浆',u:'㎡',l:180,m:260,h:400,k:'石材 湿贴 大理石 墙面'},
+      {n:'墙裙',s:'木质/瓷砖 900高',u:'m',l:45,m:70,h:110,k:'墙裙 护墙 裙墙'},
+      {n:'墙面保温砂浆',s:'20mm 找平兼保温',u:'㎡',l:22,m:32,h:46,k:'保温砂浆 墙面 找平'},
+      {n:'柱面抹灰',s:'水泥砂浆 方柱',u:'㎡',l:28,m:36,h:48,k:'柱面 抹灰 包柱'},
+      {n:'界面剂',s:'混凝土界面处理',u:'㎡',l:2,m:3,h:5,k:'界面剂 界面 拉毛 处理剂'},
+      {n:'墙面防裂处理',s:'贴的确良布/牛皮纸',u:'㎡',l:4,m:7,h:12,k:'防裂 的确良布 牛皮纸 接缝'},
+      {n:'文化石墙面',s:'人造文化石',u:'㎡',l:80,m:120,h:180,k:'文化石 文化砖 背景墙'}
+    ]},
+    { code:'A.8', name:'天棚工程', items:[
+      {n:'吊顶',s:'轻钢龙骨石膏板平面',u:'㎡',l:65,m:85,h:120,k:'吊顶 天花 石膏板 龙骨'},
+      {n:'矿棉板吊顶',s:'T型龙骨矿棉板',u:'㎡',l:55,m:70,h:95,k:'吊顶 矿棉板 天花'},
+      {n:'铝扣板吊顶',s:'集成吊顶 含收边',u:'㎡',l:85,m:120,h:180,k:'铝扣板 集成吊顶 厨卫吊顶'},
+      {n:'跌级吊顶',s:'二级/三级造型',u:'㎡',l:95,m:130,h:190,k:'跌级 造型吊顶 多级吊顶'},
+      {n:'石膏线',s:'8-12cm石膏装饰线',u:'m',l:8,m:12,h:20,k:'石膏线 装饰线 角线'},
+      {n:'天棚抹灰',s:'水泥砂浆打底',u:'㎡',l:20,m:26,h:36,k:'天棚抹灰 顶棚 抹灰'},
+      {n:'吊顶(木龙骨)',s:'木龙骨石膏板',u:'㎡',l:58,m:78,h:110,k:'木龙骨 吊顶 石膏板'},
+      {n:'穿孔吸音板吊顶',s:'矿棉/木纹吸音',u:'㎡',l:90,m:130,h:200,k:'吸音板 穿孔 吸音 吊顶'},
+      {n:'铝方通吊顶',s:'U型方通 含龙骨',u:'㎡',l:110,m:160,h:250,k:'铝方通 方通 格栅 吊顶'},
+      {n:'格栅吊顶',s:'铝格栅/木格栅',u:'㎡',l:90,m:130,h:200,k:'格栅 吊顶 铝格栅'},
+      {n:'软膜天花',s:'A级防火膜 含灯',u:'㎡',l:150,m:220,h:350,k:'软膜 天花 拉膜 灯膜'},
+      {n:'天棚批腻子',s:'耐水腻子两遍',u:'㎡',l:15,m:20,h:28,k:'天棚腻子 顶棚 批腻子'},
+      {n:'天棚乳胶漆',s:'底一面二',u:'㎡',l:16,m:22,h:35,k:'天棚漆 顶棚 乳胶漆'},
+      {n:'灯槽/灯带槽',s:'石膏板暗藏',u:'m',l:18,m:28,h:42,k:'灯槽 灯带 暗藏 反光灯槽'},
+      {n:'窗帘盒(石膏板)',s:'天棚一体式',u:'m',l:30,m:45,h:68,k:'窗帘盒 天棚 石膏板'},
+      {n:'检修口',s:'成品/石膏板',u:'个',l:60,m:100,h:160,k:'检修口 检查口 天棚'},
+      {n:'吊顶开孔',s:'筒灯/风口开孔',u:'个',l:3,m:6,h:10,k:'开孔 筒灯孔 风口'},
+      {n:'顶面防裂绷带',s:'接缝纸带/网格布',u:'m',l:2,m:3,h:6,k:'绷带 接缝 防裂 纸带'}
+    ]},
+    { code:'A.9', name:'门窗工程', items:[
+      {n:'套装门',s:'实木复合含门套五金',u:'樘',l:850,m:1300,h:2200,k:'套装门 木门 房门 门 门套'},
+      {n:'铝合金窗',s:'断桥铝 中空玻璃',u:'㎡',l:380,m:520,h:750,k:'铝合金窗 断桥铝 窗 门窗'},
+      {n:'防盗门',s:'甲级防盗门',u:'樘',l:1200,m:2000,h:3500,k:'防盗门 入户门 进户门'},
+      {n:'窗台板',s:'大理石/人造石',u:'m',l:90,m:140,h:230,k:'窗台板 窗台石 台面'},
+      {n:'门套',s:'实木复合单面',u:'m',l:55,m:85,h:130,k:'门套 垭口 套线'},
+      {n:'推拉门',s:'钛镁合金 吊轨/地轨',u:'㎡',l:320,m:480,h:780,k:'推拉门 移门 钛镁合金 阳台门'},
+      {n:'卫生间玻璃门',s:'钢化玻璃 平开',u:'㎡',l:350,m:520,h:850,k:'淋浴房 玻璃门 卫生间门'},
+      {n:'折叠门',s:'PVC/铝合金',u:'㎡',l:280,m:420,h:680,k:'折叠门 百叶门'},
+      {n:'防火门',s:'甲级/乙级 钢质',u:'㎡',l:380,m:550,h:850,k:'防火门 钢质 甲级 乙级'},
+      {n:'卷帘门',s:'电动/手动',u:'㎡',l:180,m:280,h:450,k:'卷帘门 卷闸门 电动门'},
+      {n:'车库门',s:'翻板/伸缩 电动',u:'樘',l:2500,m:4500,h:8000,k:'车库门 翻板门 电动门'},
+      {n:'塑钢窗',s:'中空玻璃 60系列',u:'㎡',l:260,m:360,h:520,k:'塑钢窗 PVC窗 门窗'},
+      {n:'飘窗',s:'含窗台板 护栏',u:'m',l:400,m:650,h:1000,k:'飘窗 凸窗 窗台'},
+      {n:'纱窗',s:'隐形/金刚网',u:'㎡',l:60,m:110,h:190,k:'纱窗 金刚网 防蚊'},
+      {n:'护栏/栏杆',s:'不锈钢/铁艺',u:'m',l:120,m:200,h:350,k:'护栏 栏杆 扶手 阳台护栏'},
+      {n:'门窗洞口修整',s:'水泥砂浆收口',u:'个',l:25,m:40,h:65,k:'洞口 收口 修整 门窗洞'},
+      {n:'发泡剂填充',s:'聚氨酯发泡',u:'支',l:12,m:20,h:32,k:'发泡剂 填充 泡沫 填缝'},
+      {n:'门窗打胶',s:'中性硅酮密封胶',u:'m',l:4,m:7,h:12,k:'打胶 密封胶 玻璃胶 收胶'}
+    ]},
+    { code:'A.10', name:'其他装饰工程', items:[
+      {n:'套装门',s:'实木复合含门套五金',u:'樘',l:850,m:1300,h:2200,k:'套装门 室内门 木门 房门'},
+      {n:'免漆门',s:'含门套五金',u:'樘',l:650,m:980,h:1600,k:'免漆门 模压门 室内门'},
+      {n:'铝合金窗',s:'断桥铝 中空玻璃',u:'㎡',l:380,m:520,h:750,k:'铝合金窗 断桥铝 窗户'},
+      {n:'非断桥铝窗',s:'普通铝型材 单玻',u:'㎡',l:240,m:340,h:480,k:'铝窗 非断桥 推拉窗'},
+      {n:'塑钢窗',s:'PVC型材 中空玻璃',u:'㎡',l:260,m:370,h:520,k:'塑钢窗 PVC窗'},
+      {n:'飘窗',s:'含台板 侧封',u:'m',l:400,m:650,h:1000,k:'飘窗 凸窗'},
+      {n:'推拉门',s:'钛镁铝合金 含轨道',u:'㎡',l:320,m:500,h:780,k:'推拉门 移门 阳台门'},
+      {n:'吊轨推拉门',s:'谷仓门 含轨道五金',u:'㎡',l:420,m:680,h:1100,k:'谷仓门 吊轨门 吊滑门'},
+      {n:'折叠门',s:'铝框 多折',u:'㎡',l:280,m:440,h:680,k:'折叠门'},
+      {n:'卫生间玻璃门',s:'钢化玻璃 平开',u:'㎡',l:350,m:560,h:850,k:'玻璃门 卫生间门 淋浴门'},
+      {n:'淋浴房隔断',s:'钢化玻璃 含五金',u:'㎡',l:450,m:720,h:1200,k:'淋浴房 淋浴隔断 玻璃隔断'},
+      {n:'防盗门',s:'甲级 含安装',u:'樘',l:1200,m:2100,h:3500,k:'防盗门 进户门 入户门 安全门'},
+      {n:'防火门',s:'钢质/木质 甲级乙级',u:'㎡',l:380,m:560,h:850,k:'防火门 消防门'},
+      {n:'卷帘门',s:'电动 含电机',u:'㎡',l:180,m:290,h:450,k:'卷帘门 卷闸门 电动门'},
+      {n:'车库门',s:'翻板/卷帘 含电机',u:'樘',l:2500,m:4800,h:8000,k:'车库门 翻板门'},
+      {n:'伸缩门',s:'电动 不锈钢',u:'m',l:600,m:1000,h:1800,k:'伸缩门 电动门 大门'},
+      {n:'纱窗',s:'隐形/金刚网',u:'㎡',l:60,m:110,h:190,k:'纱窗 防蚊 金刚网'},
+      {n:'窗台板',s:'人造石/岩板',u:'m',l:90,m:150,h:230,k:'窗台板 窗台石'},
+      {n:'门套',s:'单/双面 含线条',u:'m',l:55,m:85,h:130,k:'门套 窗套 套线'},
+      {n:'窗套',s:'含线条',u:'m',l:45,m:75,h:120,k:'窗套 窗框线'},
+      {n:'护栏/栏杆',s:'铁艺/不锈钢 阳台',u:'m',l:120,m:220,h:350,k:'护栏 栏杆 阳台栏板'},
+      {n:'门窗洞口修整',s:'收口抹灰 找方',u:'个',l:25,m:42,h:65,k:'洞口修整 收口 找方'},
+      {n:'发泡剂填充',s:'聚氨酯 门窗框塞缝',u:'支',l:12,m:20,h:32,k:'发泡剂 塞缝 填缝'},
+      {n:'门窗打胶',s:'耐候密封胶',u:'m',l:4,m:7,h:12,k:'打胶 密封胶 玻璃胶'},
+      {n:'成品保护',s:'地面 门窗 电梯',u:'㎡',l:3,m:6,h:10,k:'成品保护 保护膜 保护'},
+      {n:'脚手架',s:'移动式/满堂',u:'㎡',l:8,m:15,h:25,k:'脚手架 架体'},
+      {n:'垃圾清运',s:'按项 含外运',u:'项',l:300,m:800,h:2000,k:'垃圾清运 清运 外运'},
+      {n:'开荒保洁',s:'竣工开荒',u:'㎡',l:4,m:8,h:15,k:'开荒保洁 保洁 清洁'}
+    ]},
+    { code:'A.11', name:'拆除与清运', items:[
+      {n:'墙体拆除',s:'非承重墙 含清运',u:'㎡',l:35,m:55,h:85,k:'拆墙 拆除 墙体 打墙'},
+      {n:'承重墙切割拆除',s:'静力切割 分段吊运',u:'㎡',l:180,m:300,h:520,k:'承重墙切割 静力切割 切割拆除'},
+      {n:'瓷砖拆除',s:'墙地砖铲除',u:'㎡',l:12,m:20,h:32,k:'拆砖 铲除 瓷砖 拆除'},
+      {n:'墙面抹灰层铲除',s:'至基层',u:'㎡',l:8,m:14,h:22,k:'铲灰 铲除 抹灰层'},
+      {n:'吊顶拆除',s:'含龙骨清运',u:'㎡',l:8,m:14,h:22,k:'拆吊顶 拆除 吊顶'},
+      {n:'木作拆除',s:'柜体 隔断 木饰面',u:'㎡',l:15,m:28,h:45,k:'拆柜 木作拆除'},
+      {n:'门窗拆除',s:'含框 清运',u:'樘',l:40,m:70,h:120,k:'拆门窗 门窗拆除'},
+      {n:'地面垫层拆除',s:'混凝土垫层',u:'㎡',l:25,m:42,h:68,k:'拆垫层 地面拆除 垫层'},
+      {n:'水磨石/自流面凿除',s:'机械凿除',u:'㎡',l:20,m:35,h:55,k:'凿除 地面凿除'},
+      {n:'混凝土构件拆除',s:'梁柱 墙肢 破碎',u:'m³',l:120,m:200,h:330,k:'混凝土拆除 破碎 构件拆除'},
+      {n:'路面/地坪破除',s:'机械破碎 厚度20cm内',u:'㎡',l:28,m:45,h:75,k:'破除 路面破除 地坪破碎'},
+      {n:'屋面防水层铲除',s:'含保温层',u:'㎡',l:12,m:22,h:35,k:'拆防水 铲除防水层'},
+      {n:'栏杆拆除',s:'铁艺 不锈钢',u:'m',l:12,m:22,h:38,k:'拆栏杆 护栏拆除'},
+      {n:'管线拆除',s:'水电暖 明/暗管',u:'m',l:3,m:6,h:12,k:'拆管线 管线拆除'},
+      {n:'洁具拆除',s:'马桶 台盆 浴缸',u:'件',l:25,m:45,h:80,k:'拆洁具 洁具拆除'},
+      {n:'打孔开洞',s:'混凝土墙 Φ50-100',u:'个',l:35,m:55,h:90,k:'打孔 开洞 钻孔 水钻'},
+      {n:'大孔切割开洞',s:'Φ150以上 门洞窗口',u:'个',l:180,m:320,h:600,k:'大孔 水钻开洞 门洞开孔'},
+      {n:'建筑垃圾清运',s:'含装车 外运',u:'m³',l:80,m:140,h:240,k:'垃圾清运 渣土 外运 清运'},
+      {n:'垃圾下车费',s:'无电梯 人工下楼',u:'层·车',l:15,m:28,h:45,k:'下车费 垃圾下楼'},
+      {n:'材料上楼费',s:'无电梯 楼梯搬运',u:'层·件',l:3,m:6,h:12,k:'上楼 搬运 楼层 搬运费'},
+      {n:'成品保护',s:'地面 门窗 电梯',u:'㎡',l:3,m:6,h:10,k:'成品保护 保护膜 保护'},
+      {n:'脚手架',s:'移动式/满堂',u:'㎡',l:8,m:15,h:25,k:'脚手架 架体'},
+      {n:'临时用电用水',s:'临时接驳',u:'项',l:200,m:400,h:800,k:'临水临电 临时 接驳'}
+    ]},
+    { code:'A.12', name:'装饰线与定制', items:[
+      {n:'石膏线',s:'8-15cm 素面',u:'m',l:8,m:13,h:20,k:'石膏线 角线 顶角线'},
+      {n:'石膏线(弯弧)',s:'异形 弧形',u:'m',l:18,m:30,h:48,k:'弧形石膏线 弯弧'},
+      {n:'PU线条',s:'仿石膏 防潮',u:'m',l:10,m:18,h:30,k:'PU线 装饰线 角线'},
+      {n:'踢脚线',s:'PVC/复合',u:'m',l:10,m:18,h:28,k:'踢脚线 地脚线'},
+      {n:'实木踢脚线',s:'实木 烤漆',u:'m',l:18,m:30,h:48,k:'实木踢脚 木踢脚'},
+      {n:'铝合金踢脚线',s:'金属 极窄',u:'m',l:16,m:28,h:45,k:'铝踢脚 金属踢脚'},
+      {n:'石材踢脚线',s:'大理石 湿贴',u:'m',l:35,m:60,h:100,k:'石材踢脚 大理石踢脚'},
+      {n:'波打线/边带',s:'地砖 石材 拼花边',u:'m',l:25,m:42,h:65,k:'波打线 边带 拼花边'},
+      {n:'过门石',s:'人造石 石材',u:'块',l:80,m:140,h:220,k:'过门石 门槛石'},
+      {n:'墙裙',s:'木饰面/铝塑',u:'m',l:45,m:75,h:110,k:'墙裙 护墙板裙'},
+      {n:'护墙板',s:'实木/多层 造型',u:'㎡',l:180,m:320,h:600,k:'护墙板 墙板 木饰面墙板'},
+      {n:'背景墙',s:'含基层 饰面',u:'㎡',l:120,m:240,h:400,k:'背景墙 电视墙 沙发墙'},
+      {n:'硬包墙面',s:'基层+布艺/皮',u:'㎡',l:120,m:220,h:380,k:'硬包 布艺硬包'},
+      {n:'软包墙面',s:'基层+海绵+布艺',u:'㎡',l:160,m:280,h:420,k:'软包 床头软包'},
+      {n:'木饰面墙面',s:'免漆/烤漆板',u:'㎡',l:150,m:260,h:400,k:'木饰面 饰面板'},
+      {n:'镜面玻璃',s:'含基层 磨边',u:'㎡',l:80,m:130,h:190,k:'镜子 镜面 玻璃镜'},
+      {n:'玻璃隔断',s:'钢化 含框架五金',u:'㎡',l:180,m:280,h:400,k:'玻璃隔断 隔断'},
+      {n:'活动隔断',s:'折叠/推拉 酒店式',u:'㎡',l:280,m:480,h:750,k:'活动隔断 移动隔断'},
+      {n:'轻钢龙骨隔墙',s:'双面石膏板 隔音棉',u:'㎡',l:85,m:120,h:160,k:'轻钢龙骨隔墙 隔墙 隔断墙'},
+      {n:'不锈钢包边',s:'拉丝/镜面 折边',u:'m',l:25,m:42,h:65,k:'不锈钢包边 收边 金属条'},
+      {n:'石材窗台/台面',s:'人造石 石英石',u:'m',l:120,m:220,h:400,k:'台面 石英石 石材台面'},
+      {n:'衣柜/储物柜',s:'多层板 含五金',u:'㎡',l:380,m:620,h:900,k:'衣柜 储物柜 柜体'},
+      {n:'橱柜',s:'地柜+吊柜 含台面',u:'m',l:800,m:1400,h:2200,k:'橱柜 厨柜 厨房柜'},
+      {n:'洗漱台柜',s:'含台盆 镜柜',u:'套',l:900,m:1700,h:2800,k:'浴室柜 洗漱台 镜柜'},
+      {n:'鞋柜/玄关柜',s:'含五金',u:'㎡',l:360,m:580,h:850,k:'鞋柜 玄关柜'},
+      {n:'书桌/书柜',s:'含五金',u:'㎡',l:340,m:560,h:820,k:'书桌 书柜 写字台'},
+      {n:'吧台/服务台',s:'含台面 造型',u:'m',l:450,m:750,h:1200,k:'吧台 服务台 前台'},
+      {n:'吊顶造型(异形)',s:'弧形 圆形 多层跌级',u:'㎡',l:120,m:200,h:350,k:'异形吊顶 弧形吊顶 造型吊顶'},
+      {n:'灯槽/灯带槽',s:'石膏板 含批嵌',u:'m',l:18,m:28,h:42,k:'灯槽 灯带槽 反光灯槽'},
+      {n:'窗帘盒',s:'石膏板/木工板',u:'m',l:30,m:48,h:68,k:'窗帘盒'},
+      {n:'检修口',s:'成品/石膏板',u:'个',l:60,m:100,h:160,k:'检修口 检查口'},
+      {n:'吊顶开孔',s:'筒灯 射灯 烟感',u:'个',l:3,m:6,h:10,k:'开孔 吊顶开孔 筒灯孔'}
+    ]},
+    { code:'A.13', name:'室外与其他', items:[
+      {n:'钢结构平台',s:'钢梁钢柱 花纹板',u:'㎡',l:350,m:550,h:780,k:'钢结构 平台 钢平台'},
+      {n:'钢结构楼梯',s:'含踏步 栏杆',u:'步',l:450,m:750,h:1200,k:'钢楼梯 钢结构楼梯'},
+      {n:'楼梯扶手',s:'不锈钢/铁艺',u:'m',l:120,m:220,h:350,k:'扶手 楼梯扶手 栏杆'},
+      {n:'雨棚/遮阳棚',s:'钢架+玻璃/PC板',u:'㎡',l:260,m:440,h:650,k:'雨棚 遮阳棚 雨篷'},
+      {n:'无障碍坡道',s:'混凝土 含扶手',u:'㎡',l:120,m:190,h:280,k:'坡道 无障碍 斜坡'},
+      {n:'台阶(室外)',s:'砖砌/混凝土 贴面',u:'㎡',l:120,m:200,h:320,k:'台阶 室外台阶 踏步'},
+      {n:'散水',s:'混凝土 60-80厚',u:'m',l:35,m:60,h:95,k:'散水 散水坡'},
+      {n:'道路/场地混凝土',s:'C25 15-20cm 含切缝',u:'㎡',l:90,m:140,h:210,k:'路面 场地混凝土 地坪'},
+      {n:'植草砖铺装',s:'含砂垫层',u:'㎡',l:60,m:100,h:160,k:'植草砖 铺装 停车场'},
+      {n:'围墙',s:'砖砌 含压顶抹灰',u:'m',l:280,m:450,h:700,k:'围墙 院墙'},
+      {n:'检查井/雨水口',s:'砖砌/成品',u:'座',l:600,m:1000,h:1800,k:'检查井 雨水口 井'},
+      {n:'化粪池',s:'砖砌/玻璃钢',u:'座',l:2500,m:4500,h:7000,k:'化粪池'},
+      {n:'旗杆/装饰柱',s:'不锈钢 含基础',u:'根',l:800,m:1500,h:3000,k:'旗杆 装饰柱'},
+      {n:'花岗岩石材铺装',s:'室外 含砂浆',u:'㎡',l:150,m:260,h:420,k:'石材铺装 花岗岩 室外地面'}
+    ]}
+  ]},
+  { code:'B', name:'水电安装工程', groups:[
+    { code:'B.1', name:'电气工程', items:[
+      {n:'强电线路改造',s:'BV2.5/4mm²国标铜线',u:'m',l:12,m:15,h:22,k:'强电 电线 线路 铜线 BV 布线'},
+      {n:'强电线路(6mm²)',s:'BV6mm² 空调/厨卫',u:'m',l:18,m:24,h:35,k:'电线 6平方 空调线 铜线'},
+      {n:'弱电线路',s:'网线/电视线',u:'m',l:8,m:12,h:18,k:'弱电 网线 电视线 网络'},
+      {n:'六类网线',s:'CAT6 千兆',u:'m',l:6,m:10,h:16,k:'六类 网线 CAT6 网络线'},
+      {n:'PVC线管',s:'Φ20-25阻燃',u:'m',l:4,m:6,h:9,k:'线管 PVC 穿线管 阻燃'},
+      {n:'JDG镀锌管',s:'Φ20-25 金属管',u:'m',l:8,m:12,h:18,k:'JDG 镀锌管 金属线管 钢管'},
+      {n:'开关插座面板',s:'品牌86型',u:'个',l:15,m:28,h:60,k:'开关 插座 面板 86型'},
+      {n:'防水盒',s:'86型 防溅盒',u:'个',l:5,m:10,h:18,k:'防水盒 防溅 插座盖'},
+      {n:'配电箱',s:'暗装回路箱',u:'个',l:280,m:450,h:800,k:'配电箱 电箱 回路 开关箱'},
+      {n:'空气开关',s:'1P/2P 断路器',u:'个',l:18,m:35,h:65,k:'空开 断路器 空气开关'},
+      {n:'漏保',s:'漏电保护器',u:'个',l:35,m:60,h:110,k:'漏保 漏电 保护器'},
+      {n:'灯具安装',s:'筒灯/吸顶/灯带',u:'个',l:10,m:20,h:50,k:'灯具 筒灯 吸顶灯 安装'},
+      {n:'吊灯安装',s:'大型水晶/多头',u:'个',l:80,m:150,h:350,k:'吊灯 大灯 水晶灯 安装'},
+      {n:'灯带',s:'LED低压/高压',u:'m',l:8,m:15,h:28,k:'灯带 LED 灯条 灯槽'},
+      {n:'浴霸/风暖',s:'含接线',u:'台',l:40,m:80,h:150,k:'浴霸 风暖 暖风机 排气扇'},
+      {n:'排烟风机',s:'排风扇安装',u:'台',l:30,m:60,h:110,k:'排风扇 排气 换气扇 烟机'},
+      {n:'等电位联结',s:'卫生间局部等电位',u:'处',l:40,m:70,h:120,k:'等电位 接地 联结'},
+      {n:'线路绝缘电阻测试',s:'摇表测试',u:'项',l:50,m:100,h:180,k:'绝缘 测试 摇表 检测'},
+      {n:'暗盒预埋',s:'86型 PVC',u:'个',l:3,m:6,h:10,k:'暗盒 底盒 预埋 线盒'}
+    ]},
+    { code:'B.2', name:'给排水工程', items:[
+      {n:'给水管路',s:'PPR DN25热熔',u:'m',l:25,m:35,h:50,k:'给水管 水管 PPR 上水'},
+      {n:'给水管( DN32)',s:'PPR DN32 主管',u:'m',l:32,m:45,h:65,k:'水管 DN32 主管 PPR'},
+      {n:'排水管',s:'PVC DN50-110',u:'m',l:20,m:30,h:45,k:'排水管 下水管 PVC 排污'},
+      {n:'排水管( DN75)',s:'PVC DN75',u:'m',l:24,m:36,h:52,k:'排水管 DN75 下水管'},
+      {n:'洁具安装',s:'马桶/台盆/花洒',u:'套',l:80,m:150,h:400,k:'洁具 马桶 台盆 花洒 安装'},
+      {n:'马桶安装',s:'坐便器 含法兰',u:'套',l:50,m:90,h:160,k:'马桶 坐便 安装 洁具'},
+      {n:'花洒安装',s:'淋浴花洒套装',u:'套',l:40,m:80,h:150,k:'花洒 淋浴 龙头 安装'},
+      {n:'台盆安装',s:'台下/台上盆',u:'套',l:45,m:80,h:150,k:'台盆 面盆 洗手盆 安装'},
+      {n:'热水器安装',s:'燃气/电热水器',u:'台',l:60,m:120,h:220,k:'热水器 安装 燃气 电热水器'},
+      {n:'地漏',s:'防臭不锈钢',u:'个',l:15,m:30,h:60,k:'地漏 防臭'},
+      {n:'水路打压试验',s:'0.8MPa 30min',u:'项',l:80,m:150,h:260,k:'打压 试压 水压试验'},
+      {n:'阀门',s:'铜球阀 DN25',u:'个',l:25,m:45,h:80,k:'阀门 球阀 截止阀 水阀'},
+      {n:'水表安装',s:'含接头',u:'个',l:60,m:110,h:190,k:'水表 安装 计量'},
+      {n:'管道保温',s:'PPR橡塑保温管',u:'m',l:6,m:10,h:16,k:'水管保温 保温 防冻 橡塑'},
+      {n:'包立管',s:'轻质砖/石膏板',u:'m',l:45,m:70,h:110,k:'包管 立管 下水管 包管'},
+      {n:'厨卫防水返边',s:'上翻300mm',u:'m',l:8,m:14,h:22,k:'返边 上翻 防水 阴角'},
+      {n:'中水/净水预留',s:'净水器接口',u:'处',l:30,m:55,h:95,k:'净水 预留 接口 中水'}
+    ]},
+    { code:'B.3', name:'暖通与空调', items:[
+      {n:'空调铜管',s:'Φ6.35-15.88',u:'m',l:35,m:55,h:90,k:'空调 铜管 冷媒管 连接管'},
+      {n:'空调内机安装',s:'挂机/柜机',u:'台',l:60,m:110,h:190,k:'空调 内机 挂机 柜机 安装'},
+      {n:'中央空调安装',s:'多联机 含吊架',u:'台',l:300,m:550,h:950,k:'中央空调 多联机 VRV'},
+      {n:'风口',s:'铝合金出/回风口',u:'个',l:45,m:80,h:140,k:'风口 出风 回风 百叶'},
+      {n:'冷凝水管',s:'PVC Φ25保温',u:'m',l:12,m:18,h:28,k:'冷凝水 排水管 空调水'},
+      {n:'地暖盘管',s:'PE-RT Φ20 含分集水器',u:'㎡',l:45,m:70,h:110,k:'地暖 盘管 地热 PERt 分集水器'},
+      {n:'暖气片安装',s:'钢制/铜铝',u:'组',l:80,m:150,h:280,k:'暖气片 散热器 采暖'},
+      {n:'通风管道',s:'镀锌铁皮 矩形',u:'㎡',l:80,m:120,h:190,k:'风管 通风 镀锌 排烟管'}
+    ]}
+  ]},
+  { code:'C', name:'人工费', groups:[
+    { code:'C.1', name:'技术工种', items:[
+      {n:'木工人工',s:'现场制作',u:'工日',l:300,m:400,h:550,k:'木工 人工 技工 工资'},
+      {n:'瓦工人工',s:'砌筑贴砖',u:'工日',l:320,m:420,h:560,k:'瓦工 泥工 人工 技工'},
+      {n:'电工人工',s:'水电安装',u:'工日',l:300,m:400,h:550,k:'电工 水电 人工 技工'},
+      {n:'油工人工',s:'涂料油漆',u:'工日',l:280,m:380,h:500,k:'油工 漆工 涂料 人工'},
+      {n:'水工人工',s:'给排水安装',u:'工日',l:300,m:400,h:520,k:'水工 管工 人工'},
+      {n:'石材工人工',s:'干挂湿贴',u:'工日',l:350,m:450,h:600,k:'石材工 干挂 技工'},
+      {n:'焊工人工',s:'钢结构电焊',u:'工日',l:320,m:420,h:560,k:'焊工 电焊 气焊 技工'},
+      {n:'钢筋工人工',s:'制作绑扎',u:'工日',l:300,m:400,h:520,k:'钢筋工 绑扎 技工'},
+      {n:'混凝土工人工',s:'浇筑振捣',u:'工日',l:280,m:360,h:480,k:'混凝土工 浇筑 振捣'},
+      {n:'架子工人工',s:'搭拆脚手架',u:'工日',l:300,m:400,h:520,k:'架子工 脚手架 技工'},
+      {n:'防水工人工',s:'卷材涂膜',u:'工日',l:300,m:400,h:520,k:'防水工 防水 技工'},
+      {n:'保温工人工',s:'外墙屋面保温',u:'工日',l:280,m:360,h:480,k:'保温工 保温 技工'}
+    ]},
+    { code:'C.2', name:'普工', items:[
+      {n:'普工人工',s:'小工/搬运',u:'工日',l:180,m:240,h:320,k:'普工 小工 搬运 力工'},
+      {n:'拆旧人工',s:'拆除清运',u:'工日',l:220,m:280,h:360,k:'拆旧 拆除 人工'},
+      {n:'保洁人工',s:'开荒清洁',u:'工日',l:160,m:220,h:300,k:'保洁 清洁 打扫 人工'}
+    ]}
+  ]},
+  { code:'D', name:'主要材料', groups:[
+    { code:'D.1', name:'结构材料', items:[
+      {n:'水泥',s:'P.O42.5袋装',u:'t',l:420,m:500,h:600,k:'水泥 硅酸盐 P.O'},
+      {n:'中砂',s:'天然中砂',u:'t',l:120,m:160,h:220,k:'砂 中砂 黄沙 河沙'},
+      {n:'石子',s:'碎石20-40mm',u:'t',l:100,m:135,h:185,k:'石子 碎石 骨料'},
+      {n:'加气混凝土砌块',s:'600×200×100',u:'m³',l:260,m:320,h:400,k:'加气块 砌块 轻质砖 蒸压'},
+      {n:'钢筋',s:'HRB400螺纹钢',u:'t',l:3800,m:4200,h:4800,k:'钢筋 螺纹钢 钢材 HRB'},
+      {n:'商品砂浆',s:'干混 M5/M10',u:'t',l:320,m:400,h:520,k:'干混砂浆 商品砂浆 湿拌'},
+      {n:'瓷砖胶',s:'C1/C2 瓷砖粘结剂',u:'kg',l:1.5,m:2.5,h:4.0,k:'瓷砖胶 粘结剂 薄贴'},
+      {n:'白水泥',s:'32.5级',u:'kg',l:0.8,m:1.3,h:2.0,k:'白水泥 填缝 勾缝'},
+      {n:'灌浆料',s:'CGM高强无收缩',u:'t',l:1200,m:1600,h:2400,k:'灌浆料 无收缩 高强'}
+    ]},
+    { code:'D.2', name:'装饰材料', items:[
+      {n:'轻钢龙骨',s:'主副龙骨',u:'m',l:6,m:9,h:14,k:'龙骨 轻钢 吊顶 型材'},
+      {n:'石膏板',s:'纸面9.5/12mm',u:'张',l:16,m:24,h:38,k:'石膏板 纸面 板材'},
+      {n:'腻子粉',s:'内墙耐水',u:'kg',l:1.2,m:2.0,h:3.5,k:'腻子 腻子粉 耐水'},
+      {n:'乳胶漆',s:'内墙乳胶漆',u:'kg',l:12,m:20,h:38,k:'乳胶漆 涂料 油漆'},
+      {n:'防水涂料',s:'JS聚合物 20kg',u:'桶',l:120,m:180,h:280,k:'JS 防水涂料 聚合物'},
+      {n:'瓷砖',s:'800×800 全瓷抛釉',u:'㎡',l:45,m:75,h:130,k:'瓷砖 地砖 抛釉 全瓷'},
+      {n:'墙砖',s:'300×600 釉面',u:'㎡',l:30,m:50,h:85,k:'墙砖 釉面砖 厨卫砖'},
+      {n:'大理石',s:'20mm 抛光',u:'㎡',l:180,m:280,h:450,k:'大理石 石材 台面 抛光'},
+      {n:'细木工板',s:'18mm 环保E1',u:'张',l:65,m:95,h:140,k:'细木工板 大芯板 板材'},
+      {n:'多层板',s:'9/12/18mm',u:'张',l:55,m:85,h:130,k:'多层板 胶合板 夹板'},
+      {n:'OSB欧松板',s:'12mm',u:'张',l:45,m:70,h:110,k:'OSB 欧松板 定向刨花板'},
+      {n:'免漆板',s:'18mm 生态板',u:'张',l:90,m:130,h:200,k:'免漆板 生态板 三聚氰胺'},
+      {n:'铝塑板',s:'3mm 外墙',u:'㎡',l:45,m:70,h:110,k:'铝塑板 幕墙 复合板'},
+      {n:'自攻螺丝/膨胀螺栓',s:'镀锌',u:'盒',l:15,m:25,h:40,k:'螺丝 膨胀 螺栓 配件'}
+    ]}
+  ]},
+  { code:'E', name:'钢结构工程', groups:[
+    { code:'E.1', name:'钢柱', items:[
+      {n:'焊接H型钢柱',s:'Q355B 制作+安装',u:'t',l:5200,m:5800,h:6800,k:'钢柱 H型钢柱 型钢柱 钢立柱'},
+      {n:'箱型钢柱',s:'Q355B 制作+安装',u:'t',l:5600,m:6200,h:7200,k:'箱型柱 箱形钢柱 钢柱'},
+      {n:'钢管柱',s:'Q355B 无缝/焊接钢管',u:'t',l:5500,m:6000,h:7000,k:'钢管柱 圆管柱 钢柱'},
+      {n:'格构柱',s:'角钢缀条 制作安装',u:'t',l:5300,m:5900,h:6900,k:'格构柱 钢柱'}
+    ]},
+    { code:'E.2', name:'钢梁', items:[
+      {n:'焊接H型钢梁',s:'Q355B 制作+安装',u:'t',l:5100,m:5700,h:6600,k:'钢梁 H型钢梁 型钢梁 钢框架梁'},
+      {n:'箱型钢梁',s:'Q355B 制作+安装',u:'t',l:5500,m:6100,h:7000,k:'箱型梁 箱形钢梁 钢梁'},
+      {n:'钢吊车梁',s:'含制动桁架 制作安装',u:'t',l:5400,m:6000,h:7000,k:'吊车梁 行车梁 钢梁'}
+    ]},
+    { code:'E.3', name:'钢屋架 / 桁架', items:[
+      {n:'钢屋架',s:'角钢/圆管 制作安装',u:'t',l:5500,m:6200,h:7200,k:'钢屋架 屋架 钢桁架'},
+      {n:'网架',s:'螺栓球/焊接球',u:'t',l:6000,m:6800,h:8000,k:'网架 螺栓球 网壳'},
+      {n:'管桁架',s:'圆管相贯焊',u:'t',l:6200,m:7000,h:8200,k:'管桁架 相贯 桁架'}
+    ]},
+    { code:'E.4', name:'钢檩条 / 支撑', items:[
+      {n:'钢檩条',s:'C/Z型钢 镀锌',u:'t',l:4800,m:5400,h:6400,k:'檩条 C型钢 Z型钢 钢檩'},
+      {n:'钢支撑/拉条',s:'角钢/圆钢 系杆',u:'t',l:5000,m:5600,h:6600,k:'钢支撑 拉条 系杆 隅撑'},
+      {n:'钢墙梁',s:'C型钢 墙面',u:'t',l:4900,m:5500,h:6500,k:'墙梁 墙面檩条'}
+    ]},
+    { code:'E.5', name:'压型钢板 / 围护', items:[
+      {n:'压型钢板屋面',s:'0.5mm 单层 含配件',u:'㎡',l:48,m:70,h:100,k:'压型钢板 屋面 彩钢瓦 彩钢板 单层板'},
+      {n:'夹芯板屋面',s:'75mm岩棉 复合板',u:'㎡',l:80,m:120,h:170,k:'夹芯板 屋面板 岩棉夹芯板 复合板'},
+      {n:'压型钢板墙面',s:'0.5mm 单层',u:'㎡',l:45,m:65,h:95,k:'压型钢板墙面 墙面板 彩钢墙板'},
+      {n:'夹芯板墙面',s:'50/75mm岩棉',u:'㎡',l:75,m:110,h:160,k:'夹芯板墙面 墙面板 岩棉板'},
+      {n:'采光板',s:'FRP/PC 1.5mm',u:'㎡',l:50,m:80,h:120,k:'采光板 阳光板 PC板'},
+      {n:'彩钢天沟',s:'镀锌 含支架',u:'m',l:35,m:55,h:80,k:'天沟 彩钢天沟 落水沟 檐沟'}
+    ]},
+    { code:'E.6', name:'钢平台 / 钢梯 / 栏杆', items:[
+      {n:'钢平台',s:'H型钢+花纹板',u:'㎡',l:350,m:550,h:780,k:'钢平台 钢结构平台 花纹板平台'},
+      {n:'钢格栅板',s:'热镀锌 G303/30',u:'㎡',l:180,m:300,h:450,k:'格栅板 钢格栅 沟盖板'},
+      {n:'钢梯',s:'斜梯/直爬梯 制作安装',u:'t',l:5200,m:5800,h:6800,k:'钢梯 爬梯 钢楼梯 直爬梯'},
+      {n:'钢栏杆',s:'钢管/扁钢 热镀锌',u:'m',l:150,m:260,h:420,k:'钢栏杆 护栏 扶手 钢护栏'}
+    ]},
+    { code:'E.7', name:'预埋件 / 防腐防火', items:[
+      {n:'预埋螺栓',s:'地脚螺栓 含螺母',u:'套',l:8,m:15,h:30,k:'预埋螺栓 地脚螺栓 锚栓'},
+      {n:'高强螺栓',s:'10.9级 M20',u:'套',l:3,m:6,h:12,k:'高强螺栓 大六角 扭剪'},
+      {n:'除锈',s:'喷砂/抛丸 Sa2.5',u:'t',l:200,m:320,h:480,k:'除锈 抛丸 喷砂'},
+      {n:'防腐涂装',s:'底中面 两道',u:'㎡',l:18,m:30,h:45,k:'防腐 涂装 油漆 面漆'},
+      {n:'防火涂料(薄型)',s:'膨胀型 耐火1h',u:'㎡',l:15,m:25,h:40,k:'防火涂料 薄型 膨胀型'},
+      {n:'防火涂料(厚型)',s:'非膨胀型 耐火2h',u:'㎡',l:25,m:40,h:60,k:'防火涂料 厚型 非膨胀'}
+    ]}
+  ]}
+];
+
+/* 扁平化索引：把树摊平，并带上 分部/分项 归属，便于搜索与套价 */
+const PRICE_DB = [];
+PRICE_TREE.forEach(div=>{
+  (div.groups||[]).forEach(g=>{
+    (g.items||[]).forEach(it=>{
+      PRICE_DB.push({
+        ...it,
+        name: it.n, spec: it.s, low: it.l, mid: it.m, high: it.h,
+        cat: div.name,        // 分部：土建工程
+        catCode: div.code,    // A
+        sub: g.name,          // 分项：墙柱面工程
+        subCode: g.code,      // A.7
+        path: div.name+' / '+g.name
+      });
+    });
+  });
+});
+
+/* 启动：迁移旧版存档结构 */
+function migrateStore(){
+  try{
+    const raw=localStorage.getItem(LS_LIST);
+    if(raw){ const arr=JSON.parse(raw);
+      if(Array.isArray(arr)){ localStorage.setItem(LS_LIST,JSON.stringify(normalizeList(arr))); } }
+    localStorage.setItem(LS_VER,String(DATA_VER));
+  }catch(e){}
+}
+let curCity = localStorage.getItem('refCity') || '全国均价';
+if(!CITIES[curCity]) curCity='全国均价';
+/* 当前浏览的分部（默认土建工程） */
+let curDiv = localStorage.getItem('refDiv') || '土建工程';
+if(!PRICE_TREE.some(d=>d.name===curDiv)) curDiv = PRICE_TREE[0].name;
+/* 当前展开的分项编码集合 */
+let openSubs = new Set();
+
+/* 导入的官方定额子目（CSV）：{code,name,s,unit,labor,material,machine,chapter,_imported:true,low,mid,high} */
+const NM_IMPORTED = (function(){
+  try{ return JSON.parse(localStorage.getItem('nmQuota')||'[]'); }catch(e){ return []; }
+})();
+function persistNmImported(){
+  try{ localStorage.setItem('nmQuota',JSON.stringify(NM_IMPORTED)); }
+  catch(e){ alert('定额库保存失败（空间已满或隐私模式）'); }
+}
+
+/* 关键词匹配打分（官方导入子目优先） */
+function matchPrice(q){
+  q=(q||'').trim().toLowerCase();
+  if(!q) return [];
+  const kw = q.split(/[\s,，、+]+/).filter(Boolean);
+  const scoreOne=(d,bonus)=>{
+    let s=bonus||0;
+    const hay=(d.name+' '+(d.s||'')+' '+(d.k||'')+' '+(d.cat||'')+' '+(d.sub||'')).toLowerCase();
+    if(d.name.toLowerCase().includes(q)) s+=100;
+    if(q.includes(d.name.toLowerCase())) s+=60;
+    kw.forEach(k=>{ if(hay.includes(k)) s+=15; });
+    if(d.name.toLowerCase().indexOf(q[0])===0) s+=5;
+    return s;
+  };
+  const scored=[];
+  NM_IMPORTED.forEach(d=>{ const s=scoreOne(d,80); if(s>0) scored.push({d,s}); });
+  PRICE_DB.forEach(d=>{ const s=scoreOne(d,0); if(s>0) scored.push({d,s}); });
+  scored.sort((a,b)=>b.s-a.s);
+  return scored.slice(0,8).map(x=>x.d);
+}
+/* 按城市系数换算价格 */
+function cityPrice(d, city){
+  if(d && d._imported) return { low:d.low, mid:d.mid, high:d.high, unit:d.unit, rate:1 };
+  const r = CITIES[city]||1;
+  const r2 = (n)=> Math.round(n*r*100)/100;
+  return { low:r2(d.low), mid:r2(d.mid), high:r2(d.high), unit:d.unit, rate:r };
+}
+/* 名称智能匹配 → 完整定额项：官方导入子目直接套用，否则由参考库派生 */
+function buildQuotaFromPrice(d, price){
+  const p = num(price)||0;
+  if(d && d._imported){
+    return {
+      code:d.code, name:d.name, spec:d.s, unit:d.unit, qty:1,
+      labor:num(d.labor), material:num(d.material), machine:num(d.machine),
+      _quota:'内蒙古2017定额导入子目', _rule:d._rule||'', _work:d._work||'',
+      _basis:NM_STD_ID, _chapter:d.chapter||'', _official:true
+    };
+  }
+  const rule = (typeof proMatch==='function') ? proMatch(d.name,d.s,d.unit) : null;
+  const cat  = (typeof proCat==='function') ? proCat(d.cat) : '建筑工程';
+  const rg   = (typeof proSplit==='function') ? proSplit(p,rule,d.cat) : [.30,.65,.05];
+  const chapter=nmChapterOf(d);
+  const code = nmRefCode(d);   /* 内蒙古2017 章-序号（参考映射） */
+  const nr = chapter?NM_RULES[chapter.no]:null;
+  return {
+    code, name:d.name, spec:d.s, unit:d.unit, qty:1,
+    labor:+(p*rg[0]).toFixed(2), material:+(p*rg[1]).toFixed(2), machine:+(p*rg[2]).toFixed(2),
+    _quota:(rule&&rule.quota)||'', _rule:(nr?nr.rule:((rule&&rule.rule)||'')), _work:(rule&&rule.work)||'',
+    _basis:NM_STD_ID, _chapter:chapter?('第'+chapter.no+'章 '+chapter.name):'安装工程(另册)',
+    _chapterNo:chapter?chapter.no:0, _ruleOfficial:!!nr, _official:false
+  };
+}
+/* 智能建议价：返回区间的中值取整 */
+function suggestPrice(name){
+  const m=matchPrice(name);
+  if(m.length) return cityPrice(m[0], curCity).mid;
+  return null;
+}
+
+/* 弹层：参考价详情（分部 → 分项 → 单项） */
+let refTargetId=null;
+function openRef(id){
+  refTargetId=id;
+  const it=items.find(x=>x.id===id);
+  document.getElementById('refTitle').textContent = it? (it.name||'参考价') : '参考价';
+  const sb=document.getElementById('refSearch'); if(sb) sb.value='';
+  const tb=document.getElementById('searchTable'); if(tb) tb.style.display='none';
+  const ac=document.getElementById('accBox'); if(ac) ac.style.display='';
+  document.getElementById('refPop').classList.add('on');
+  document.body.style.overflow='hidden';
+  /* 若当前条目能匹配到分项，自动定位展开 */
+  openSubs.clear();
+  if(it && it.name){
+    const m=matchPrice(it.name);
+    if(m.length){ curDiv=m[0].cat; localStorage.setItem('refDiv',curDiv); openSubs.add(m[0].subCode); }
+  }
+  renderCityTabs(); renderDivTabs(); renderAcc();
+}
+function closeRef(){
+  document.getElementById('refPop').classList.remove('on');
+  document.body.style.overflow='';
+  refTargetId=null;
+  const m=document.getElementById('refMode'); if(m) m.style.display='none';
+  const t=document.getElementById('refTitle'); if(t) t.textContent='';
+  const b=document.getElementById('addAllDivBtn'); if(b) b.style.display='none';
+  const sb=document.getElementById('refSearch'); if(sb) sb.value='';
+  onRefSearch();
+}
+function renderCityTabs(){
+  const box=document.getElementById('cityTabs');
+  box.innerHTML=Object.keys(CITIES).map(c=>
+    `<button class="ct ${c===curCity?'on':''}" onclick="setCity('${c}')">${c}</button>`).join('');
+  const r=document.getElementById('curRate'); if(r)r.textContent=CITIES[curCity];
+}
+function setCity(c){
+  curCity=c; localStorage.setItem('refCity',c);
+  renderCityTabs(); renderAcc(); renderRefTable();
+}
+/* 分部（大项）切换 */
+function renderDivTabs(){
+  const box=document.getElementById('divTabs'); if(!box) return;
+  box.innerHTML=PRICE_TREE.map(d=>{
+    const n=(d.groups||[]).reduce((s,g)=>s+(g.items||[]).length,0);
+    return `<button class="dt ${d.name===curDiv?'on':''}" onclick="setDiv('${d.name}')">${d.name} <span style="opacity:.6;font-size:10px">${n}</span></button>`;
+  }).join('');
+}
+function setDiv(name){
+  curDiv=name; localStorage.setItem('refDiv',name);
+  openSubs.clear();
+  renderDivTabs(); renderAcc();
+}
+/* 分项手风琴 */
+function toggleSub(code){
+  if(openSubs.has(code)) openSubs.delete(code); else openSubs.add(code);
+  renderAcc();
+}
+function renderAcc(){
+  const box=document.getElementById('accBox'); if(!box) return;
+  const div=PRICE_TREE.find(d=>d.name===curDiv) || PRICE_TREE[0];
+  box.innerHTML=(div.groups||[]).map(g=>{
+    const isOpen=openSubs.has(g.code);
+    const rows=(g.items||[]).map(it=>{
+      const p=cityPrice(it,curCity);
+      const idx=PRICE_DB.findIndex(x=>x.subCode===g.code && x.name===it.n);
+      return `<div class="acc-item" onclick="pickRef(${idx})" title="点击套用中价 ${p.mid} 元">
+        <div class="nm">${it.n}<span class="pro-badge">${(typeof proMatch==='function'?(proMatch(it.n,it.s,it.u)||{code:'011600000'}).code.slice(0,9):'011600000')+'x'}</span></div>
+        <div class="sp">${it.s}</div>
+        <div class="u">${it.u}</div>
+        <div class="p">${p.low}</div>
+        <div class="p mid">${p.mid}</div>
+        <div class="p">${p.high}</div>
+      </div>`;
+    }).join('');
+    return `<div class="acc-group ${isOpen?'open':''}">
+      <div class="acc-head" onclick="toggleSub('${g.code}')">
+        <span class="arrow">▶</span>
+        <span class="code">${g.code}</span>
+        <span>${g.name}</span>
+        ${refTargetId ? `<button class="add-all" onclick="event.stopPropagation();addGroupItems('${g.code}')" title="把该分项全部单项带入清单">＋整组</button>` : ''}
+        <span class="cnt">${(g.items||[]).length} 项</span>
+      </div>
+      <div class="acc-body">
+        <div class="acc-th"><div>名称</div><div>规格</div><div>单位</div><div>低</div><div>中</div><div>高</div></div>
+        ${rows}
+      </div>
+    </div>`;
+  }).join('');
+  const all=(div.groups||[]).flatMap(g=>(g.items||[]).map(it=>cityPrice(it,curCity)));
+  if(all.length){
+    const avg=a=>(all.reduce((s,x)=>s+x[a],0)/all.length).toFixed(1);
+    document.getElementById('refStat').innerHTML=`
+      <div class="st"><b>${all.length}</b><span>${div.name}单项</span></div>
+      <div class="st"><b>${avg('low')}</b><span>均价低</span></div>
+      <div class="st"><b>${avg('mid')}</b><span>均价中</span></div>
+      <div class="st"><b>${avg('high')}</b><span>均价高</span></div>`;
+  }
+}
+/* 搜索：切换为结果表 */
+function onRefSearch(){
+  const q=document.getElementById('refSearch').value.trim();
+  const acc=document.getElementById('accBox');
+  const tb=document.getElementById('searchTable');
+  if(!q){ acc.style.display=''; tb.style.display='none'; renderAcc(); return; }
+  acc.style.display='none'; tb.style.display='';
+  renderRefTable();
+}
+function renderRefTable(){
+  const q=document.getElementById('refSearch').value;
+  let list=matchPrice(q);
+  if(list.length===0) list=PRICE_DB.filter(d=>d.cat===curDiv).slice(0,8);
+  const rows=list.map(d=>{
+    const p=cityPrice(d,curCity);
+    const pi=PRICE_DB.indexOf(d);
+    const idx=pi>=0?pi:PRICE_DB.length+NM_IMPORTED.indexOf(d);
+    const tag=d._imported?'<span class="badge-ai">官方定额 '+esc(d.code)+'</span>':'';
+    const path=d._imported?(d.chapter||'内蒙古2017定额'):d.path;
+    return `<tr onclick="pickRef(${idx})" style="cursor:pointer">
+      <td>${d.name} ${tag}<br><span style="color:#6b7280;font-size:10px">${path}</span></td>
+      <td>${d.s}</td><td>${d.unit}</td>
+      <td>${p.low}</td><td class="hl" style="background:#fff7ed;font-weight:600">${p.mid}</td>
+      <td>${p.high}</td></tr>`;
+  }).join('');
+  document.getElementById('refBody').innerHTML=rows;
+  if(list.length){
+    const ps=list.map(d=>cityPrice(d,curCity));
+    const avg=(a)=> (ps.reduce((s,x)=>s+x[a],0)/ps.length).toFixed(1);
+    document.getElementById('refStat').innerHTML=`
+      <div class="st"><b>${avg('low')}</b><span>参考低价</span></div>
+      <div class="st"><b>${avg('mid')}</b><span>参考中价</span></div>
+      <div class="st"><b>${avg('high')}</b><span>参考高价</span></div>
+      <div class="st"><b>${CITIES[curCity]}</b><span>${curCity}系数</span></div>`;
+  }
+}
+function pickRef(idx){
+  const d = (idx>=0 && idx<PRICE_DB.length) ? PRICE_DB[idx] : NM_IMPORTED[idx-PRICE_DB.length];
+  if(!d||!refTargetId) return;
+  const p=cityPrice(d,curCity);
+  if(d._imported){
+    upd(refTargetId,'spec',d.s); upd(refTargetId,'unit',d.unit); upd(refTargetId,'price',p.mid);
+    const it=items.find(x=>x.id===refTargetId);
+    if(it){ if(!Array.isArray(it.quotas))it.quotas=[]; it.quotas=[buildQuotaFromPrice(d,p.mid)]; }
+    render(); closeRef(); return;
+  }
+  upd(refTargetId,'name',d.name);
+  upd(refTargetId,'spec',d.s);
+  upd(refTargetId,'unit',d.unit);
+  upd(refTargetId,'price',p.mid);
+  render(); closeRef();
+}
+function applyRefPrice(price){
+  if(refTargetId){ upd(refTargetId,'price',price); render(); }
+  closeRef();
+}
+function setCityFromSel(){
+  curCity=document.getElementById('citySel').value;
+  localStorage.setItem('refCity',curCity);
+  const r=document.getElementById('curRate'); if(r)r.textContent=CITIES[curCity];
+  renderCityTabs(); renderAcc(); renderRefTable();
+}
+function setStd(){
+  /* 目前唯一体系为内蒙古2017；保留接口以便日后扩展 */
+  alert('当前定额体系：'+NM_STD_NAME+'（'+NM_STD_ID+'）');
+}
+function showNmStdInfo(){
+  const chs=NM_CHAPTERS.map(c=>'第'+c.no+'章 '+c.name).join('\n');
+  const rules=Object.keys(NM_RULES).map(k=>'· 第'+k+'章 '+NM_RULES[k].name+'：'+NM_RULES[k].rule+'（'+NM_RULES[k].src+'）').join('\n');
+  alert(NM_STD_NAME+'（'+NM_STD_ID+'）\n发布：'+NM_POLICY.source+' ｜ 执行：'+NM_POLICY.execFrom+'起\n'
+    +'共 '+NM_CHAPTERS.length+' 章：\n'+chs+'\n\n'
+    +'【已导入的官方信息】\n'+NM_POLICY.basePrice+'\n'+NM_POLICY.laborAdjust+'\n\n'
+    +'【已录入口径的官方工程量计算规则】\n'+rules+'\n\n'
+    +'说明：子目人材机消耗量表载于正式定额书（上下两册）/计价软件，公开渠道不可得，本程序未内置，章-序号为程序映射号。'
+    +'请用“导入定额库CSV”载入你持有的官方子目；导入后名称智能匹配优先使用，官方规则自动显示在分析的“④工程量计算规则”。');
+}
+function clearNmQuota(){
+  if(!NM_IMPORTED.length){ alert('导入定额库为空'); return; }
+  if(!confirm('清空已导入的 '+NM_IMPORTED.length+' 条官方定额子目？')) return;
+  NM_IMPORTED.length=0; persistNmImported();
+  alert('已清空导入定额库');
+}
+/* 导入官方定额子目CSV：章号,定额号,名称,规格,单位,人工费,材料费,机械费,计算规则,工作内容
+   首行为表头自动跳过；也兼容制表符TSV。 */
+function importNmQuotaCsv(ev){
+  const f=ev.target.files&&ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    let txt=String(e.target.result||'').replace(/^\uFEFF/,'');
+    const lines=txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    const rows=[];
+    lines.forEach((line,i)=>{
+      const c=line.includes('\t')?line.split('\t'):splitCsv(line);
+      const first=(c[0]||'').trim();
+      if(i===0 && /章|no|序号/i.test(first)) return; /* 表头 */
+      const chapterNo=parseInt(first,10)||0;
+      const name=(c[2]||'').trim();
+      if(!name) return;
+      const labor=num(c[5]), material=num(c[6]), machine=num(c[7]);
+      const mid=+(labor+material+machine).toFixed(2);
+      const ch=NM_CHAPTERS[chapterNo-1];
+      rows.push({
+        code:(c[1]||'').trim()||((chapterNo||'X')+'-'+(i+1)),
+        name, s:(c[3]||'').trim(), unit:(c[4]||'').trim()||'项',
+        labor, material, machine, low:mid, mid, high:mid,
+        chapter: ch?('第'+ch.no+'章 '+ch.name):'',
+        _rule:(c[8]||'').trim(), _work:(c[9]||'').trim(),
+        cat:ch?ch.name:'', subCode:'', sub:'', k:name+' '+(c[3]||''),
+        _imported:true
+      });
+    });
+    ev.target.value='';
+    if(!rows.length){ alert('未解析到有效子目。格式：章号,定额号,名称,规格,单位,人工费,材料费,机械费,计算规则,工作内容'); return; }
+    let msg='已载入 '+rows.length+' 条官方定额子目，名称智能匹配将优先套用。';
+    if(NM_IMPORTED.length){
+      msg = confirm('导入库已有 '+NM_IMPORTED.length+' 条。\n【确定】追加（同名以新数据为准）\n【取消】覆盖')?'追加':'覆盖';
+    }
+    if(msg==='覆盖') NM_IMPORTED.length=0;
+    rows.forEach(nr=>{
+      const j=NM_IMPORTED.findIndex(x=>x.code===nr.code&&x.name===nr.name);
+      if(j>=0) NM_IMPORTED[j]=nr; else NM_IMPORTED.push(nr);
+    });
+    persistNmImported();
+    alert('已'+(msg==='覆盖'?'覆盖':'追加')+'导入 '+rows.length+' 条，现共 '+NM_IMPORTED.length+' 条官方子目。');
+  };
+  r.readAsText(f,'utf-8');
+}
+/* 一键把当前清单里能匹配到的条目单价按参考中价填充 */
+function fillAllRef(){
+  let n=0;
+  items.forEach(it=>{
+    if(it.type==='item' && it.name){
+      const m=matchPrice(it.name);
+      if(m.length){ upd(it.id,'price',cityPrice(m[0],curCity).mid); n++; }
+    }
+  });
+  render();
+  alert(n? ('已为 '+n+' 个条目填入'+curCity+'参考中价'):'未匹配到可填充的条目，请先在名称输入关键词');
+}
+
+/* ---- 按分项整组带入清单 ---- */
+function openRefForAdd(){
+  openRef(null);
+  const m=document.getElementById('refMode'); if(m) m.style.display='';
+  const t=document.getElementById('refTitle'); if(t) t.textContent='选择分项';
+  const b=document.getElementById('addAllDivBtn'); if(b) b.style.display='';
+  renderAcc();
+}
+function buildGroupRows(g){
+  const rows=(g.items||[]).map(it=>{
+    const p=cityPrice(it,curCity);
+    return { id:uid(), type:'item', name:it.n, spec:it.s, unit:it.u, qty:0, price:p.mid };
+  });
+  return rows;
+}
+function addGroupItems(gcode){
+  const div=PRICE_TREE.find(d=>d.name===curDiv) || PRICE_TREE[0];
+  const g=(div.groups||[]).find(x=>x.code===gcode);
+  if(!g || !(g.items||[]).length) return;
+  const rows=buildGroupRows(g);
+  items.push({ id:uid(), type:'group', name:g.code+' '+g.name }, ...rows);
+  closeRef();
+  render();
+  const msg='已带入「'+g.code+' '+g.name+'」'+rows.length+' 项\n数量默认 0，填写实际数量后自动计价；不需要的行可删除或用“清除数量为0的条目”。';
+  if(typeof toast==='function') toast(msg); else alert(msg);
+}
+/* 按分部一键带全：当前分部所有分项 → 清单 */
+function addDivAll(){
+  const div=PRICE_TREE.find(d=>d.name===curDiv) || PRICE_TREE[0];
+  const gs=(div.groups||[]).filter(g=>(g.items||[]).length);
+  if(!gs.length) return;
+  const total=gs.reduce((s,g)=>s+g.items.length,0);
+  const ok=confirm('将把【'+div.name+'】全部 '+gs.length+' 个分项、共 '+total+' 条子目带入清单：\n\n· 每个分项生成一个分组行（如 A.1 土石方工程）\n· 单价取'+curCity+'参考中价，数量默认 0\n· 清单较长，可用“清除数量为0的条目”精简\n\n确认带入？');
+  if(!ok) return;
+  const block=[{ id:uid(), type:'group', name:div.name+'（'+curCity+'参考价底稿）' }];
+  gs.forEach(g=>{
+    block.push({ id:uid(), type:'group', name:g.code+' '+g.name });
+    block.push(...buildGroupRows(g));
+  });
+  items.push(...block);
+  closeRef();
+  render();
+  const msg='已带入【'+div.name+'】'+gs.length+' 个分项共 '+total+' 条子目，数量均为 0。填写数量即计价。';
+  if(typeof toast==='function') toast(msg); else alert(msg);
+}
+/* 去掉数量为 0 的条目与空分组（整组带入后清理用） */
+function cleanZeroQty(){
+  const before=items.length;
+  let out=[];
+  items.forEach((x,i)=>{
+    if(x.type==='item'){ if(num(x.qty)!==0) out.push(x); }
+    else {
+      const nxt=items.slice(i+1).findIndex(y=>y.type==='group');
+      const hasItem=items.slice(i+1, nxt<0?items.length:i+1+nxt).some(y=>y.type==='item'&&num(y.qty)!==0);
+      if(hasItem) out.push(x);
+    }
+  });
+  items=out;
+  render();
+  const msg='已清理 '+(before-items.length)+' 行（数量为0的条目与空分组）';
+  if(typeof toast==='function') toast(msg); else alert(msg);
+}
+
+/* 名称输入联想 */
+let suggTimer=null;
+function onNameInput(id,val){
+  upd(id,'name',val);
+  clearTimeout(suggTimer);
+  suggTimer=setTimeout(()=>showSugg(id,val),150);
+}
+function showSugg(id,val){
+  const wrap=document.getElementById('wrap_'+id);
+  let box=document.getElementById('sugg_'+id);
+  const list=matchPrice(val);
+  if(!val || list.length===0){ if(box)box.remove(); return; }
+  if(!box){ box=document.createElement('div'); box.className='sugg'; box.id='sugg_'+id;
+    box.style.position='absolute'; box.style.top='100%'; box.style.left='0';
+    wrap.appendChild(box); }
+  box.innerHTML=list.map(d=>{
+    const p=cityPrice(d,curCity);
+    const q=buildQuotaFromPrice(d,p.mid);
+    const pi=PRICE_DB.indexOf(d);
+    const idx=pi>=0?pi:PRICE_DB.length+NM_IMPORTED.indexOf(d);
+    const badge=d._imported?`<span class="badge-ai" style="background:#dcfce7;color:#166534">官方定额 ${esc(d.code)}</span>`:'<span class="badge-ai">完整定额项</span>';
+    const src=d._imported?(d.chapter||NM_STD_ID):('定额号 '+q.code);
+    return `<div class="sugg-item" onclick="pickSugg('${id}',${idx})">
+      <div class="nm">${d.name} ${badge}</div>
+      <div class="mt">${d.spec} · ${d.unit}</div>
+      <div class="mt">${src} ｜ 人 ${q.labor} 材 ${q.material} 机 ${q.machine}</div>
+      <div class="mt">${d._imported?'定额单价':(curCity+'参考')}：<span class="rg">${p.low}~${p.high}</span> 元　中价 ${p.mid}</div>
+    </div>`;
+  }).join('');
+}
+function dbAt(idx){
+  if(idx==null||idx<0) return null;
+  return idx<PRICE_DB.length?PRICE_DB[idx]:NM_IMPORTED[idx-PRICE_DB.length];
+}
+function pickSugg(id,idx){
+  const d=dbAt(idx); if(!d) return;
+  const p=cityPrice(d,curCity);
+  const it=items.find(x=>x.id===id);
+  const q=buildQuotaFromPrice(d,p.mid);
+  upd(id,'name',d.name); upd(id,'spec',d.spec); upd(id,'unit',d.unit); upd(id,'price',p.mid);
+  /* 智能匹配即带入一条完整定额子目（含量1，人材机按中价拆分） */
+  if(it){ if(!Array.isArray(it.quotas)) it.quotas=[]; it.quotas=[q]; }
+  const box=document.getElementById('sugg_'+id); if(box)box.remove();
+  render();
+}
+/* 点外部关闭联想 */
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.price-wrap') && !e.target.closest('.sugg')){
+    document.querySelectorAll('.sugg').forEach(s=>s.remove());
+  }
+});
+
+/* ---------- 存取 ---------- */
+function collect(){
+  return {
+    info:{
+      name:v('pName'),planName:v('pPlanName'),date:v('pDate'),remark:v('pRemark'),
+      rMg:v('rMg'),rTax:v('rTax'),rProfit:v('rProfit')
+    },
+    items
+  };
+}
+function v(id){ return document.getElementById(id).value; }
+function setv(id,val){ document.getElementById(id).value=val||''; }
+
+/* 编辑变动即安排一次自动草稿 */
+function hookDraft(){ scheduleDraft(); }
+function save(){
+  const data=collect();
+  const name=data.info.planName||data.info.name||'未命名方案';
+  const arr=JSON.parse(localStorage.getItem('quoteList')||'[]');
+  const t=new Date().toLocaleString('zh-CN');
+  const idx=arr.findIndex(x=>x.name===name);
+  if(idx>=0){ arr[idx]={name,time:t,data}; }
+  else arr.unshift({name,time:t,data});
+  localStorage.setItem('quoteList',JSON.stringify(arr));
+  alert('已保存：'+name);
+  renderSaved();
+}
+function renderSaved(){
+  const box=document.getElementById('savedBox');
+  const arr=JSON.parse(localStorage.getItem('quoteList')||'[]');
+  if(arr.length===0){ box.innerHTML='<div class="empty">暂无保存的方案</div>'; return; }
+  box.innerHTML=arr.map((x,i)=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)">
+      <div>
+        <div style="font-weight:600">${esc(x.name)}</div>
+        <div style="font-size:11px;color:var(--muted)">${x.time}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-s" onclick="loadSaved(${i})">载入</button>
+        <button class="btn-d btn-s" onclick="delSaved(${i})">删</button>
+      </div>
+    </div>`).join('');
+}
+function loadSaved(i){
+  const arr=JSON.parse(localStorage.getItem('quoteList')||'[]');
+  const d=arr[i].data; if(!d) return;
+  const inf=d.info||{};
+  setv('pName',inf.name);setv('pPlanName',inf.planName||inf.name||'');setv('pDate',inf.date);setv('pRemark',inf.remark);
+  setv('rMg',inf.rMg);setv('rTax',inf.rTax);setv('rProfit',inf.rProfit);
+  items=(d.items||[]).map(x=>({...x,id:uid()}));
+  seq+=items.length;
+  render(); tab('edit',document.querySelector('[data-tab=edit]'));
+  alert('已载入');
+}
+function delSaved(i){
+  if(!confirm('删除该方案？')) return;
+  const arr=JSON.parse(localStorage.getItem('quoteList')||'[]');
+  arr.splice(i,1); localStorage.setItem('quoteList',JSON.stringify(arr)); renderSaved();
+}
+function resetAll(){
+  if(!confirm('清空当前编辑内容？')) return;
+  ['pName','pPlanName','pDate','pRemark'].forEach(id=>setv(id,''));
+  setv('rMg',0);setv('rTax',0);setv('rProfit',0);
+  items=[]; render();
+}
+
+/* ---------- 示例 ---------- */
+function loadDemo(){
+  if(items.length && !confirm('载入示例将覆盖当前清单，继续？')) return;
+  setv('pName','XX办公室装修改造工程');
+  setv('pRemark','本报价含税含运费，质保期两年。');
+  document.getElementById('pDate').valueAsDate=new Date();
+  setv('rMg',5); setv('rTax',9); setv('rProfit',8);
+  items=[
+    {id:uid(),type:'group',name:'一、土建工程'},
+    {id:uid(),type:'item',name:'墙面铲除',spec:'原墙面腻子层铲除至基层',unit:'㎡',qty:120,price:8},
+    {id:uid(),type:'item',name:'墙面批腻子',spec:'耐水腻子两遍+打磨',unit:'㎡',qty:120,price:18},
+    {id:uid(),type:'item',name:'乳胶漆',spec:'立邦净味底漆一遍面漆两遍',unit:'㎡',qty:120,price:22},
+    {id:uid(),type:'group',name:'二、水电工程'},
+    {id:uid(),type:'item',name:'强电线路改造',spec:'BV2.5/4mm² 国标铜线',unit:'m',qty:200,price:15},
+    {id:uid(),type:'item',name:'开关插座面板',spec:'西门子致动系列',unit:'个',qty:36,price:28},
+    {id:uid(),type:'item',name:'给水管路',spec:'PPR DN25 热熔连接',unit:'m',qty:40,price:35},
+    {id:uid(),type:'group',name:'三、其他'},
+    {id:uid(),type:'item',name:'垃圾清运',spec:'装修垃圾袋装外运',unit:'项',qty:1,price:800},
+  ];
+  render();
+}
+
+/* ---------- 备份 / 导入 / 自动草稿 ---------- */
+const LS_LIST='quoteList', LS_DRAFT='quoteDraft', LS_BAKTIME='quoteBakTime', LS_VER='quoteVer';
+const DATA_VER=1;
+
+function lsGet(k,def){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):def; }catch(e){ return def; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); return true; }
+  catch(e){ alert('本地存储写入失败（可能空间已满或隐私模式），请导出备份。'); return false; } }
+
+/* 版本迁移：旧存档结构升级到当前版本 */
+function migrate(data){
+  if(!data||typeof data!=='object') return null;
+  let ver=Number(data.ver||0);
+  const d=JSON.parse(JSON.stringify(data));
+  if(!d.info) d.info={};
+  if(!Array.isArray(d.items)) d.items=[];
+  /* v0 → v1：明细补 id / type 字段 */
+  if(ver<1){
+    d.items=d.items.map(x=>({
+      id: x.id||uid(),
+      type: x.type || (String(x.name||'').match(/^[一二三四五六七八九十]+、/) ? 'group' : 'item'),
+      name:x.name||'', spec:x.spec||'', unit:x.unit||'', qty:num(x.qty), price:num(x.price),
+      quotas:Array.isArray(x.quotas)?x.quotas:[]
+    }));
+    ver=1;
+  }
+  /* 当前版本：确保每条明细都有 quotas 字段（兼容旧存档） */
+  d.items.forEach(x=>{ if(x.type==='item' && !Array.isArray(x.quotas)) x.quotas=[]; });
+  d.ver=DATA_VER;
+  return d;
+}
+function normalizeList(arr){
+  return (Array.isArray(arr)?arr:[]).map(x=>({
+    name:String((x&&x.data&&x.data.info&&(x.data.info.planName||x.data.info.name))||(x&&x.name)||'未命名方案'),
+    time:(x&&x.time)||new Date().toLocaleString('zh-CN'),
+    data:migrate((x&&x.data)||x)
+  })).filter(x=>x.data);
+}
+
+/* 立即备份：备份前弹窗更名（可修改方案名称，取消则不备份） */
+function backupNow(){
+  const cur = v('pPlanName') || v('pName') || '';
+  const nm = prompt('请输入备份方案名称（可修改，留空沿用当前名）：', cur);
+  if(nm === null) return;          /* 用户取消，不备份 */
+  const name = String(nm).trim() || cur || '未命名方案';
+  setv('pPlanName', name);
+  saveSilent();
+  exportBackup();
+}
+function saveSilent(){
+  const data=collect(); const name=data.info.planName||data.info.name||'未命名方案';
+  const arr=lsGet(LS_LIST,[]); const t=new Date().toLocaleString('zh-CN');
+  const idx=arr.findIndex(x=>x.name===name);
+  if(idx>=0) arr[idx]={name,time:t,data}; else arr.unshift({name,time:t,data});
+  lsSet(LS_LIST,arr); renderSaved();
+}
+
+function exportBackup(){
+  const list=normalizeList(lsGet(LS_LIST,[]));
+  if(!list.length && !items.length){ alert('暂无可备份的方案'); return; }
+  const payload={
+    app:'工程清单报价小程序', ver:DATA_VER,
+    exportTime:new Date().toLocaleString('zh-CN'),
+    city:curCity, div:curDiv,
+    current:collect(),
+    list
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='报价备份_'+(v('pPlanName')||v('pName')||'全部方案')+'_'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  localStorage.setItem(LS_BAKTIME,payload.exportTime);
+  renderStoreStat();
+}
+
+function importBackup(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    let obj;
+    try{ obj=JSON.parse(e.target.result); }
+    catch(err){ alert('文件解析失败，不是有效的备份 JSON'); ev.target.value=''; return; }
+    const inc=normalizeList(obj.list || (obj.info?[{name:obj.info.name||'导入方案',time:obj.exportTime||'',data:obj}]:[]));
+    if(!inc.length){ alert('备份里没有找到方案数据'); ev.target.value=''; return; }
+    const cur=lsGet(LS_LIST,[]);
+    const mode=confirm(
+      '备份含 '+inc.length+' 个方案（'+obj.exportTime+' 导出）\n\n【确定】= 合并导入（同名自动改名保留）\n【取消】= 覆盖（清空现有方案后写入）'
+    )?'merge':'replace';
+    let out;
+    if(mode==='replace'){ out=inc; }
+    else{
+      out=cur.slice();
+      inc.forEach(n=>{
+        if(out.some(x=>x.name===n.name)){
+          let i=1, base=n.name;
+          while(out.some(x=>x.name===n.name)) n.name=base+'（导入'+(++i)+'）';
+        }
+        out.push(n);
+      });
+    }
+    if(lsSet(LS_LIST,out)){
+      renderSaved(); renderStoreStat();
+      alert((mode==='merge'?'已合并导入 ':'已覆盖导入 ')+inc.length+' 个方案');
+      if(obj.city){ localStorage.setItem('refCity',obj.city); }
+    }
+    /* 若备份里有当前正在编辑的同名方案，询问是否载入 */
+    const same=inc.find(x=>x.name===(v('pName')||''));
+    if(same && confirm('备份中含当前同名方案，是否载入覆盖正在编辑的内容？')){
+      applyData(same.data);
+    }
+    ev.target.value='';
+  };
+  r.readAsText(f,'utf-8');
+}
+
+/* CSV 导入：名称,规格,单位,数量,单价 ；首行为表头则自动跳过 */
+function importItemsCsv(ev){
+  const f=ev.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    let txt=String(e.target.result||'').replace(/^\uFEFF/,'');
+    const lines=txt.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+    if(!lines.length){ alert('文件为空'); ev.target.value=''; return; }
+    const rows=[];
+    lines.forEach(line=>{
+      const c=line.includes('\t')?line.split('\t'):splitCsv(line);
+      if(c.length<1 || !c[0]) return;
+      const first=(c[0]||'').trim();
+      /* 表头跳过 */
+      if(/^(名称|品名|项目|序号|no)$/i.test(first)) return;
+      if(/^(合计|小计|总计)/.test(first)) return;
+      rows.push({
+        id:uid(), type:'item',
+        name:first.replace(/^\d+[\.、\)]\s*/,''),
+        spec:(c[1]||'').trim(), unit:(c[2]||'').trim(),
+        qty:num(c[3]), price:num(c[4])
+      });
+    });
+    if(!rows.length){ alert('未解析到有效明细行，格式：名称,规格,单位,数量,单价'); ev.target.value=''; return; }
+    if(items.length && !confirm('将追加 '+rows.length+' 条明细到当前清单，继续？')){ ev.target.value=''; return; }
+    items=items.concat(rows); render();
+    alert('已导入 '+rows.length+' 条明细');
+    ev.target.value='';
+  };
+  r.readAsText(f,'utf-8');
+}
+function splitCsv(line){
+  const out=[]; let cur='', q=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"'){ if(q && line[i+1]==='"'){ cur+='"'; i++; } else q=!q; }
+    else if(ch===',' && !q){ out.push(cur); cur=''; }
+    else cur+=ch;
+  }
+  out.push(cur); return out;
+}
+
+/* ================= 导入表格文件 → 生成报价表 ================= */
+const IMP_COLS=[
+  {k:'name', label:'名称',   alias:['名称','品名','项目','项目名称','子目','定额名称','材料名称','工种','内容','项目名称/规格']},
+  {k:'spec', label:'规格说明',alias:['规格','规格说明','型号','品牌','备注规格','特征','项目特征','说明']},
+  {k:'unit', label:'单位',   alias:['单位','计量单位','单位(量)']},
+  {k:'qty',  label:'数量',   alias:['数量','工程量','工程数量','量','面积','长度']},
+  {k:'price',label:'单价',   alias:['单价','综合单价','单价(元)','报价','市场价','中价','参考价','元/单位']},
+  {k:'amt',  label:'合价',   alias:['合价','金额','小计','合计金额','总价']},
+  {k:'group',label:'分组',   alias:['分组','分类','分部','分项','类别','大类','子分部','工程部位','部位']}
+];
+let impState={ step:1, matrix:[], header:[], map:{}, rows:[], fileName:'' };
+
+function openImport(){ document.getElementById('impPop').classList.add('on'); }
+function closeImport(){ document.getElementById('impPop').classList.remove('on');
+  const a=document.getElementById('impTbl'), b=document.getElementById('impTblEdit');
+  if(a)a.value=''; if(b)b.value=''; }
+
+/* 入口：按扩展名分流 */
+function importTableWizard(ev){
+  const f=ev.target.files&&ev.target.files[0]; if(!f) return;
+  impState.fileName=f.name||'';
+  const n=(f.name||'').toLowerCase();
+  if(/\.xlsx?$/.test(n)){ parseExcelFile(f); ev.target.value=''; return; }
+  if(/\.xls$/.test(n)){ alert('旧版 .xls 请在 Excel 中另存为 .xlsx 或 CSV 后再导入'); ev.target.value=''; return; }
+  const r=new FileReader();
+  r.onload=e=>{
+    let txt=String(e.target.result||'').replace(/^\uFEFF/,'');
+    if(/\.(htm|html)$/.test(n)){ impState.matrix=parseHtmlTable(txt); }
+    else { impState.matrix=parseDelimited(txt); }
+    ev.target.value='';
+    if(!impState.matrix.length){ alert('未解析到表格内容'); return; }
+    impStep2();
+  };
+  r.readAsText(f,'utf-8');
+}
+
+/* xlsx 解析：动态加载 SheetJS（本地无网时提示改用 CSV） */
+function parseExcelFile(f){
+  const done=()=>{
+    const r=new FileReader();
+    r.onload=e=>{
+      try{
+        const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+        const ws=wb.Sheets[wb.SheetNames[0]];
+        impState.matrix=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true});
+        if(!impState.matrix.length){ alert('工作表为空'); return; }
+        impStep2();
+      }catch(err){ alert('Excel 解析失败：'+err.message+'\n可在 Excel 中「另存为 CSV」再导入'); }
+    };
+    r.readAsArrayBuffer(f);
+  };
+  if(window.XLSX){ done(); return; }
+  const s=document.createElement('script');
+  s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+  s.onload=done;
+  s.onerror=()=>alert('当前无网络，无法加载 Excel 解析组件。\n请把表格在 Excel 里「另存为 CSV UTF-8」后导入 CSV 文件；CSV 功能完全离线可用。');
+  document.head.appendChild(s);
+}
+
+/* 分隔文本 → 二维数组（自动判断制表符/逗号/分号） */
+function parseDelimited(txt){
+  const lines=txt.split(/\r?\n/).filter(l=>String(l).replace(/[\s,;\t]/g,'')!=='');
+  if(!lines.length) return [];
+  const score=(sep)=>{ let hit=0; lines.slice(0,10).forEach(l=>{ if(l.includes(sep)) hit++; }); return hit; };
+  const sep=score('\t')>=score(',') ? '\t' : (score(',')>=score(';')?',':';');
+  return lines.map(l=> sep==='\t'? l.split('\t') : splitCsvSep(l,sep));
+}
+function splitCsvSep(line,sep){
+  const out=[]; let cur='', q=false;
+  for(let i=0;i<line.length;i++){
+    const ch=line[i];
+    if(ch==='"'){ if(q&&line[i+1]==='"'){ cur+='"'; i++; } else q=!q; }
+    else if(ch===sep && !q){ out.push(cur); cur=''; }
+    else cur+=ch;
+  }
+  out.push(cur); return out;
+}
+/* 网页表格 → 二维数组 */
+function parseHtmlTable(html){
+  const doc=new DOMParser().parseFromString(html,'text/html');
+  const tb=doc.querySelector('table'); if(!tb) return [];
+  return Array.from(tb.rows).map(tr=>Array.from(tr.cells).map(td=>String(td.innerText||td.textContent||'').trim()));
+}
+
+/* 步骤2：选表头行 + 列映射 */
+function impStep2(){
+  impState.step=2;
+  const m=impState.matrix;
+  let best=0,bs=-1;
+  m.slice(0,15).forEach((r,i)=>{
+    let s=0; r.forEach(c=>{ if(guessCol(String(c||''))) s++; });
+    if(s>bs){ bs=s; best=i; }
+  });
+  impState.headerRow=best;
+  renderImp();
+  openImport();
+}
+function guessCol(h){
+  const s=String(h||'').replace(/[\s:：()（）]/g,'').toLowerCase();
+  if(!s) return '';
+  for(const c of IMP_COLS){ if(c.alias.some(a=>s===a.replace(/[\s:：()（）]/g,'').toLowerCase())) return c.k; }
+  for(const c of IMP_COLS){ if(c.alias.some(a=>s.includes(a.replace(/[\s:：()（）]/g,'').toLowerCase())||a.toLowerCase().includes(s))) return c.k; }
+  return '';
+}
+function guessMap(){
+  const hr=impState.headerRow, m=impState.matrix;
+  const head=(m[hr]||[]).map(h=>String(h||'').trim());
+  impState.header=head;
+  const mp={}; const used={};
+  head.forEach((h,i)=>{ const k=guessCol(h); if(k && !used[k]){ mp[k]=i; used[k]=1; } });
+  if(mp.name===undefined){
+    let bestI=-1,bestLen=-1;
+    for(let i=0;i<head.length;i++){ const l=String(head[i]||'').length; if(l>bestLen){ bestLen=l; bestI=i; } }
+    if(bestLen>0) mp.name=bestI;
+  }
+  impState.map=mp;
+}
+function buildRows(){
+  const m=impState.matrix, hr=impState.headerRow, mp=impState.map;
+  const out=[]; let curGroup=(items.filter(x=>x.type==='group').pop()||{}).name||'';
+  for(let i=hr+1;i<m.length;i++){
+    const r=m[i]||[];
+    const g=String(r[mp.group]??'').trim();
+    if(g){ curGroup=g.replace(/^[【\[]|[】\]]$/g,''); }
+    const nm=String(r[mp.name]??'').trim();
+    const filled=r.filter(c=>String(c??'').trim()!=='');
+    const noOnly=nm.replace(/^[（(]?[一二三四五六七八九十]+[）)、.．]\s*|^[A-Za-z]\.?\d*\s*[\.、）)．]?\s*|^\d+(\.\d+)*\s*[\.、）)]?\s*/g,'').replace(/^[【\[]+|[】\]]+$/g,'').trim();
+    /* 分组标题：整行只有名称列有文字（支持“一、”“A.1 ”“1.”“【A.7…】”），或名称形如 分部/分项/小计标题 */
+    if(filled.length<=1 && noOnly && !/^(合计|总计|总价|金额合计)/.test(noOnly)){
+      if(filled.length===0 || !String(r[mp.unit]??'').trim()){ curGroup=noOnly; continue; }
+    }
+    if(!nm) continue;
+    if(/^(合计|小计|总计|总价|金额合计)/.test(nm)) continue;
+    const q=num(r[mp.qty]), p=num(r[mp.price]), a=num(r[mp.amt]);
+    out.push({
+      id:uid(), type:'item',
+      name:nm.replace(/^\d+[\.、\)）]\s*/,''),
+      spec:String(r[mp.spec]??'').trim(),
+      unit:String(r[mp.unit]??'').trim()||'项',
+      qty:q, price: p || (q? (a/q):0),
+      _grp: curGroup
+    });
+  }
+  impState.rows=out;
+  return out;
+}
+function setHeaderRow(v){ impState.headerRow=parseInt(v)||0; guessMap(); buildRows(); renderImp(); }
+function setMap(k,v){ const s=v===''; impState.map[k]= s?undefined:parseInt(v); buildRows(); renderImp(); }
+function impBack(){ impState.step=1; renderImp(); }
+
+/* 步骤3：生成报价表 */
+function impGenerate(mode){
+  const rows=impState.rows.filter(r=>!r._skip);
+  if(!rows.length){ alert('没有可导入的明细行，请检查列映射'); return; }
+  const city=lsGet('quote_city','');
+  const withRef=document.getElementById('impFillRef')?.checked;
+  const out=[];
+  const seen={};
+  rows.forEach(r=>{
+    const g=(r._grp||'').trim();
+    if(g && !seen[g]){ seen[g]=1; out.push({id:uid(),type:'group',name:g}); }
+    let price=r.price;
+    if((!price||price===0) && withRef){ const m=matchPrice(r.name); if(m) price=cityPrice(m,city).mid; }
+    out.push({ id:r.id, type:'item', name:r.name, spec:r.spec, unit:r.unit, qty:r.qty, price:price });
+  });
+  if(mode==='append') items=items.concat(out); else items=out;
+  render(); closeImport();
+  const grp=Object.keys(seen).length;
+  alert('已生成报价表：'+out.length+' 行（明细 '+(out.length-grp)+' 条'+(grp?('，分组 '+grp+' 个'):'')+'）'+(mode==='replace'?'（已替换原清单）':''));
+  tab('edit',document.querySelector('.tabbar button'));
+}
+
+function renderImp(){
+  const box=document.getElementById('impBody');
+  if(impState.step===1){
+    document.getElementById('impStepTag').textContent='步骤 1/3';
+    const m=impState.matrix||[];
+    const prev=m.slice(0,8).map(r=>'<tr>'+r.slice(0,8).map(c=>'<td>'+esc(String(c??'')).slice(0,24)+'</td>').join('')+'</tr>').join('');
+    box.innerHTML='<div class="stat">文件：<b>'+esc(impState.fileName)+'</b> ｜ 共 '+m.length+' 行 × '+Math.max(0,...m.map(r=>r.length))+' 列</div>'
+      +'<div style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px">'
+      +'<table class="price-table"><tbody>'+prev+'</tbody></table></div>'
+      +'<p class="hint">正在读取…</p>';
+    return;
+  }
+  if(impState.step===2){
+    document.getElementById('impStepTag').textContent='步骤 2/3 表头与列映射';
+    const m=impState.matrix, hr=impState.headerRow;
+    if(!impState.header) guessMap();
+    const headOpts=m.slice(0,15).map((r,i)=>'<option value="'+i+'"'+(i===hr?' selected':'')+'>第'+(i+1)+'行：'+esc((r||[]).slice(0,6).join(' | ').slice(0,40))+'</option>').join('');
+    const sel=(k)=>'<select onchange="setMap(\''+k+'\',this.value)" style="padding:4px 6px;font-size:12px;width:100%"><option value="">— 不导入 —</option>'
+      +impState.header.map((h,i)=>'<option value="'+i+'"'+(impState.map[k]===i?' selected':'')+'>'+esc(h||('第'+(i+1)+'列'))+'</option>').join('')+'</select>';
+    const rows=IMP_COLS.map(c=>'<tr><td style="white-space:nowrap"><b>'+c.label+'</b></td><td>'+sel(c.k)+'</td></tr>').join('');
+    const sample=buildRows().slice(0,6).map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.spec)+'</td><td>'+esc(r.unit)+'</td><td>'+r.qty+'</td><td>'+r.price+'</td><td>'+esc(r._grp||'')+'</td></tr>').join('');
+    box.innerHTML='<div class="stat">表头行：<select onchange="setHeaderRow(this.value)" style="width:auto;padding:4px 8px">'+headOpts+'</select></div>'
+      +'<table class="price-table"><thead><tr><th>目标字段</th><th>对应表格列</th></tr></thead><tbody>'+rows+'</tbody></table>'
+      +'<div style="font-size:12px;color:var(--muted);margin:8px 0 4px">预览（前 6 行，共 '+impState.rows.length+' 条明细）</div>'
+      +'<div style="max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px">'
+      +'<table class="price-table"><thead><tr><th>名称</th><th>规格</th><th>单位</th><th>数量</th><th>单价</th><th>分组</th></tr></thead><tbody>'+(sample||'<tr><td colspan=6>无数据</td></tr>')+'</tbody></table></div>'
+      +'<label style="display:flex;align-items:center;gap:6px;font-size:12px;margin-top:10px"><input type="checkbox" id="impFillRef" checked> 单价为空的行按名称自动套用当前城市参考中价</label>'
+      +'<div class="btns" style="margin-top:10px">'
+      +'<button class="btn btn-g" onclick="impBack()">← 重选文件</button>'
+      +'<button class="btn btn-o" onclick="impGenerate(\'append\')">➕ 追加到当前清单</button>'
+      +'<button class="btn" onclick="impGenerate(\'replace\')">🔄 替换当前清单</button></div>'
+      +'<p class="hint">「分组」列或只含文字的单列会被识别为分组标题；合计/小计行自动跳过。生成后可在编辑页继续调整，再到预览页打印或存 PDF。</p>';
+    return;
+  }
+}
+function exportItemsCsv(){
+  const d=collect();
+  if(!d.items.length){ alert('清单为空'); return; }
+  let t='名称,规格,单位,数量,单价,合价\n';
+  d.items.forEach(it=>{
+    if(it.type==='group'){ t+='"【'+String(it.name).replace(/"/g,'""')+'】",,,,,\n'; }
+    else{
+      const a=num(it.qty)*num(it.price);
+      t+=[it.name,it.spec,it.unit,it.qty,num(it.price).toFixed(2),a.toFixed(2)]
+        .map(x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"').join(',')+'\n';
+    }
+  });
+  const blob=new Blob(['\uFEFF'+t],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download=(v('pName')||'清单明细')+'.csv'; a.click();
+}
+
+function applyData(d){
+  const inf=(d&&d.info)||{};
+  setv('pName',inf.name);setv('pPlanName',inf.planName||inf.name||'');setv('pDate',inf.date);setv('pRemark',inf.remark);
+  setv('rMg',inf.rMg);setv('rTax',inf.rTax);setv('rProfit',inf.rProfit);
+  items=((d&&d.items)||[]).map(x=>({...x,id:uid()}));
+  seq+=items.length; render();
+}
+
+/* 自动草稿 */
+let draftTimer=null;
+function scheduleDraft(){
+  clearTimeout(draftTimer);
+  draftTimer=setTimeout(saveDraft,30000);
+}
+function saveDraft(){
+  const d=collect();
+  if(!d.items.length && !d.info.name) return;
+  lsSet(LS_DRAFT,{time:new Date().toLocaleString('zh-CN'),data:d});
+  renderDraftBox();
+}
+function restoreDraft(){
+  const o=lsGet(LS_DRAFT,null);
+  if(!o||!o.data){ alert('没有可恢复的草稿'); return; }
+  if(!confirm('用 '+o.time+' 的草稿覆盖当前编辑内容？')) return;
+  applyData(migrate(o.data));
+}
+function discardDraft(){
+  if(!confirm('丢弃自动草稿？')) return;
+  localStorage.removeItem(LS_DRAFT); renderDraftBox();
+}
+function renderDraftBox(){
+  const box=document.getElementById('draftBox'); if(!box) return;
+  const o=lsGet(LS_DRAFT,null);
+  if(!o||!o.data){ box.innerHTML=''; return; }
+  const n=(o.data.items||[]).filter(x=>x.type==='item').length;
+  box.innerHTML=`<div style="margin-top:10px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;font-size:12px">
+    <div style="color:var(--muted);margin-bottom:6px">🕒 自动草稿：${o.time} · ${n} 条明细</div>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-s" onclick="restoreDraft()">恢复草稿</button>
+      <button class="btn-d btn-s" onclick="discardDraft()">丢弃</button>
+    </div></div>`;
+}
+function renderStoreStat(){
+  const box=document.getElementById('storeStat'); if(!box) return;
+  let used=0;
+  try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); used+=(k.length+(localStorage.getItem(k)||'').length)*2; } }catch(e){}
+  const list=lsGet(LS_LIST,[]);
+  const bak=localStorage.getItem(LS_BAKTIME)||'';
+  box.innerHTML=`<div><span>已存方案</span><b>${list.length} 个</b></div>
+    <div><span>占用空间</span><b>${(used/1024).toFixed(1)} KB</b></div>
+    <div><span>上次备份</span><b>${bak?esc(bak):'未备份'}</b></div>`;
+}
+function clearAllStore(){
+  if(!confirm('将删除本机全部已保存方案与草稿（不影响当前编辑内容），继续？')) return;
+  if(!confirm('再次确认：此操作不可恢复，建议先导出备份。确定清空？')) return;
+  [LS_LIST,LS_DRAFT,LS_BAKTIME].forEach(k=>localStorage.removeItem(k));
+  renderSaved(); renderStoreStat(); renderDraftBox();
+  alert('本地方案与草稿已清空');
+}
+
+/* ---------- 预览/导出 ---------- */
+function tab(name,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.getElementById('page-'+name).classList.add('on');
+  document.querySelectorAll('.tabbar button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(name==='preview') buildPreview();
+  if(name==='me'){ renderSaved(); renderStoreStat(); renderDraftBox(); }
+  window.scrollTo(0,0);
+}
+function buildPreview(){
+  const d=collect(), inf=d.info;
+  let rows='', no=0;
+  d.items.forEach(it=>{
+    if(it.type==='group'){
+      rows+=`<tr><td colspan="7" style="text-align:left;font-weight:600;background:#f7f7f7">${esc(it.name)}</td></tr>`;
+    }else{
+      no++;
+      rows+=`<tr><td>${no}</td><td>${esc(it.name)}</td><td>${esc(it.spec)}</td><td>${esc(it.unit)}</td>
+        <td>${it.qty}</td><td>${num(it.price).toFixed(2)}</td>
+        <td>${(num(it.qty)*num(it.price)).toFixed(2)}</td></tr>`;
+    }
+  });
+  let sub=0; d.items.forEach(it=>{if(it.type==='item')sub+=num(it.qty)*num(it.price);});
+  const mg=sub*num(inf.rMg)/100, tax=sub*num(inf.rTax)/100, pf=sub*num(inf.rProfit)/100;
+  const total=sub+mg+tax+pf;
+  document.getElementById('preview').innerHTML=`
+    <div class="pv-head">
+      <h2>工程报价单</h2>
+      <div class="info"><span>项目：${esc(inf.name||'—')}</span><span>报价日期：${esc(inf.date||'—')}</span></div>
+    </div>
+    <table>
+      <colgroup>
+        <col class="c-no"><col class="c-name"><col class="c-spec"><col class="c-unit">
+        <col class="c-qty"><col class="c-price"><col class="c-amt">
+      </colgroup>
+      <thead><tr><th>#</th><th>名称</th><th>规格/说明</th><th>单位</th><th>数量</th><th>单价</th><th>合价</th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="7">（无明细）</td></tr>'}</tbody>
+    </table>
+    <div class="pv-foot">
+      <div class="info"><span>直接费合计</span><b>${money(sub)}</b></div>
+      ${num(inf.rMg)?`<div class="info"><span>管理费(${inf.rMg}%)</span><b>${money(mg)}</b></div>`:''}
+      ${num(inf.rTax)?`<div class="info"><span>税金(${inf.rTax}%)</span><b>${money(tax)}</b></div>`:''}
+      ${num(inf.rProfit)?`<div class="info"><span>利润(${inf.rProfit}%)</span><b>${money(pf)}</b></div>`:''}
+      <div class="info" style="font-size:16px;color:#2563eb"><b>报价总价</b><b>${money(total)}</b></div>
+      <div class="info" style="font-size:12px">大写：${capital(total)}</div>
+      ${inf.remark?`<div style="margin-top:8px;font-size:12px;word-break:break-all"><b>备注：</b>${esc(inf.remark)}</div>`:''}
+      <div class="pv-sign">
+        <div>报价方（盖章）：___________</div><div>客户确认：___________</div>
+      </div>
+    </div>`;
+}
+/* 详细材料清单CSV：逐条目逐资源展开（人工/材料/机械，含数量与单价） */
+function exportMaterialCsv(){
+  if(typeof allocForItem!=='function'){ alert('分析模块未就绪'); return; }
+  const d=collect();
+  const rows=[['序号','清单名称','规格','清单单位','清单数量','类别','资源名称','资源单位','数量','单价(元)','合价(元)']];
+  let no=0;
+  d.items.forEach(it=>{
+    if(it.type!=='item') return;
+    no++;
+    const al=allocForItem(it); if(!al) return;
+    [['人工',al.labor],['材料',al.material],['机械',al.machine]].forEach(pair=>{
+      pair[1].forEach(r=>rows.push([
+        no,it.name||'',it.spec||'',it.unit||'',it.qty,pair[0],r.name,r.unit||'',
+        num(r.qty).toFixed(3).replace(/\.?0+$/,''),num(r.price).toFixed(2),(num(r.qty)*num(r.price)).toFixed(2)
+      ]));
+    });
+  });
+  if(rows.length<=1){ alert('暂无可导出的材料明细'); return; }
+  const csv='\uFEFF'+rows.map(r=>r.map(c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download=(d.info.name||'报价')+'-详细材料清单.csv'; a.click();
+}
+function exportTxt(){
+  const d=collect(), inf=d.info;
+  let t='工程报价单\n';
+  t+='项目：'+(inf.name||'')+'\n报价日期：'+(inf.date||'')+'\n';
+  t+='\n'+'='.repeat(46)+'\n';
+  let sub=0,no=0;
+  d.items.forEach(it=>{
+    if(it.type==='group'){ t+='\n【'+it.name+'】\n'; }
+    else{ no++;
+      const a=num(it.qty)*num(it.price); sub+=a;
+      t+=`${no}. ${it.name} ${it.spec?'('+it.spec+')':''}\n   ${it.unit} × ${it.qty} × ¥${num(it.price).toFixed(2)} = ¥${a.toFixed(2)}\n`;
+    }
+  });
+  const mg=sub*num(inf.rMg)/100,tax=sub*num(inf.rTax)/100,pf=sub*num(inf.rProfit)/100;
+  t+='\n'+'='.repeat(46)+'\n';
+  t+=`直接费：¥${sub.toFixed(2)}\n`;
+  if(num(inf.rMg))t+=`管理费(${inf.rMg}%)：¥${mg.toFixed(2)}\n`;
+  if(num(inf.rTax))t+=`税金(${inf.rTax}%)：¥${tax.toFixed(2)}\n`;
+  if(num(inf.rProfit))t+=`利润(${inf.rProfit}%)：¥${pf.toFixed(2)}\n`;
+  t+=`总价：¥${(sub+mg+tax+pf).toFixed(2)}  (${capital(sub+mg+tax+pf)})\n`;
+  if(inf.remark)t+='\n备注：'+inf.remark+'\n';
+  const blob=new Blob([t],{type:'text/plain;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=(inf.name||'报价单')+'.txt'; a.click();
+}
+
+/* 初始化 */
+document.getElementById('pDate').valueAsDate=new Date();
+(function initCity(){
+  const sel=document.getElementById('citySel');
+  if(sel){
+    sel.innerHTML=Object.keys(CITIES).map(c=>`<option ${c===curCity?'selected':''}>${c}</option>`).join('');
+  }
+  const r=document.getElementById('curRate'); if(r)r.textContent=CITIES[curCity];
+})();
+migrateStore(); render(); renderSaved(); renderStoreStat(); renderDraftBox();
+</script>
+<script>
+const CP_CODE={
+  '0101':'土石方工程','0102':'地基处理与边坡支护','0103':'桩基工程','0104':'砌筑工程',
+  '0105':'混凝土及钢筋混凝土','0106':'金属结构工程','0107':'木结构工程','0108':'门窗工程',
+  '0109':'屋面及防水工程','0110':'保温隔热防腐','0111':'楼地面工程','0112':'墙柱面工程',
+  '0113':'天棚工程','0114':'油漆涂料裱糊','0115':'其他装饰工程','0116':'拆除工程',
+  '0117':'措施项目','0304':'电气设备','0309':'给排水采暖燃气','0310':'通风空调',
+  '0311':'自动化仪表','0312':'工业管道','0313':'消防工程','0401':'路基路面',
+  '0402':'道路工程','0403':'桥涵工程','0404':'隧道工程','0405':'市政管网',
+  '0501':'园林绿化','0502':'园路园桥','0503':'景观工程',
+  'CB':'99',
+};
+const PRO_RULES=[
+  // ---- 土石方 ----
+  {k:['挖土方','挖一般土方','土方开挖','挖沟槽','挖基坑'],code:'010101004',u:['m3','立方','方'],rg:[.75,.03,.22],loss:0,quota:'土方开挖 1.00m³；余土外运按实',rule:'按设计图示尺寸以体积计算，挖方按天然密实体积',work:'排地表水、挖土、基底钎探、修整边坡、场地清理',basis:'GB 50854-2013 房屋建筑与装饰工程工程量计算规范'},
+  {k:['回填','夯填','土方回填'],code:'010103001',u:['m3'],rg:[.70,.05,.25],loss:0.05,quota:'回填土 1.05m³（含压实系数）',rule:'按设计图示尺寸以体积计算，扣构件的体积',work:'回填、分层夯实、平整',basis:'GB 50854-2013'},
+  {k:['余土外运','土方运输','渣土外运','清运'],code:'010103002',u:['m3'],rg:[.08,.02,.90],loss:0,quota:'自卸汽车运土 1.00m³',rule:'按回填后余方量以体积计算',work:'装车、运输、卸土、场地清理',basis:'GB 50854-2013'},
+  // ---- 砌筑 ----
+  {k:['加气块','加气混凝土砌块','轻质砌块'],code:'010402001',u:['m3'],rg:[.30,.65,.05],loss:0.03,quota:'砌块 1.03m³；砌筑砂浆 0.06m³',rule:'按设计图示尺寸以体积计算，扣门窗洞口＞0.3㎡洞',work:'砂浆制作运输、砌块砌筑、校正、灌缝、养护',basis:'GB 50854-2013'},
+  {k:['砖墙','砌砖','实心砖','多孔砖','砖基础','砖胎膜','砖胎模'],code:'010401003',u:['m3'],rg:[.32,.63,.05],loss:0.03,quota:'标准砖 529块/m³；砂浆 0.236m³/m³',rule:'按体积计算，不扣梁头板头＜0.3㎡孔洞',work:'砂浆制作、砌砖、勾缝、养护',basis:'GB 50854-2013'},
+  // ---- 混凝土 ----
+  {k:['垫层','混凝土垫层'],code:'010501001',u:['m3'],rg:[.22,.74,.04],loss:0.015,quota:'预拌混凝土 1.015m³',rule:'按设计图示尺寸以体积计算',work:'模板制安拆、混凝土浇筑、振捣、养护',basis:'GB 50854-2013'},
+  {k:['独立基础','条形基础','满堂基础','筏板','承台','基础混凝土'],code:'010501003',u:['m3'],rg:[.15,.81,.04],loss:0.015,quota:'预拌混凝土 1.015m³；模板接触面按实',rule:'按体积计算，不扣伸入基础的钢筋、预埋件',work:'模板制安拆、混凝土浇筑振捣养护',basis:'GB 50854-2013'},
+  {k:['构造柱','框架柱','矩形柱','圆柱','柱混凝土','柱砼'],code:'010502001',u:['m3'],rg:[.18,.78,.04],loss:0.015,quota:'预拌混凝土 1.015m³',rule:'按体积计算，柱高自基础上表面至上一层楼板面',work:'模板制安拆、混凝土浇筑振捣养护',basis:'GB 50854-2013'},
+  {k:['梁','框架梁','圈梁','过梁','连梁'],code:'010503002',u:['m3'],rg:[.20,.76,.04],loss:0.015,quota:'预拌混凝土 1.015m³',rule:'按体积计算，梁长按净长，伸入墙内梁头并入',work:'模板制安拆、浇筑振捣养护',basis:'GB 50854-2013'},
+  {k:['有梁板','无梁板','平板','楼板','屋面板','板混凝土','砼板'],code:'010505001',u:['m3'],rg:[.20,.76,.04],loss:0.015,quota:'预拌混凝土 1.015m³',rule:'按体积计算，不扣单个≤0.3㎡孔洞',work:'模板制安拆、浇筑振捣养护',basis:'GB 50854-2013'},
+  {k:['楼梯','直形楼梯','弧形楼梯'],code:'010506001',u:['m2','㎡'],rg:[.30,.66,.04],loss:0.015,quota:'预拌混凝土 0.25m³/㎡投影',rule:'按水平投影面积计算，不扣宽度≤500mm楼梯井',work:'模板、浇筑振捣养护、防滑条',basis:'GB 50854-2013'},
+  {k:['散水','坡道'],code:'010507001',u:['m2','㎡'],rg:[.25,.70,.05],loss:0.02,quota:'混凝土 0.08m³/㎡；伸缩缝材料',rule:'按设计图示尺寸以面积计算',work:'垫层铺筑、面层浇筑、抹面、填缝',basis:'GB 50854-2013'},
+  {k:['钢筋制作','钢筋制安','钢筋'],code:'010515001',u:['t','吨'],rg:[.14,.82,.04],loss:0.03,quota:'钢筋 1.03t；绑丝 5kg；垫块',rule:'按设计图示长度×理论重量计算，搭接按设计',work:'制作、绑扎、安装、运输',basis:'GB 50854-2013'},
+  // ---- 金属结构（钢结构） ----
+  {k:['钢柱','型钢柱','钢管柱','格构柱','箱型柱','钢立柱'],code:'010603001',u:['t','吨'],rg:[.15,.80,.05],loss:0.03,quota:'钢材 1.03t；焊条、高强螺栓按设计',rule:'按设计图示尺寸以质量(t)计算，不扣孔眼、切边、切肢质量，焊条、铆钉、螺栓不另增加；不规则或多边形钢板按外接矩形面积计算',work:'放样下料、组对焊接、校正、除锈、安装、螺栓连接',basis:'GB 50854-2013 金属结构工程'},
+  {k:['钢梁','型钢梁','箱型梁','吊车梁','钢框架梁','钢屋面梁'],code:'010604001',u:['t','吨'],rg:[.15,.80,.05],loss:0.03,quota:'钢材 1.03t；焊条、高强螺栓按设计',rule:'按设计图示尺寸以质量(t)计算，梁柱连接加劲板、连接板并入相应构件质量',work:'放样下料、组对焊接、校正、除锈、安装',basis:'GB 50854-2013 金属结构工程'},
+  {k:['钢屋架','钢桁架','网架','管桁架','网壳','门式刚架'],code:'010601001',u:['t','吨'],rg:[.16,.79,.05],loss:0.04,quota:'钢材 1.06t；节点板、焊条',rule:'按设计图示尺寸以质量(t)计算，屋架、桁架中螺栓、铆钉不另增加质量',work:'放样下料、拼装、焊接、校正、除锈、安装',basis:'GB 50854-2013 金属结构工程'},
+  {k:['檩条','钢檩','墙梁','支撑','拉条','系杆','隅撑','钢支撑'],code:'010605001',u:['t','吨'],rg:[.16,.79,.05],loss:0.04,quota:'钢材 1.04t；螺栓按设计',rule:'按设计图示尺寸以质量(t)计算，不扣孔眼质量',work:'放样下料、成型、安装、螺栓连接',basis:'GB 50854-2013 金属结构工程'},
+  {k:['压型钢板','彩钢瓦','彩钢板','夹芯板','采光板','彩钢墙板','屋面板','墙面板','彩钢天沟','天沟'],code:'010606001',u:['m2','㎡','m','米'],rg:[.15,.80,.05],loss:0.05,quota:'压型钢板 1.08㎡；自攻螺钉、胶条',rule:'按设计图示尺寸以铺设面积计算，不扣单个≤0.3㎡洞口；天沟按设计图示以长度计算',work:'板材铺设、固定、搭接、收边、打胶',basis:'GB 50854-2013 金属结构工程'},
+  {k:['钢平台','钢梯','爬梯','钢楼梯','钢栏杆','钢护栏','格栅板','钢格栅','花纹板'],code:'010607001',u:['t','吨','m2','㎡','m','米'],rg:[.16,.79,.05],loss:0.03,quota:'钢材 1.03t；螺栓按设计',rule:'钢平台、走道板按设计图示尺寸以质量(t)或面积计算；栏杆按设计图示以长度(m)计算',work:'放样下料、制作、焊接、除锈、安装',basis:'GB 50854-2013 金属结构工程'},
+  {k:['预埋螺栓','地脚螺栓','锚栓','高强螺栓'],code:'010602001',u:['t','吨','套','个'],rg:[.20,.75,.05],loss:0.02,quota:'螺栓按设计；锚板、垫片',rule:'按设计图示数量(套)或质量计算',work:'螺栓制作/采购、预埋定位、固定',basis:'GB 50854-2013 金属结构工程'},
+  {k:['除锈','抛丸','喷砂','防腐','涂装','防火涂料'],code:'011004001',u:['t','吨','m2','㎡'],rg:[.35,.55,.10],loss:0.03,quota:'防火涂料 1.05㎡ 或 按设计',rule:'除锈按构件质量(t)或展开面积计算；防腐、防火涂装按设计图示尺寸以面积计算',work:'基层除锈、涂料配制、涂刷/喷涂、养护',basis:'GB 50854-2013 保温隔热防腐工程'},
+  // ---- 门窗 ----
+  {k:['防火门','甲级防火门','乙级防火门','丙级防火门'],code:'010802001',u:['m2','㎡','樘'],rg:[.12,.85,.03],loss:0.02,quota:'门扇 1.00㎡；五金配件 1套',rule:'按洞口面积或樘数计算',work:'门框扇安装、五金配件、闭门器、密封条',basis:'GB 50854-2013'},
+  {k:['防盗门','入户门','进户门'],code:'010802004',u:['m2','㎡','樘'],rg:[.10,.87,.03],loss:0.02,quota:'成品门 1.00㎡；发泡剂、五金',rule:'按樘或洞口面积计算',work:'框扇安装、塞缝、五金调试',basis:'GB 50854-2013'},
+  {k:['木门','套装门','实木门','复合门','模压门','门套','窗套'],code:'010801001',u:['m2','㎡','樘','套'],rg:[.15,.82,.03],loss:0.03,quota:'成品门 1.00樘；门套线条',rule:'按樘或洞口面积计算',work:'门框扇安装、线条、五金、油漆（成品免漆除外）',basis:'GB 50854-2013'},
+  {k:['断桥铝','铝合金窗','塑钢窗','铝合窗','窗户','飘窗','玻璃幕','幕墙'],code:'010807001',u:['m2','㎡'],rg:[.15,.82,.03],loss:0.03,quota:'型材 9~12kg/㎡；玻璃 1.00㎡',rule:'按洞口面积计算',work:'框扇制作安装、玻璃安装、密封打胶、五金调试',basis:'GB 50854-2013'},
+  {k:['卷帘门','卷闸门','车库门','伸缩门'],code:'010803001',u:['m2','㎡','樘'],rg:[.15,.80,.05],loss:0.02,quota:'成品卷帘 1.00㎡；导轨、电机（电动）',rule:'按洞口面积或樘计算',work:'导轨、卷轴、帘片安装、电机调试',basis:'GB 50854-2013'},
+  // ---- 屋面防水 ----
+  {k:['SBS','改性沥青','卷材防水','防水卷材','自粘卷材','TPO','PVC防水'],code:'010902001',u:['m2','㎡'],rg:[.25,.70,.05],loss:0.10,quota:'卷材 1.10㎡（含搭接损耗）；基层处理剂',rule:'按设计图示尺寸以面积计算，上翻≥250mm并入',work:'基层清理、涂刷处理剂、铺贴卷材、接缝收头',basis:'GB 50854-2013'},
+  {k:['涂膜防水','防水涂料','JS','聚氨酯防水','丙纶','非固化','沥青漆'],code:'010902002',u:['m2','㎡'],rg:[.30,.66,.04],loss:0.08,quota:'涂料 2.0~2.5kg/㎡（1.5mm厚）',rule:'按设计图示尺寸以面积计算，上翻并入',work:'基层清理、细部附加层、分层涂刷、养护',basis:'GB 50854-2013'},
+  {k:['刚性防水','防水砂浆','抗渗'],code:'010903001',u:['m2','㎡'],rg:[.35,.60,.05],loss:0.05,quota:'防水粉 水泥重量3~5%；砂浆 20mm厚',rule:'按面积计算',work:'基层处理、砂浆拌合、分层抹压、养护',basis:'GB 50854-2013'},
+  {k:['屋面','保温屋面','找坡','找平层'],code:'011001001',u:['m2','㎡'],rg:[.30,.65,.05],loss:0.05,quota:'水泥砂浆 20mm；或保温板 1.03㎡',rule:'按面积计算，不扣单个≤0.3㎡孔洞',work:'基层清理、材料铺设、找坡找平、养护',basis:'GB 50854-2013'},
+  // ---- 保温 ----
+  {k:['保温板','挤塑板','聚苯板','岩棉','EPS','XPS','石墨聚苯','保温'],code:'011001002',u:['m2','㎡','m3'],rg:[.20,.76,.04],loss:0.05,quota:'保温板 1.05㎡；锚栓 5~7个/㎡；抹面胶浆',rule:'按设计图示尺寸以面积计算，扣＞0.3㎡孔洞',work:'基层清理、粘贴/锚固保温板、网格布、抹面',basis:'GB 50854-2013'},
+  // ---- 楼地面 ----
+  {k:['地砖','瓷砖楼地面','地面砖','防滑地砖','抛光砖','抛釉砖'],code:'011102003',u:['m2','㎡'],rg:[.28,.68,.04],loss:0.05,quota:'地砖 1.05㎡；干硬性砂浆 30mm；水泥浆',rule:'按净面积计算，门洞开口部分并入',work:'基层清理、砂浆找平、铺贴、勾缝擦缝、养护',basis:'GB 50854-2013'},
+  {k:['石材楼地面','大理石','花岗岩','石材地面的铺贴'],code:'011102001',u:['m2','㎡'],rg:[.30,.65,.05],loss:0.03,quota:'石材 1.03㎡；砂浆 30mm',rule:'按净面积计算，门洞开口并入',work:'基层清理、试拼、铺贴、灌浆擦缝、打蜡养护',basis:'GB 50854-2013'},
+  {k:['木地板','复合地板','实木地板','强化地板','SPC','石塑地板','PVC地板','地胶','橡胶地板'],code:'011104002',u:['m2','㎡'],rg:[.22,.74,.04],loss:0.05,quota:'地板 1.05㎡；防潮垫、踢脚线另计',rule:'按净面积计算，门洞开口并入',work:'基层找平、防潮层铺设、地板铺装、收口条',basis:'GB 50854-2013'},
+  {k:['地毯'],code:'011104001',u:['m2','㎡'],rg:[.20,.76,.04],loss:0.08,quota:'地毯 1.08㎡；胶垫、倒刺条',rule:'按净面积计算',work:'基层清理、铺设胶垫、地毯张拉固定、收口',basis:'GB 50854-2013'},
+  {k:['水泥砂浆楼地面','找平层','地面找平','自流平','细石混凝土','混凝土地面','金刚砂','地坪'],code:'011101001',u:['m2','㎡'],rg:[.25,.70,.05],loss:0.03,quota:'砂浆/细石混凝土 按厚度计',rule:'按净面积计算',work:'基层清理、抹灰/浇筑、压光、养护、切缝',basis:'GB 50854-2013'},
+  {k:['踢脚线','踢脚'],code:'011105003',u:['m','m2','㎡'],rg:[.35,.60,.05],loss:0.05,quota:'踢脚线 1.05m；砂浆',rule:'按长度或面积计算，扣门洞口',work:'基层清理、粘贴/安装、擦缝',basis:'GB 50854-2013'},
+  // ---- 墙柱面 ----
+  {k:['墙面砖','墙砖','瓷砖墙面','面砖','马赛克','文化石','内墙砖'],code:'011204003',u:['m2','㎡'],rg:[.32,.63,.05],loss:0.05,quota:'面砖 1.05㎡；粘结砂浆、勾缝剂',rule:'按镶贴表面积计算，扣门窗洞口',work:'基层处理、抹找平层、粘贴、勾缝擦缝',basis:'GB 50854-2013'},
+  {k:['石材墙面','干挂','湿贴石材','大理石墙面'],code:'011204001',u:['m2','㎡'],rg:[.28,.66,.06],loss:0.03,quota:'石材 1.03㎡；钢龙骨/挂件（干挂）',rule:'按镶贴表面积计算',work:'龙骨安装、挂件固定、板材安装、密封打胶',basis:'GB 50854-2013'},
+  {k:['铝塑板','铝单板','金属板墙面','装饰板','木饰面','护墙板','吸音板','冰火板','洁净板','无机预涂板'],code:'011207001',u:['m2','㎡'],rg:[.25,.70,.05],loss:0.05,quota:'面板 1.05㎡；龙骨、胶粘剂',rule:'按设计图示尺寸以面积计算',work:'龙骨制安、基层板、面板安装、收口打胶',basis:'GB 50854-2013'},
+  {k:['乳胶漆','涂料','内墙漆','外墙漆','真石漆','质感漆','仿石漆','油漆','腻子'],code:'011407001',u:['m2','㎡'],rg:[.40,.55,.05],loss:0.05,quota:'腻子 2~3kg/㎡；底漆 0.1kg；面漆 0.25kg/㎡',rule:'按设计图示尺寸以面积计算，扣门窗洞口',work:'基层清理、批刮腻子、打磨、底漆、面漆',basis:'GB 50854-2013'},
+  {k:['壁纸','墙纸','墙布','裱糊','壁布'],code:'011408001',u:['m2','㎡'],rg:[.35,.60,.05],loss:0.10,quota:'壁纸 1.10㎡；基膜、胶粉',rule:'按面积计算，扣洞口',work:'基层处理、刷基膜、裁剪、裱糊、拼花对花',basis:'GB 50854-2013'},
+  {k:['软包','硬包'],code:'011408002',u:['m2','㎡'],rg:[.30,.65,.05],loss:0.08,quota:'基层板、海绵、面料',rule:'按面积计算',work:'基层防火处理、木龙骨基层、面层包覆安装',basis:'GB 50854-2013'},
+  {k:['一般抹灰','抹灰','内墙抹灰','外墙抹灰','粉刷','水泥砂浆墙面','石膏抹灰','保温砂浆'],code:'011201001',u:['m2','㎡'],rg:[.42,.53,.05],loss:0.03,quota:'抹灰砂浆 15~20mm厚；网格布',rule:'按面积计算，扣门窗洞口，不扣踢脚线',work:'基层清理、洒水湿润、分层抹压、找平压光、养护',basis:'GB 50854-2013'},
+  // ---- 天棚 ----
+  {k:['石膏板','纸面石膏板','双层石膏板','吊顶','天棚','矿棉板','铝扣板','集成吊顶','格栅','硅酸钙板','水泥压力板','穿孔板','PVC扣板','跌级','平顶'],code:'011302001',u:['m2','㎡'],rg:[.30,.65,.05],loss:0.05,quota:'面板 1.05㎡；轻钢龙骨 3~5kg/㎡；吊杆配件',rule:'按水平投影面积计算，不扣≤0.3㎡孔洞',work:'弹线、吊杆安装、龙骨安装、面板安装、嵌缝',basis:'GB 50854-2013'},
+  {k:['天棚抹灰','顶棚抹灰','顶面腻子','顶棚涂料'],code:'011301001',u:['m2','㎡'],rg:[.40,.55,.05],loss:0.03,quota:'砂浆/腻子 按厚度',rule:'按水平投影面积计算',work:'基层清理、抹灰或批腻子、压光',basis:'GB 50854-2013'},
+  // ---- 隔墙 ----
+  {k:['轻钢龙骨隔墙','石膏板隔墙','隔墙','隔断','龙骨隔墙','玻璃隔断','活动隔断'],code:'011210003',u:['m2','㎡'],rg:[.28,.67,.05],loss:0.05,quota:'龙骨 4~6kg/㎡；石膏板 2.10㎡/㎡墙；岩棉',rule:'按净长×净高计算，扣门窗洞口',work:'龙骨安装、填充隔音棉、封板、嵌缝',basis:'GB 50854-2013'},
+  // ---- 措施 ----
+  {k:['脚手架','架子','吊篮','高支模'],code:'011701002',u:['m2','㎡'],rg:[.30,.40,.30],loss:0,quota:'钢管、扣件、脚手板 周转摊销',rule:'按建筑面积或垂直投影面积计算',work:'搭设、铺板、挂安全网、拆除、运输',basis:'GB 50854-2013 措施项目'},
+  {k:['模板'],code:'011702001',u:['m2','㎡'],rg:[.35,.45,.20],loss:0.05,quota:'模板 周转摊销；对拉螺栓、支撑',rule:'按混凝土与模板接触面积计算',work:'模板制安、刷隔离剂、拆除、清理、堆放',basis:'GB 50854-2013 措施项目'},
+  {k:['垂直运输','塔吊','施工电梯','起重机'],code:'011703001',u:['m2','㎡','台班'],rg:[.10,.20,.70],loss:0,quota:'机械台班 按工期',rule:'按建筑面积或工期计算',work:'机械进出场、安拆、垂直运输作业',basis:'GB 50854-2013 措施项目'},
+  {k:['成品保护','保护'],code:'011707001',u:['m2','㎡','项'],rg:[.50,.40,.10],loss:0,quota:'保护膜、彩条布、木工板',rule:'按保护面积或项计算',work:'覆盖、围护、拆除清理',basis:'GB 50854-2013 措施项目'},
+  {k:['垃圾清运','清理','保洁','开荒'],code:'011707002',u:['m2','㎡','项','车'],rg:[.60,.10,.30],loss:0,quota:'编织袋、运输车',rule:'按建筑面积或车数计算',work:'集中、装袋、运输、消纳',basis:'措施项目'},
+  // ---- 安装 ----
+  {k:['配电箱','配电柜','开关箱','弱电箱','等电位'],code:'030404017',u:['台','个'],rg:[.25,.70,.05],loss:0.01,quota:'箱体1台；断路器、端子、导线',rule:'按设计图示数量计算',work:'开箱检查、安装、接线、接地、调试',basis:'GB 50856-2013 通用安装工程'},
+  {k:['开关','插座','面板','接线盒'],code:'030404034',u:['个','只','套'],rg:[.30,.65,.05],loss:0.02,quota:'面板1个；导线、底盒',rule:'按数量计算',work:'测位、接线、固定、调试',basis:'GB 50856-2013'},
+  {k:['灯具','筒灯','射灯','灯带','吸顶灯','日光灯','LED','面板灯','吊灯','应急灯','诱导灯'],code:'030412005',u:['套','个','m','米'],rg:[.25,.70,.05],loss:0.02,quota:'灯具1套；导线、膨胀螺栓',rule:'按数量或长度计算',work:'组装、安装、接线、通电试亮',basis:'GB 50856-2013'},
+  {k:['电线','电缆','导线','BV','YJV','穿线'],code:'030411004',u:['m','米'],rg:[.25,.72,.03],loss:0.05,quota:'线缆 1.05m；接线端子',rule:'按单线长度+预留量计算',work:'敷设、穿管、编号、接线',basis:'GB 50856-2013'},
+  {k:['桥架','线槽','金属线槽'],code:'030411001',u:['m','米'],rg:[.25,.68,.07],loss:0.03,quota:'桥架 1.03m；支吊架、跨接线',rule:'按设计图示中心线长度计算',work:'支吊架制安、桥架安装、跨接接地',basis:'GB 50856-2013'},
+  {k:['钢管敷设','JDG','KBG','SC管','PVC管','线管','管材','镀锌钢管'],code:'030411001',u:['m','米'],rg:[.30,.62,.08],loss:0.03,quota:'管材 1.03m；管件、管卡',rule:'按设计图示长度计算，不扣接线盒',work:'测位、剔槽、配管、固定、防腐',basis:'GB 50856-2013'},
+  {k:['给水管','PPR','PE管','水管','PP-R','不锈钢管','衬塑','铝塑管',],code:'031001006',u:['m','米'],rg:[.28,.67,.05],loss:0.03,quota:'管材 1.03m；管件、支架',rule:'按管道中心线长度计算，不扣管件',work:'管道安装、压力试验、冲洗、支架制安',basis:'GB 50856-2013'},
+  {k:['排水管','PVC-U','排水','雨水管','冷凝水管','地漏','检查口','清扫口'],code:'031001006',u:['m','米','个'],rg:[.30,.63,.07],loss:0.03,quota:'管材及管件 1.03m；吊卡',rule:'按管道中心线长度计算',work:'管道及管件安装、灌水/通水试验',basis:'GB 50856-2013'},
+  {k:['阀门','闸阀','球阀','截止阀','止回阀','减压阀','水表','法兰'],code:'031003003',u:['个','只','套'],rg:[.20,.75,.05],loss:0.01,quota:'阀门1个；垫片、螺栓',rule:'按数量或规格计算',work:'壳体检查、安装、压力试验',basis:'GB 50856-2013'},
+  {k:['洁具','马桶','坐便器','蹲便器','小便器','洗脸盆','台盆','洗手盆','拖布池','淋浴','花洒','水龙头','卫浴'],code:'031004003',u:['套','个','组'],rg:[.18,.78,.04],loss:0.01,quota:'洁具1套；配件、密封材料',rule:'按数量计算',work:'洁具及配件安装、上下水连接、满水试验',basis:'GB 50856-2013'},
+  {k:['散热器','暖气片','地暖','采暖','分集水器','地热'],code:'031005001',u:['片','组','m2','㎡','路'],rg:[.20,.75,.05],loss:0.02,quota:'散热器/盘管 1.02；管件、绝热',rule:'按片/组或面积计算',work:'组对、安装、试压、冲洗',basis:'GB 50856-2013'},
+  {k:['风管','通风','排烟','排风','新风','风口','风阀','消声器','风机'],code:'030702001',u:['m2','㎡','个','台'],rg:[.25,.65,.10],loss:0.05,quota:'镀锌钢板 1.10~1.15㎡/㎡（含咬口损耗）；法兰、吊架',rule:'按展开面积计算，不扣风口所占面积',work:'放样下料、咬口、法兰、组对安装、漏风试验',basis:'GB 50856-2013'},
+  {k:['空调','多联机','室内机','室外机','VRF','风机盘管','冷媒管','铜管'],code:'030701003',u:['台','m','米','套'],rg:[.25,.68,.07],loss:0.03,quota:'设备1台；冷媒、保温、支吊架',rule:'按数量或长度计算',work:'设备吊装、冷媒管焊接、保温、抽真空调试',basis:'GB 50856-2013'},
+  {k:['喷头','喷淋','消火栓','消防箱','报警阀','水流指示器','灭火器具'],code:'030901006',u:['个','套','组'],rg:[.20,.75,.05],loss:0.01,quota:'喷头/消火栓1个；管件',rule:'按数量计算',work:'安装、密封试验、调试',basis:'GB 50856-2013 消防工程'},
+  {k:['探测器','烟感','温感','报警按钮','模块','火灾报警','消防电'],code:'030904001',u:['个','只','点','台'],rg:[.30,.62,.08],loss:0.02,quota:'探测器1只；底座、导线',rule:'按数量（点位）计算',work:'安装、编码、接线、系统调试',basis:'GB 50856-2013 消防工程'},
+  // ---- 人工 / 综合 ----
+  {k:['普工','小工','力工','搬运'],code:'99',u:['工日'],rg:[1,0,0],loss:0,quota:'人工 1 工日',rule:'按工日计算',work:'现场搬运、辅助作业',basis:'当地建设工程人工信息价'},
+  {k:['木工','瓦工','泥工','油工','油漆工','电工','水工','焊工','钢筋工','混凝土工','架子工','技工','抹灰工','石材工','防水工'],code:'99',u:['工日'],rg:[1,0,0],loss:0,quota:'人工 1 工日',rule:'按工日计算',work:'相应工种施工作业',basis:'当地建设工程人工信息价'},
+  {k:['龙骨','主龙骨','副龙骨','吊杆','挂件','膨胀螺栓','螺丝','钉','胶','密封胶','结构胶','玻璃胶','嵌缝','网格布','胶带','水泥','砂浆','沙子','砂子','石子','砖','线管配件'],code:'99',u:['m','个','kg','袋','盒','支','卷','m2','㎡'],rg:[.05,.90,.05],loss:0.03,quota:'按实际消耗',rule:'按设计或实际用量计算',work:'材料供应',basis:'当地建设工程材料信息价'},
+  {k:['拆除','凿除','铲除','打拆','破除'],code:'011601001',u:['m2','㎡','m3'],rg:[.55,.05,.40],loss:0,quota:'拆除机具；渣土装袋',rule:'按拆除面积或体积计算',work:'切割、拆除、垃圾集中堆放',basis:'GB 50854-2013 拆除工程'},
+  {k:['打孔','开孔','钻孔','开洞','剔槽','开槽'],code:'99',u:['个','m','米'],rg:[.60,.10,.30],loss:0,quota:'钻头耗材；水钻台班',rule:'按个数或长度计算',work:'放线、钻孔/开槽、清理',basis:'市场综合价'}
+];
+
+/* 分类 → 管理费/利润率参考（清单计价：企业管理费+利润，取费基数=人工费或人工+机械） */
+const FEE_PRESET={
+  '建筑工程':{mg:0.10,pf:0.07,base:'人工+机械'},
+  '装饰工程':{mg:0.12,pf:0.07,base:'人工+机械'},
+  '安装工程':{mg:0.13,pf:0.08,base:'人工费'},
+  '市政工程':{mg:0.10,pf:0.06,base:'人工+机械'},
+  '园林绿化':{mg:0.09,pf:0.06,base:'人工+机械'},
+  '拆除工程':{mg:0.08,pf:0.05,base:'人工+机械'},
+  '人工费':{mg:0,pf:0,base:'人工费'},
+  '主要材料':{mg:0,pf:0,base:'—'}
+};
+/* 措施费（安全文明施工费等）参考费率：以分部分项合计为基数 */
+(function(){
+(function(){
+/* ============================================================
+ * 预算专业级增强包 v8.1（修复 + 分析功能完善）
+ * 修复：
+ *  1) CP_CODE 中 'CB':'99':'其他' 语法错误（导致整个脚本块失效、页面按钮全部无响应）
+ *  2) 分析弹窗缺少关闭 ✕
+ *  3) 编码连续调用会自增，同一条目每次分析编码都变
+ * 完善：
+ *  A) 分析弹窗增加：措施费/规费/税金全费用链、主材消耗量明细（损耗）、
+ *     参考价区间对比与建议价、风险提示、可编辑费率试算
+ *  B) 多条目综合单价分析汇总表弹窗 + CSV
+ *  C) 分析页签内打印样式
+ * ============================================================ */
+
+/* ---------- 0. 语法错误修复点（CP_CODE） ---------- */
+/* 原：'CB':'99':'其他'   →  修正为合法键值对 */
+const CP_CODE_FIX = { 'CB': '99', 'OT': '99' };
+
+/* ---------- 1. 基础映射 ---------- */
+const PRO_CAT_MAP = {
+  '土建工程':'建筑工程','装饰装修':'装饰工程','水电安装':'安装工程','人工费':'人工费','主要材料':'主要材料',
+  '园林绿化':'园林绿化','市政工程':'市政工程','拆除工程':'拆除工程',
+  '钢结构':'建筑工程'
+};
+function proCat(cat){
+  if(!cat) return '建筑工程';
+  for(const k in PRO_CAT_MAP){ if(String(cat).indexOf(k.replace('工程',''))>=0 || cat===k) return PRO_CAT_MAP[k]; }
+  return '建筑工程';
+}
+function proMatch(name,spec,cat){
+  const s=(name||'')+' '+(spec||'');
+  let best=null,bestScore=0;
+  PRO_RULES.forEach(r=>{
+    let sc=0;
+    r.k.forEach(kw=>{ if(s.indexOf(kw)>=0 && kw.length>sc) sc=kw.length; });
+    if(sc>bestScore){ bestScore=sc; best=r; }
+  });
+  return best;
+}
+/* 编码：同一规则前缀只递增一次，保证同一条目重复分析结果一致 */
+const PRO_SEQ={};
+function proCode(rule,cat){
+  const base=(rule&&rule.code&&rule.code.length>=6)? rule.code : (cat&&cat.indexOf('安装')>=0?'0310':'0116');
+  const head=base.slice(0,9);
+  if(PRO_SEQ[head]==null) PRO_SEQ[head]=0;
+  PRO_SEQ[head]=Math.min(PRO_SEQ[head]+1,999);
+  return head+String(PRO_SEQ[head]).padStart(3,'0');
+}
+function proCodeStable(rule,cat){
+  /* 不递增的编码（用于列表徽标、汇总表，避免副作用） */
+  const base=(rule&&rule.code&&rule.code.length>=6)? rule.code : (cat&&cat.indexOf('安装')>=0?'0310':'0116');
+  return base.slice(0,9)+'001';
+}
+function proSplit(p,rule,cat){
+  const r=rule&&rule.rg? rule.rg : (proCat(cat)==='安装工程'?[.25,.70,.05]:[.30,.65,.05]);
+  if(proCat(cat)==='人工费') return [1,0,0];
+  if(proCat(cat)==='主要材料') return [0,1,0];
+  return r.slice();
+}
+
+/* ---------- 2. 取费参数（可在分析弹窗中试算修改） ---------- */
+/* 措施费（安全文明施工费等）参考费率：以分部分项合计为基数 */
+const MEASURE_FEE={ '建筑工程':0.032,'装饰工程':0.028,'安装工程':0.025,'市政工程':0.030,'园林绿化':0.020,'拆除工程':0.015,'人工费':0,'主要材料':0 };
+const REG_FEE=0.0065;    /* 规费参考（社保+公积金+工程排污），以分部分项+措施为基数 */
+const TAX_RATE=0.09;     /* 增值税一般计税率；简易计税 0.03 */
+
+/* 试算参数（内存级，刷新恢复默认） */
+let PA_OPT={ mg:null, pf:null, base:null, loss:null, tax:TAX_RATE, measure:true, reg:true };
+function paFee(cat){
+  const f=FEE_PRESET[cat]||FEE_PRESET['建筑工程'];
+  return {
+    mg: PA_OPT.mg!=null? PA_OPT.mg : f.mg,
+    pf: PA_OPT.pf!=null? PA_OPT.pf : f.pf,
+    base: PA_OPT.base || f.base
+  };
+}
+
+/* ---------- 3. 组价计算 ---------- */
+/* 预算定额子目合计：每条子目 含量×定额单价 = 人工/材料/机械 金额 */
+function qaTotals(item){
+  let labor=0,material=0,machine=0,amount=0;
+  const qs=Array.isArray(item.quotas)?item.quotas:[];
+  qs.forEach(q=>{
+    const c=num(q.qty);
+    labor  +=c*num(q.labor);
+    material+=c*num(q.material);
+    machine+=c*num(q.machine);
+    amount +=c*(num(q.labor)+num(q.material)+num(q.machine));
+  });
+  return {labor:+labor.toFixed(2),material:+material.toFixed(2),machine:+machine.toFixed(2),amount:+amount.toFixed(2),count:qs.length};
+}
+/* ========== 人材机详细数量分配 ==========
+   资源单价参考库（元）。人工工日为内蒙古2017届基价口径(建筑112.35/装饰127.05)，
+   2021-08-04起调增10%；材料/机械为市场参考价，可点“资源单价”页修改。 */
+const RES_DEFAULT={
+  labor:{ '综合工日':123.59, '建筑工日':123.59, '装饰工日':139.76, '技工工日':150, '普工工日':110 },
+  material:{
+    '水泥':0.55,'中砂':0.16,'石子':0.14,'标准砖':0.55,'加气块':320,'钢筋':4.2,'商品混凝土':480,
+    '砂浆':420,'干混砂浆':480,'腻子':2.2,'乳胶漆':22,'防水涂料':180,'防水卷材':55,'保温板':40,
+    '瓷砖':75,'石材':260,'木地板':95,'石膏板':24,'轻钢龙骨':9,'铝扣板':120,'玻璃':90,'门窗':1200,
+    '电线':15,'电缆':45,'线管':6,'PPR管':35,'PVC管':30,'管材':35,'阀门':45,'洁具':900,'灯具':80,
+    '板材':95,'五金':30,'辅材':1,'其他材料':1,
+    '钢材':4200,'钢板':4300,'型钢':4500,'压型钢板':45,'夹芯板':90,'采光板':55,'防火涂料':13,'焊条':6
+  },
+  machine:{
+    '综合机械台班':450,'挖掘机':1200,'自卸汽车':800,'砂浆搅拌机':120,'混凝土泵车':1800,
+    '电焊机':180,'切割机':150,'吊车':1200,'运输车':800,'小型机具':100
+  }
+};
+let RES_PRICE=(function(){
+  try{ const o=JSON.parse(localStorage.getItem('resPrice')||'null'); if(o&&o.labor&&o.material&&o.machine) return o; }catch(e){}
+  return JSON.parse(JSON.stringify(RES_DEFAULT));
+})();
+function persistResPrice(){ try{ localStorage.setItem('resPrice',JSON.stringify(RES_PRICE)); }catch(e){} }
+function resEffLaborUnit(cat){
+  /* 装饰类用装饰工日，安装/建筑用建筑工日 */
+  return (cat==='装饰工程')?RES_PRICE.labor['装饰工日']:RES_PRICE.labor['建筑工日'];
+}
+/* 解析规则quota文本中的材料数量，如“地砖 1.05㎡；干硬性砂浆 30mm；腻子 2~3kg/㎡” */
+function parseQuotaMaterials(quotaText){
+  const out=[];
+  String(quotaText||'').split(/[；;]/).forEach(seg=>{
+    seg=seg.trim(); if(!seg) return;
+    /* 提取 数量+单位（支持 1.05、2~3、0.236、529块 等） */
+    const m=seg.match(/([0-9]+(?:\.[0-9]+)?)\s*(?:~\s*([0-9]+(?:\.[0-9]+)?))?\s*(㎡|m2|m³|m3|m|kg|t|块|个|张|套|桶|支|卷|根|步|处|座|台|L|袋|盒)?/);
+    let name=seg, unit='', qty=0;
+    if(m && m.index!=null){
+      const tail=seg.slice(m.index+m[0].length).trim();
+      name=seg.slice(0,m.index).trim()||seg;
+      unit=m[3]||tail||'';
+      qty=num(m[2]?((num(m[1])+num(m[2]))/2):m[1]);
+    }
+    out.push({name:name.replace(/（.*?）|\(.*?\)/g,'').trim()||seg, unit, qty, note:seg});
+  });
+  return out.filter(x=>x.qty>0);
+}
+/* 由人材机金额拆出详细数量：人工→工日、机械→台班、材料→按quota数量或金额/单价 */
+function buildResourceAlloc(item,a){
+  const laborAmt=a.labor, mateAmt=a.mateNet, machAmt=a.mach;
+  const cat=a.cat;
+  /* 人工：按工种/工日单价拆工日 */
+  const lu=resEffLaborUnit(cat);
+  const labor=[{name:(cat==='装饰工程'?'装饰':'建筑')+'综合用工', unit:'工日', qty:+(laborAmt/lu).toFixed(3), price:lu, amt:laborAmt}];
+  /* 机械：按机械台班单价拆台班 */
+  const machine=[];
+  const machRules=parseQuotaMaterials(a.quota).filter(x=>/机械|车|泵|挖|吊|搅拌|焊|切割|机具/.test(x.name));
+  if(machRules.length){
+    let remain=machAmt;
+    machRules.forEach((r,i)=>{
+      const key=Object.keys(RES_PRICE.machine).find(k=>r.name.indexOf(k)>=0)||'综合机械台班';
+      const price=RES_PRICE.machine[key];
+      const amt=i===machRules.length-1?remain:+(r.qty*price).toFixed(2);
+      remain=+(remain-amt).toFixed(2);
+      machine.push({name:r.name,unit:'台班',qty:+(amt/price).toFixed(3),price,amt});
+    });
+  }else{
+    const price=RES_PRICE.machine['综合机械台班'];
+    machine.push({name:'综合机械',unit:'台班',qty:+(machAmt/price).toFixed(3),price,amt:machAmt});
+  }
+  /* 材料：优先按quota文本数量×材料单价；无定额明细时按清单名称推断主材及用量；其余列为辅材 */
+  const material=[]; let used=0;
+  const auxName=n=>/辅材|其他材料|零星|耗材|螺栓|胶粘剂|胶水|钉|垫片|五金|辅料|填缝剂|密封胶/.test(String(n||''));
+  const mkRow=(name,unit,qty,price,amt,kind)=>({name,unit:unit||'',qty:+(+qty).toFixed(3),price:+(+price).toFixed(2),amt:+(+amt).toFixed(2),kind});
+  const mr=parseQuotaMaterials(a.quota).filter(x=>! /机械|车|泵|挖|吊|搅拌|焊|切割|机具/.test(x.name));
+  mr.forEach(r=>{
+    const key=Object.keys(RES_PRICE.material).find(k=>r.name.indexOf(k)>=0)||'其他材料';
+    const price=RES_PRICE.material[key];
+    let amt=+(r.qty*price).toFixed(2);
+    if(used+amt>mateAmt) amt=+(mateAmt-used).toFixed(2);
+    if(amt<=0) return;
+    used=+(used+amt).toFixed(2);
+    material.push(mkRow(r.name,r.unit,r.qty,price,amt,auxName(r.name)?'aux':'main'));
+  });
+  /* 定额文本未给出主材时，按清单名称从参考库推断一种主材及其净用量 */
+  if(!material.some(m=>m.kind==='main') && mateAmt>0){
+    const nm=String(item.name||'')+' '+String(item.spec||'');
+    const key=Object.keys(RES_PRICE.material).find(k=>k!=='辅材'&&k!=='其他材料'&&nm.indexOf(k)>=0);
+    if(key){
+      const price=RES_PRICE.material[key];
+      let amt=+(mateAmt*(a.mainShare||0.8)).toFixed(2); if(amt>mateAmt) amt=mateAmt;
+      const qty=price>0?+(amt/price).toFixed(3):1;
+      used=+(used+amt).toFixed(2);
+      material.push(mkRow(key,'',qty,price,amt,'main'));
+    }
+  }
+  if(used<mateAmt-0.01){
+    const amt=+(mateAmt-used).toFixed(2);
+    material.push(mkRow('辅材及零星材料','项',1,amt,amt,'aux'));
+  }
+  if(!material.length) material.push(mkRow('材料（综合）','项',1,mateAmt,mateAmt,'main'));
+  return {labor,material,machine,laborAmt,mateAmt,machAmt};
+}
+/* 供报价预览/导出复用：返回条目的详细人材机分配 */
+function allocForItem(it){
+  try{ return buildPriceAnalysis(it).alloc; }catch(e){ return null; }
+}
+function buildPriceAnalysis(item){
+  const p=num(item.price)||0;
+  const q=num(item.qty)||0;
+  const rule=proMatch(item.name,item.spec,item.cat);
+  const cat=proCat(item.cat);
+  const rg=proSplit(p,rule,item.cat);
+  const loss=(PA_OPT.loss!=null)? PA_OPT.loss : ((rule&&rule.loss!=null)?rule.loss:0.03);
+  const fee=paFee(cat);
+  const qt=qaTotals(item);
+  const useQuota = qt.count>0; /* 存在预算定额子目时，以其人材机为直接费 */
+  const labor=useQuota? qt.labor  : +(p*rg[0]).toFixed(2);
+  const mateNet=useQuota? qt.material : +(p*rg[1]).toFixed(2);   /* 报价材料费（净用量） */
+  const mateQuota=+(mateNet*(1+loss)).toFixed(2);/* 定额材料费（含损耗） */
+  const mach=useQuota? qt.machine : +(p*rg[2]).toFixed(2);
+  const direct=+(labor+mateNet+mach).toFixed(2);
+  const baseA= fee.base==='人工费' ? labor : (fee.base==='人工+机械' ? labor+mach : (useQuota?direct:p));
+  const mg=+(baseA*fee.mg).toFixed(2);
+  const pf=+(baseA*fee.pf).toFixed(2);
+  const unitTotal=+(direct+mg+pf).toFixed(2);
+  const measUnit= PA_OPT.measure? +(unitTotal*(MEASURE_FEE[cat]||0)).toFixed(2) : 0;
+  const preTax=+(unitTotal+measUnit).toFixed(2);
+  const regUnit= PA_OPT.reg? +(preTax*REG_FEE).toFixed(2) : 0;
+  const taxUnit=+( (preTax+regUnit) * (PA_OPT.tax||0) ).toFixed(2);
+  const allUnit=+(preTax+regUnit+taxUnit).toFixed(2);
+  /* 主材消耗明细：按材料费占比拆出主材与辅材（经验比例） */
+  const mainShare= rg[1]>=0.5? 0.82 : (rg[1]>=0.3? 0.65 : 0.4);
+  const mainAmt=+(mateNet*mainShare).toFixed(2);
+  const auxAmt=+(mateNet-mainAmt).toFixed(2);
+  return {
+    rule,cat,fee,rg,loss,labor,mateNet,mateQuota,mach,mg,pf,direct,unitTotal,
+    measUnit,regUnit,taxUnit,allUnit,base:baseA,useQuota,qt,
+    mainAmt,auxAmt,mainShare,
+    alloc:(item.alloc&&item.alloc.labor&&item.alloc.material&&item.alloc.machine)
+      ?item.alloc
+      :buildResourceAlloc(item,{labor,mateNet,mach,cat,quota:(rule&&rule.quota)||'',mainShare}),
+    code:proCodeStable(rule,item.cat),
+    quota:(rule&&rule.quota)?rule.quota:(cat==='安装工程'?'按设计图示':'按实际消耗'),
+    ruleTxt:(rule&&rule.rule)?rule.rule:'按设计图示尺寸以'+(item.unit||'计量单位')+'计算',
+    work:(rule&&rule.work)?rule.work:'基层处理、材料安装、清理',
+    basis:(rule&&rule.basis)?rule.basis:'GB 50854-2013 房屋建筑与装饰工程工程量计算规范',
+    qty:q, amount:+(p*q).toFixed(2), amountAll:+(allUnit*q).toFixed(2)
+  };
+}
+
+/* ---------- 4. 分析弹窗 ---------- */
+let PA_CUR_ID=null;
+function closePriceAnalysis(){const el=document.getElementById('paPop');if(el)el.classList.remove('on');}
+function openPriceAnalysis(id){
+  const it=(typeof items!=='undefined'?items:[]).find(x=>x.id===id);
+  if(!it){ if(typeof alert==='function') alert('请先添加条目'); return; }
+  PA_CUR_ID=id;
+  let pop=document.getElementById('paPop');
+  if(!pop){
+    pop=document.createElement('div');
+    pop.className='ref-pop'; pop.id='paPop';
+    pop.onclick=function(e){ if(e.target===this) closePriceAnalysis(); };
+    pop.innerHTML='<div class="ref-sheet ref-sheet-lg"><div id="paBody"></div></div>';
+    document.body.appendChild(pop);
+  }
+  const box=pop.querySelector('#paBody');
+  box.innerHTML=renderAnalysis(it);
+  pop.classList.add('on');
+  const s=pop.querySelector('.ref-sheet'); if(s) s.scrollTop=0;
+}
+/* 预算定额子目组价区块（人材机来源） */
+function renderQuotaSection(it,a){
+  const qs=Array.isArray(it.quotas)?it.quotas:[];
+  const rows=qs.map((q,i)=>`<tr>
+    <td><input class="txt" value="${esc(q.code)}" onchange="qaUpd('${it.id}',${i},'code',this.value)" placeholder="定额号"></td>
+    <td><input class="txt" value="${esc(q.name)}" onchange="qaUpd('${it.id}',${i},'name',this.value)" placeholder="子目名称"></td>
+    <td><input value="${esc(q.unit)}" onchange="qaUpd('${it.id}',${i},'unit',this.value)" placeholder="单位"></td>
+    <td><input type="number" step="0.001" value="${q.qty}" onchange="qaUpd('${it.id}',${i},'qty',this.value)"></td>
+    <td><input type="number" step="0.01" value="${q.labor}" onchange="qaUpd('${it.id}',${i},'labor',this.value)"></td>
+    <td><input type="number" step="0.01" value="${q.material}" onchange="qaUpd('${it.id}',${i},'material',this.value)"></td>
+    <td><input type="number" step="0.01" value="${q.machine}" onchange="qaUpd('${it.id}',${i},'machine',this.value)"></td>
+    <td>${(num(q.qty)*(num(q.labor)+num(q.material)+num(q.machine))).toFixed(2)}</td>
+    <td><button class="qa-del" onclick="qaDel('${it.id}',${i})">删</button></td>
+  </tr>`).join('');
+  const t=a.qt;
+  return `
+  <div class="pa-sec">⓪ 预算定额子目组价（人材机来源${a.useQuota?' · 已启用':''}）</div>
+  <div class="pa-txt" style="font-size:11px">按定额子目逐条套价，含量×定额单价＝人材机；有子目时直接费以定额合计为准，否则按上方比例拆分当前单价。</div>
+  <div style="overflow:auto">
+  <table class="pa-table qa-tbl">
+    <thead><tr><th>定额编号</th><th>子目名称</th><th>单位</th><th>含量</th><th>人工单价</th><th>材料单价</th><th>机械单价</th><th>合价</th><th>操作</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="9" style="color:var(--muted)">暂无定额子目，点“新增子目”或“按规则生成”</td></tr>'}</tbody>
+  </table></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+    <button class="qa-add" onclick="qaAdd('${it.id}')">＋ 新增子目</button>
+    <button class="qa-gen" onclick="qaGen('${it.id}')">⚙ 按规则生成</button>
+    <button class="qa-add" style="background:#0d9488" onclick="qaFill('${it.id}')">↧ 用定额合价填入单价</button>
+  </div>
+  <div class="qa-sum">定额人材机合计：人工 ${t.labor.toFixed(2)} ＋ 材料 ${t.material.toFixed(2)} ＋ 机械 ${t.machine.toFixed(2)} ＝ 直接费 ${t.amount.toFixed(2)} 元 ｜ 子目 ${t.count} 条</div>`;
+}
+/* 人材机详细数量分配（可编辑数量与单价，金额自动重算） */
+function renderResourceSection(it,a){
+  const al=a.alloc;
+  const grp=(title,rows,color)=>`
+    <div style="font-size:12px;font-weight:700;color:${color};margin:8px 0 3px">${title}</div>
+    <table class="pa-table res-tbl">
+      <thead><tr><th>资源名称</th><th>规格/单位</th><th>数量</th><th>单价(元)</th><th>合价(元)</th></tr></thead>
+      <tbody>${rows.map((r,i)=>`<tr>
+        <td class="l">${esc(r.name)}</td>
+        <td>${esc(r.unit||'—')}</td>
+        <td><input class="pa-in" type="number" step="0.001" value="${r.qty}" onchange="resUpd('${it.id}','${title.indexOf('人工')>=0?'labor':title.indexOf('机械')>=0?'machine':'material'}',${i},'qty',this.value)"></td>
+        <td><input class="pa-in" type="number" step="0.01" value="${r.price}" onchange="resUpd('${it.id}','${title.indexOf('人工')>=0?'labor':title.indexOf('机械')>=0?'machine':'material'}',${i},'price',this.value)"></td>
+        <td class="res-amt">${(r.qty*r.price).toFixed(2)}</td>
+      </tr>`).join('')||'<tr><td colspan="5" style="color:var(--muted)">无</td></tr>'}</tbody>
+    </table>`;
+  return `
+  <div class="pa-sec">ⓐ 人材机详细数量分配（数量×单价＝合价）</div>
+  <div class="pa-txt" style="font-size:11px">按资源逐条列出消耗数量与单价；人工为工日、机械为台班、材料按定额含量拆分。修改数量/单价后合价与直接费实时联动。</div>
+  ${grp('人工（工日）',al.labor,'#2563eb')}
+  ${grp('材料（消耗量）',al.material,'#16a34a')}
+  ${grp('机械（台班）',al.machine,'#f59e0b')}
+  <div class="qa-sum" id="resSum">资源合计：人工 ${al.laborAmt.toFixed(2)} ＋ 材料 ${al.mateAmt.toFixed(2)} ＋ 机械 ${al.machAmt.toFixed(2)} ＝ 直接费 ${a.direct.toFixed(2)} 元</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+    <button class="qa-add" onclick="openResPrice()">💰 资源单价库</button>
+    <button class="qa-gen" onclick="resRebuild('${it.id}')">↻ 按定额重新分配</button>
+  </div>`;
+}
+/* 工料机分析表（人工·材料·机械 汇总，含数量/单价/合价/合计） */
+function gljBodyHtml(a){
+  const al=a.alloc;
+  const grp=(label,rows,color)=>({label,rows,color,sub:+rows.reduce((s,r)=>s+num(r.qty)*num(r.price),0).toFixed(2)});
+  const groups=[grp('人工',al.labor,'#2563eb'),grp('材料',al.material,'#16a34a'),grp('机械',al.machine,'#f59e0b')];
+  const total=+groups.reduce((s,g)=>s+g.sub,0).toFixed(2);
+  const body=groups.map(g=>{
+    const gsub=+g.rows.reduce((s,r)=>s+num(r.qty)*num(r.price),0).toFixed(2);
+    const rows=g.rows.map(r=>`<tr>
+      <td class="l">${esc(r.name)}</td><td>${esc(r.unit||'—')}</td>
+      <td>${(+num(r.qty).toFixed(3))||0}</td>
+      <td>${num(r.price).toFixed(2)}</td><td>${(num(r.qty)*num(r.price)).toFixed(2)}</td>
+      <td>${total>0?((num(r.qty)*num(r.price)/total)*100).toFixed(1):'0.0'}%</td>
+    </tr>`).join('');
+    return `<tr><td class="l" colspan="6" style="background:${g.color}18;color:${g.color};font-weight:700">【${g.label}】小计 ${gsub.toFixed(2)} 元</td></tr>${rows}`;
+  }).join('');
+  const html=(body||'<tr><td colspan="6" style="color:var(--muted)">无工料机明细</td></tr>')
+    +`<tr class="total"><td class="l" colspan="4">工料机合计（直接费）</td><td>${total.toFixed(2)}</td><td>100%</td></tr>`;
+  return {html,total};
+}
+function renderGongliaoji(it,a){
+  const b=gljBodyHtml(a);
+  return `
+  <div class="pa-sec">⑨ 工料机分析表（人工 · 材料 · 机械）</div>
+  <div class="pa-txt" style="font-size:11px">按工料机三类汇总消耗量、单价与合价；与本页 ① 同源，单价取资源单价库。</div>
+  <table class="pa-table">
+    <thead><tr><th>工料机名称</th><th>单位</th><th>数量</th><th>单价(元)</th><th>合价(元)</th><th>占比</th></tr></thead>
+    <tbody id="gljBody">${b.html}</tbody>
+  </table>`;
+}
+/* 材料归类：主材 / 辅材（兼容无 kind 字段的历史 alloc 数据） */
+function matKindOf(m){
+  if(m && (m.kind==='main'||m.kind==='aux')) return m.kind;
+  return /辅材|其他材料|零星|耗材|螺栓|胶粘剂|胶水|钉|垫片|五金|辅料|填缝剂|密封胶/.test(String((m&&m.name)||''))?'aux':'main';
+}
+/* ③ 材料消耗量：将主材/辅材拆解为实际材料（名称·用量·单价·合价·占比） */
+function matSplitBodyHtml(a){
+  const mats=(a.alloc&&Array.isArray(a.alloc.material))?a.alloc.material:[];
+  const groups=[{k:'main',label:'主材',color:'#16a34a'},{k:'aux',label:'辅材',color:'#f59e0b'}];
+  const amt=m=>+(num(m.qty)*num(m.price)).toFixed(2);
+  const parts=groups.map(g=>{
+    const rows=mats.filter(m=>matKindOf(m)===g.k);
+    return {g,rows,sub:+rows.reduce((s,m)=>s+amt(m),0).toFixed(2)};
+  });
+  const total=+(parts.reduce((s,p)=>s+p.sub,0)).toFixed(2)||a.mateNet;
+  const body=parts.map(p=>{
+    const head=`<tr><td class="l" colspan="6" style="background:${p.g.color}18;color:${p.g.color};font-weight:700">【${p.g.label}】小计 ${p.sub.toFixed(2)} 元</td></tr>`;
+    const rows=p.rows.map(m=>`<tr>
+      <td class="l">${esc(m.name)}</td>
+      <td>${esc(m.unit||'—')}</td>
+      <td>${(+num(m.qty).toFixed(3))||0}</td>
+      <td>${num(m.price).toFixed(2)}</td>
+      <td>${amt(m).toFixed(2)}</td>
+      <td>${total>0?(amt(m)/total*100).toFixed(1):'0.0'}%</td>
+    </tr>`).join('');
+    return head+(rows||'<tr><td colspan="6" style="color:var(--muted)">无'+p.g.label+'明细</td></tr>');
+  }).join('');
+  const html=body+`<tr class="total"><td class="l" colspan="4">材料费合计</td><td>${total.toFixed(2)}</td><td>100%</td></tr>`;
+  return {html,total};
+}
+function renderMaterialSplit(it,a){
+  const b=matSplitBodyHtml(a);
+  return `
+  <div class="pa-sec">③ 材料消耗量（主材 / 辅材拆解 · 实际用量与单价）</div>
+  <div class="pa-txt" style="font-size:11px">将材料费按定额含量拆为具体材料，逐条列出名称、单位、用量、单价与合价；损耗 ${(a.loss*100).toFixed(1)}%，定额材料费（含损耗）${a.mateQuota.toFixed(2)} 元。</div>
+  <table class="pa-table">
+    <thead><tr><th>材料名称</th><th>单位</th><th>用量</th><th>单价(元)</th><th>合价(元)</th><th>占比</th></tr></thead>
+    <tbody id="matSplitBody">${b.html}</tbody>
+  </table>
+  <div class="pa-txt" style="margin-top:4px">${esc(a.quota)}　主材按定额净用量计，辅材（螺栓、胶粘剂、耗材等）按主材金额比例估列。</div>`;
+}
+function renderAnalysis(it){
+  const a=buildPriceAnalysis(it);
+  const p=num(it.price)||0;
+  const tot=a.unitTotal||1;
+  const pct=v=>a.unitTotal>0?Math.max(0,Math.min(100,v/a.unitTotal*100)):0;
+  const city=(typeof curCity!=='undefined')?curCity:'全国均价';
+  let ref=null;
+  try{ if(typeof matchPrice==='function'&&typeof cityPrice==='function'){
+    const m=matchPrice(it.name,it.spec,it.unit); if(m&&m.length) ref=cityPrice(m[0],city);
+  } }catch(e){}
+  const cmp = ref ? (p<ref.low? {t:'低于区间',c:'#2563eb',tip:'单价偏低，核对是否漏项或低于成本，投标可能被判低于成本报价'}
+                : (p>ref.high? {t:'高于区间',c:'#ef4444',tip:'单价偏高，需核实材料品牌档次与施工方案，竞争报价易失标'}
+                : {t:'在区间内',c:'#16a34a',tip:'单价处于当地参考区间，属合理范围'})) : null;
+  const dev = ref&&ref.mid? ((p-ref.mid)/ref.mid*100) : null;
+  const f=a.fee;
+  return `
+  <h3 style="font-size:16px;margin-bottom:2px">📐 综合单价分析
+    <button onclick="closePriceAnalysis()" style="margin-left:auto;border:none;background:none;font-size:20px;color:#94a3b8;cursor:pointer;line-height:1">✕</button>
+  </h3>
+  <div style="font-size:11px;color:var(--muted)">清单编码 ${a.code} ｜ 可修改费率实时试算（仅本次会话有效）</div>
+
+  <div class="pa-kv">
+    <span class="k">${esc(a.cat)}</span>
+    <span class="k">取费基数：${esc(f.base)}</span>
+    <span class="k">损耗 ${(a.loss*100).toFixed(1)}%</span>
+    <span class="k">城市 ${esc(city)}</span>
+    <span class="k">税率 ${((PA_OPT.tax||0)*100).toFixed(0)}%</span>
+  </div>
+  <div class="pa-txt"><b>${esc(it.name||'—')}</b> ${esc(it.spec||'')} ｜ ${esc(it.unit||'—')}</div>
+
+  ${renderQuotaSection(it,a)}
+
+  <div class="pa-bar">
+    <i style="width:${pct(a.labor)}%;background:#2563eb"></i>
+    <i style="width:${pct(a.mateNet)}%;background:#16a34a"></i>
+    <i style="width:${pct(a.mach)}%;background:#f59e0b"></i>
+    <i style="width:${pct(a.mg)}%;background:#8b5cf6"></i>
+    <i style="width:${pct(a.pf)}%;background:#ec4899"></i>
+  </div>
+  <div class="pa-txt" style="font-size:10px">
+    <span style="color:#2563eb">■人工</span> <span style="color:#16a34a">■材料</span>
+    <span style="color:#f59e0b">■机械</span> <span style="color:#8b5cf6">■管理费</span> <span style="color:#ec4899">■利润</span>
+  </div>
+
+  <div class="pa-sec">① 综合单价组成（元/${esc(it.unit||'单位')}）</div>
+  <table class="pa-table">
+    <tr><th>序号</th><th>费用名称</th><th>计费基础/费率</th><th>金额</th><th>占比</th></tr>
+    <tr><td>1</td><td class="l">人工费</td><td>单价×${(a.rg[0]*100).toFixed(0)}%</td><td>${a.labor.toFixed(2)}</td><td>${pct(a.labor).toFixed(1)}%</td></tr>
+    <tr><td>2</td><td class="l">材料费</td><td>单价×${(a.rg[1]*100).toFixed(0)}%</td><td>${a.mateNet.toFixed(2)}</td><td>${pct(a.mateNet).toFixed(1)}%</td></tr>
+    <tr><td>3</td><td class="l">机械费</td><td>单价×${(a.rg[2]*100).toFixed(0)}%</td><td>${a.mach.toFixed(2)}</td><td>${pct(a.mach).toFixed(1)}%</td></tr>
+    <tr class="sum"><td></td><td class="l">直接费小计</td><td>1+2+3</td><td>${a.direct.toFixed(2)}</td><td>${pct(a.direct).toFixed(1)}%</td></tr>
+    <tr><td>4</td><td class="l">企业管理费</td><td>${esc(f.base)}×<input class="pa-in" type="number" step="0.1" value="${(f.mg*100).toFixed(1)}" oninput="paSet('mg',this.value)"> %</td><td>${a.mg.toFixed(2)}</td><td>${pct(a.mg).toFixed(1)}%</td></tr>
+    <tr><td>5</td><td class="l">利润</td><td>${esc(f.base)}×<input class="pa-in" type="number" step="0.1" value="${(f.pf*100).toFixed(1)}" oninput="paSet('pf',this.value)"> %</td><td>${a.pf.toFixed(2)}</td><td>${pct(a.pf).toFixed(1)}%</td></tr>
+    <tr class="total"><td></td><td class="l">综合单价</td><td>直接费+管理费+利润</td><td>${a.unitTotal.toFixed(2)}</td><td>100%</td></tr>
+  </table>
+
+  <div class="pa-sec">② 全费用单价（造价构成链）</div>
+  <table class="pa-table">
+    <tr><th>序号</th><th>费用名称</th><th>计费基础/费率</th><th>单价</th><th>合价</th></tr>
+    <tr><td>1</td><td class="l">分部分项（综合单价）</td><td>①</td><td>${a.unitTotal.toFixed(2)}</td><td>${(a.unitTotal*a.qty).toFixed(2)}</td></tr>
+    <tr><td>2</td><td class="l">措施项目费</td><td>分部分项×${((MEASURE_FEE[a.cat]||0)*100).toFixed(1)}%</td><td>${a.measUnit.toFixed(2)}</td><td>${(a.measUnit*a.qty).toFixed(2)}</td></tr>
+    <tr><td>3</td><td class="l">规费</td><td>(1+2)×${(REG_FEE*100).toFixed(2)}%</td><td>${a.regUnit.toFixed(2)}</td><td>${(a.regUnit*a.qty).toFixed(2)}</td></tr>
+    <tr><td>4</td><td class="l">增值税</td><td>(1+2+3)×<input class="pa-in" type="number" step="0.5" value="${((PA_OPT.tax||0)*100).toFixed(1)}" oninput="paSet('tax',this.value)"> %</td><td>${a.taxUnit.toFixed(2)}</td><td>${(a.taxUnit*a.qty).toFixed(2)}</td></tr>
+    <tr class="total"><td></td><td class="l">全费用单价</td><td>1+2+3+4</td><td>${a.allUnit.toFixed(2)}</td><td>${a.amountAll.toFixed(2)}</td></tr>
+  </table>
+  <div class="pa-txt" style="margin-top:4px">清单合价（当前口径：直接费单价×工程量）＝ <b>${a.amount.toFixed(2)}</b> 元；若按综合单价计价 ＝ ${(a.unitTotal*a.qty).toFixed(2)} 元；若按全费用单价计价（含措施规费税金）＝ ${a.amountAll.toFixed(2)} 元。</div>
+
+  ${renderMaterialSplit(it,a)}
+
+  <div class="pa-sec">④ 工程量计算规则</div>
+  <div class="pa-kv" style="margin-bottom:4px"><span class="k">计量单位：<b>${esc(it.unit||'—')}</b></span><span class="k">清单编码：${esc(a.code)}</span></div>
+  ${(()=>{
+    const orule=nmOfficialRuleFor(it);
+    return orule
+      ? `<div class="pa-txt"><span class="badge-ai" style="background:#dcfce7;color:#166534">内蒙古2017官方</span> ${esc(orule.rule)}　计量单位：${esc(it.unit||'—')}<div style="font-size:10px;color:var(--muted);margin-top:3px">来源：${esc(orule.src)}</div></div>`
+      : `<div class="pa-txt">${esc(a.ruleTxt)}　计量单位：${esc(it.unit||'—')}</div>`;
+  })()}
+
+  <div class="pa-sec">⑤ 工作内容</div>
+  <div class="pa-txt">${esc(a.work)}</div>
+
+  ${ref?`<div class="pa-sec">⑥ 参考价校验（${esc(city)}）</div>
+  <div class="pa-txt">低 ${ref.low} ／ 中 <b style="color:#c2410c">${ref.mid}</b> ／ 高 ${ref.high}
+  　当前 <b>${p}</b> ：<b style="color:${cmp.c}">${cmp.t}</b>${dev!=null?`（较中价 ${dev>=0?'+':''}${dev.toFixed(1)}%）`:''}</div>
+  <div class="pa-txt" style="color:${cmp.c}">${cmp.tip}</div>`:''}
+
+  <div class="pa-sec">⑦ 报价风险提示</div>
+  <div class="pa-txt">${riskText(a,p,ref)}</div>
+
+  <div class="pa-sec">⑧ 计价依据</div>
+  <div class="pa-txt">${esc(a.basis)}；GB 50500-2013 建设工程工程量清单计价规范</div>
+
+  ${renderGongliaoji(it,a)}
+
+  <div class="pa-warn">说明：人材机比例、损耗率、管理费率、利润率、措施费及规费费率均为经验参考值，非当地官方定额。资源单价库中的人工工日为内蒙古2017届基价口径（建筑123.59、装饰139.76，含2021年调增10%），材料/机械为市场参考价，可自行修改。正式投标/结算须以当地现行消耗量定额、费用定额及最新信息价为准。</div>
+
+  <div class="pa-quick">
+    <button onclick="paRefresh()">↻ 重新试算</button>
+    <button onclick="paSet('loss',null,0.01)">损耗+</button>
+    <button onclick="paSet('loss',null,-0.01)">损耗-</button>
+    <button onclick="paReset()">恢复默认费率</button>
+    <button onclick="paApply('${it.id}','total')">填入综合单价</button>
+    <button onclick="paApply('${it.id}','all')">填入全费用单价</button>
+    <button onclick="paCopy('${it.id}')">复制分析表</button>
+    <button onclick="window.print()">🖨 打印</button>
+    <button class="btn btn-o btn-s" onclick="closePriceAnalysis()">关闭</button>
+  </div>`;
+}
+/* ---- 预算定额子目 操作 ---- */
+function qaGet(id){ const it=(typeof items!=='undefined'?items:[]).find(x=>x.id===id); return it; }
+function qaAdd(id){
+  const it=qaGet(id); if(!it)return;
+  if(!Array.isArray(it.quotas)) it.quotas=[];
+  it.quotas.push({code:'',name:'',unit:it.unit||'',qty:1,labor:0,material:0,machine:0});
+  openPriceAnalysis(id);
+}
+function qaDel(id,idx){
+  const it=qaGet(id); if(!it||!Array.isArray(it.quotas))return;
+  it.quotas.splice(idx,1); openPriceAnalysis(id);
+}
+function qaUpd(id,idx,field,val){
+  const it=qaGet(id); if(!it||!Array.isArray(it.quotas)||!it.quotas[idx])return;
+  it.quotas[idx][field]=(field==='code'||field==='name'||field==='unit')?val:num(val);
+  if(field==='qty'||field==='labor'||field==='material'||field==='machine'){ calc(); qaLive(id); }
+}
+/* 仅就地刷新定额区块的合价与合计，避免重建弹窗导致输入框失焦 */
+function qaLive(id){
+  const pop=document.getElementById('paPop'); if(!pop)return;
+  const it=qaGet(id); if(!it)return;
+  const qs=Array.isArray(it.quotas)?it.quotas:[];
+  const rows=pop.querySelectorAll('.qa-tbl tbody tr');
+  qs.forEach((q,i)=>{
+    const cell=rows[i]&&rows[i].children[7];
+    if(cell) cell.textContent=(num(q.qty)*(num(q.labor)+num(q.material)+num(q.machine))).toFixed(2);
+  });
+  const t=qaTotals(it);
+  const sum=pop.querySelector('.qa-sum');
+  if(sum) sum.textContent='定额人材机合计：人工 '+t.labor.toFixed(2)+' ＋ 材料 '+t.material.toFixed(2)+' ＋ 机械 '+t.machine.toFixed(2)+' ＝ 直接费 '+t.amount.toFixed(2)+' 元 ｜ 子目 '+t.count+' 条';
+}
+/* ---- 人材机数量分配 操作 ---- */
+function resUpd(id,group,idx,field,val){
+  const it=qaGet(id); if(!it)return;
+  const a=buildPriceAnalysis(it);
+  if(!it.alloc) it.alloc=JSON.parse(JSON.stringify(a.alloc));
+  const row=it.alloc[group]&&it.alloc[group][idx]; if(!row)return;
+  row[field]=num(val);
+  /* 就地更新该行合价与资源合计，不重建弹窗 */
+  const pop=document.getElementById('paPop'); if(!pop)return;
+  const tables=pop.querySelectorAll('.res-tbl');
+  const gi=group==='labor'?0:group==='material'?1:2;
+  const cell=tables[gi]&&tables[gi].querySelectorAll('tbody tr')[idx];
+  if(cell) cell.children[4].textContent=(row.qty*row.price).toFixed(2);
+  resRefreshSum(it);
+  /* 同步刷新 ③ 材料拆解表与 ⓐ 工料机分析表（就地替换 tbody，不重建弹窗/不丢焦点） */
+  try{
+    const a2=buildPriceAnalysis(it);
+    const mb=pop.querySelector('#matSplitBody'); if(mb) mb.innerHTML=matSplitBodyHtml(a2).html;
+    const gb=pop.querySelector('#gljBody'); if(gb) gb.innerHTML=gljBodyHtml(a2).html;
+  }catch(e){}
+  /* 分配合计作为直接费：写回定额子目的人材机总额，使上游汇总同步 */
+  resApplyToQuota(it);
+}
+function resSumOf(it){
+  const s={labor:0,material:0,machine:0};
+  if(it.alloc){ ['labor','material','machine'].forEach(g=>(it.alloc[g]||[]).forEach(r=>s[g]+=num(r.qty)*num(r.price))); }
+  return s;
+}
+function resRefreshSum(it){
+  const pop=document.getElementById('paPop'); if(!pop)return;
+  const s=resSumOf(it);
+  const sum=pop.querySelector('#resSum');
+  if(sum) sum.textContent='资源合计：人工 '+s.labor.toFixed(2)+' ＋ 材料 '+s.material.toFixed(2)+' ＋ 机械 '+s.machine.toFixed(2)+' ＝ 直接费 '+(s.labor+s.material+s.machine).toFixed(2)+' 元';
+}
+function resApplyToQuota(it){
+  /* 将资源分配的人材机金额按比例回写至首条定额子目（保持直接费口径一致） */
+  const s=resSumOf(it);
+  if(!Array.isArray(it.quotas)||!it.quotas.length) return;
+  const q=it.quotas[0], c=num(q.qty)||1;
+  const base=q.allocBase||{labor:num(q.labor),material:num(q.material),machine:num(q.machine)};
+  q.allocBase=base;
+  const tot=base.labor+base.material+base.machine;
+  const nt=s.labor+s.material+s.machine;
+  if(tot>0){
+    q.labor=+(base.labor/tot*nt/c).toFixed(2);
+    q.material=+(base.material/tot*nt/c).toFixed(2);
+    q.machine=+(base.machine/tot*nt/c).toFixed(2);
+  }
+  if(typeof calc==='function') calc();
+}
+function resRebuild(id){
+  const it=qaGet(id); if(!it)return;
+  it.alloc=null; it.quotas&&it.quotas.forEach(q=>{delete q.allocBase;});
+  openPriceAnalysis(id);
+}
+function openResPrice(){
+  let pop=document.getElementById('resPop');
+  if(!pop){
+    pop=document.createElement('div'); pop.className='ref-pop'; pop.id='resPop';
+    pop.onclick=function(e){ if(e.target===this) this.classList.remove('on'); };
+    pop.innerHTML='<div class="ref-sheet ref-sheet-lg"><div id="resBody"></div></div>';
+    document.body.appendChild(pop);
+  }
+  const render=()=>{
+    const grp=(key,label)=>'<div style="font-size:12px;font-weight:700;color:var(--primary);margin:10px 0 4px">'+label+'</div>'
+      +'<div class="row">'+Object.keys(RES_PRICE[key]).map(k=>`<div style="min-width:150px"><label>${esc(k)}</label><input type="number" step="0.01" value="${RES_PRICE[key][k]}" onchange="resPriceSet('${key}','${esc(k)}',this.value)"></div>`).join('')+'</div>';
+    document.getElementById('resBody').innerHTML='<h3>💰 资源单价库 <span class="tag">可编辑·自动保存</span>'
+      +'<button onclick="document.getElementById(\'resPop\').classList.remove(\'on\')" style="margin-left:auto;border:none;background:none;font-size:20px;color:#94a3b8;cursor:pointer">✕</button></h3>'
+      +'<div class="hint">修改后点分析弹窗「↻ 按定额重新分配」即可用新单价重新拆分数量。人工工日为内蒙古2017届基价(含2021调增10%)。</div>'
+      +grp('labor','人工（元/工日）')+grp('material','材料（元/单位）')+grp('machine','机械（元/台班）')
+      +'<div class="btns"><button class="btn btn-g" onclick="resPriceReset()">恢复默认</button><button class="btn" onclick="document.getElementById(\'resPop\').classList.remove(\'on\')">完成</button></div>';
+  };
+  render(); pop.classList.add('on');
+}
+function resPriceSet(key,name,val){ RES_PRICE[key][name]=num(val); persistResPrice(); }
+function resPriceReset(){ RES_PRICE=JSON.parse(JSON.stringify(RES_DEFAULT)); persistResPrice(); openResPrice(); }
+function qaGen(id){
+  const it=qaGet(id); if(!it)return;
+  if(!Array.isArray(it.quotas)) it.quotas=[];
+  /* 优先按名称从完整定额库智能匹配，生成含规格/定额号/人材机的完整子目 */
+  let matched=null, price=num(it.price)||0;
+  try{
+    const m=matchPrice(it.name||'');
+    if(m.length){ matched=m[0]; price=cityPrice(matched,curCity).mid; }
+  }catch(e){}
+  if(matched){
+    it.quotas.push(buildQuotaFromPrice(matched,price));
+  }else{
+    const rule=proMatch(it.name,it.spec,it.cat);
+    const rg=proSplit(price,rule,it.cat);
+    it.quotas.push({
+      code: rule?rule.code:'99', name:(it.name||'清单项')+'（按当前单价拆分）', spec:it.spec||'',
+      unit:it.unit||'', qty:1,
+      labor:+(price*rg[0]).toFixed(2), material:+(price*rg[1]).toFixed(2), machine:+(price*rg[2]).toFixed(2)
+    });
+  }
+  openPriceAnalysis(id);
+}
+function qaFill(id){
+  const it=qaGet(id); if(!it)return;
+  const a=buildPriceAnalysis(it);
+  const v=a.qt.count? a.unitTotal : a.qt.amount;
+  it.price=+v.toFixed(2);
+  if(typeof upd==='function') upd(id,'price',it.price);
+  const inp=document.getElementById('price_'+id); if(inp) inp.value=it.price;
+  if(typeof calc==='function') calc();
+  openPriceAnalysis(id);
+}
+function riskText(a,p,ref){
+  const t=[];
+  if(a.rg[1]>=0.6) t.push('材料费占比高，主要风险在材料价格波动，建议锁定供应商报价或约定调价条款；');
+  if(a.rg[0]>=0.4) t.push('人工占比高，需关注工期与人工单价上涨风险；');
+  if(a.loss>=0.05) t.push('损耗率偏高，实际用量超出将直接侵蚀利润；');
+  if(ref&&p>ref.high) t.push('高于当地参考区间上限，评标时易被认定为报价偏高；');
+  if(ref&&p<ref.low) t.push('低于当地参考区间下限，需确认是否满足成本及质量要求；');
+  if(!ref) t.push('当地暂无该子目参考价，建议以最新信息价或三家询价作为组价依据；');
+  t.push('措施费、规费、税金按参考费率估列，实际以招标文件及当地费用定额为准。');
+  return t.join('');
+}
+/* 试算参数修改：实时刷新弹窗 */
+function paSet(k,v,delta){
+  const n=parseFloat(v);
+  if(k==='tax') PA_OPT.tax=isNaN(n)?TAX_RATE:Math.max(0,Math.min(0.15,n/100));
+  else if(k==='loss') PA_OPT.loss=Math.max(0,Math.min(0.5,(PA_OPT.loss!=null?PA_OPT.loss:0.03)+(delta||0)));
+  else if(k==='mg') PA_OPT.mg=isNaN(n)?null:Math.max(0,n/100);
+  else if(k==='pf') PA_OPT.pf=isNaN(n)?null:Math.max(0,n/100);
+  if(PA_CUR_ID) openPriceAnalysis(PA_CUR_ID);
+}
+function paReset(){ PA_OPT={mg:null,pf:null,base:null,loss:null,tax:TAX_RATE,measure:true,reg:true}; if(PA_CUR_ID) openPriceAnalysis(PA_CUR_ID); }
+function paRefresh(){ if(PA_CUR_ID) openPriceAnalysis(PA_CUR_ID); }
+function paApply(id,mode){
+  const it=(typeof items!=='undefined'?items:[]).find(x=>x.id===id); if(!it)return;
+  const a=buildPriceAnalysis(it);
+  const v= mode==='total'? a.unitTotal : (mode==='all'? a.allUnit : num(it.price));
+  it.price=+v.toFixed(2);
+  if(typeof upd==='function') upd(id,'price',it.price);
+  const inp=document.getElementById('price_'+id); if(inp) inp.value=it.price;
+  if(typeof calc==='function') calc();
+  openPriceAnalysis(id);
+}
+function paCopy(id){
+  const it=(typeof items!=='undefined'?items:[]).find(x=>x.id===id); if(!it)return;
+  const a=buildPriceAnalysis(it);
+  const t=[
+    '综合单价分析表',
+    '项目：'+(typeof v==='function'? v('pName'):''),
+    '名称：'+(it.name||'')+' '+(it.spec||'')+'　单位：'+(it.unit||'')+'　工程量：'+a.qty,
+    '清单编码：'+a.code+'　城市：'+(typeof curCity!=='undefined'?curCity:''),
+    '----------------------------------------',
+    '人工费：'+a.labor.toFixed(2),
+    '材料费：'+a.mateNet.toFixed(2)+'（定额材料费含损耗 '+a.mateQuota.toFixed(2)+'）',
+    '机械费：'+a.mach.toFixed(2),
+    '直接费小计：'+a.direct.toFixed(2),
+    '企业管理费（'+a.fee.base+'×'+(a.fee.mg*100).toFixed(1)+'%）：'+a.mg.toFixed(2),
+    '利润（'+a.fee.base+'×'+(a.fee.pf*100).toFixed(1)+'%）：'+a.pf.toFixed(2),
+    '综合单价：'+a.unitTotal.toFixed(2),
+    '措施项目费：'+a.measUnit.toFixed(2),
+    '规费：'+a.regUnit.toFixed(2),
+    '增值税：'+a.taxUnit.toFixed(2),
+    '全费用单价：'+a.allUnit.toFixed(2),
+    '----------------------------------------',
+    '定额含量：'+a.quota,
+    '计量规则（计量单位：'+(it.unit||'—')+'）：'+a.ruleTxt,
+    '工作内容：'+a.work,
+    '计价依据：'+a.basis,
+    '注：比例及费率均为经验参考值，以当地现行定额及信息价为准。'
+  ].join('\n');
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(t).then(()=>alert('已复制分析表'),()=>fallbackCopy(t)); }
+  else fallbackCopy(t);
+}
+function fallbackCopy(t){
+  try{ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); alert('已复制分析表');
+  }catch(e){ alert('复制失败，请手动选择文本'); }
+}
+
+/* ---------- 5. 汇总分析表 ---------- */
+function analysisRows(){
+  return (typeof items!=='undefined'?items:[]).filter(x=>x.type!=='group').map((it,i)=>{
+    const a=buildPriceAnalysis(it);
+    return {i:i+1,it,a};
+  });
+}
+function openAnalysisSummary(){
+  let pop=document.getElementById('paSumPop');
+  if(!pop){
+    pop=document.createElement('div');
+    pop.className='ref-pop'; pop.id='paSumPop';
+    pop.onclick=function(e){ if(e.target===this) pop.classList.remove('on'); };
+    pop.innerHTML='<div class="ref-sheet ref-sheet-lg"><div id="paSumBody"></div></div>';
+    document.body.appendChild(pop);
+  }
+  const rows=analysisRows();
+  if(!rows.length){ alert('清单为空，请先添加条目'); return; }
+  const sum=rows.reduce((s,r)=>{
+    s.amt+=r.a.amount; s.all+=r.a.amountAll; s.labor+=r.a.labor*r.a.qty; s.mate+=r.a.mateNet*r.a.qty;
+    s.mach+=r.a.mach*r.a.qty; s.mg+=r.a.mg*r.a.qty; s.pf+=r.a.pf*r.a.qty; return s;
+  },{amt:0,all:0,labor:0,mate:0,mach:0,mg:0,pf:0});
+  const f=n=>n.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});
+  pop.querySelector('#paSumBody').innerHTML=`
+  <h3>📊 综合单价分析汇总
+    <button onclick="document.getElementById('paSumPop').classList.remove('on')" style="margin-left:auto;border:none;background:none;font-size:20px;color:#94a3b8;cursor:pointer;line-height:1">✕</button>
+  </h3>
+  <div style="font-size:11px;color:var(--muted)">共 ${rows.length} 条 ｜ 直接费合计 ${f(sum.amt)} ｜ 全费用合计 ${f(sum.all)}</div>
+  <div class="pa-kv">
+    <span class="k">人工 ${f(sum.labor)}</span><span class="k">材料 ${f(sum.mate)}</span>
+    <span class="k">机械 ${f(sum.mach)}</span><span class="k">管理费 ${f(sum.mg)}</span><span class="k">利润 ${f(sum.pf)}</span>
+  </div>
+  <div style="overflow:auto">
+  <table class="pa-table">
+    <tr><th>#</th><th>名称</th><th>编码</th><th>单位</th><th>工程量</th><th>人工</th><th>材料</th><th>机械</th><th>管理费</th><th>利润</th><th>综合单价</th><th>全费用单价</th><th>合价</th><th>操作</th></tr>
+    ${rows.map(r=>`<tr>
+      <td>${r.i}</td><td class="l">${esc(r.it.name||'—')}</td><td>${r.a.code}</td><td>${esc(r.it.unit||'')}</td>
+      <td>${r.a.qty}</td>
+      <td>${r.a.labor.toFixed(2)}</td><td>${r.a.mateNet.toFixed(2)}</td><td>${r.a.mach.toFixed(2)}</td>
+      <td>${r.a.mg.toFixed(2)}</td><td>${r.a.pf.toFixed(2)}</td>
+      <td><b>${r.a.unitTotal.toFixed(2)}</b></td><td>${r.a.allUnit.toFixed(2)}</td>
+      <td>${r.a.amount.toFixed(2)}</td>
+      <td><button class="btn btn-o btn-s" style="padding:3px 6px;font-size:10px" onclick="closePriceAnalysis();document.getElementById('paSumPop').classList.remove('on');openPriceAnalysis('${r.it.id}')">分析</button></td>
+    </tr>`).join('')}
+  </table></div>
+  <div class="pa-quick">
+    <button onclick="exportAnalysisCsv()">📊 导出CSV</button>
+    <button onclick="window.print()">🖨 打印汇总</button>
+    <button class="btn btn-o btn-s" onclick="document.getElementById('paSumPop').classList.remove('on')">关闭</button>
+  </div>`;
+  pop.classList.add('on');
+}
+/* 覆盖原导出：补充全费用列 */
+function exportAnalysisCsv(){
+  const rows=[['序号','名称','规格','单位','工程量','输入单价','清单编码(参考)','人工费','材料费','机械费','直接费小计','管理费','利润','综合单价','措施费','规费','税金','全费用单价','合价(输入单价)','合价(全费用)','损耗率','取费基数','计量规则','工作内容','计价依据']];
+  analysisRows().forEach(r=>{
+    const it=r.it,a=r.a;
+    rows.push([r.i,it.name||'',it.spec||'',it.unit||'',a.qty,num(it.price),a.code,
+      a.labor,a.mateNet,a.mach,a.direct,a.mg,a.pf,a.unitTotal,a.measUnit,a.regUnit,a.taxUnit,a.allUnit,
+      a.amount,a.amountAll,(a.loss*100).toFixed(1)+'%',a.fee.base,a.ruleTxt,a.work,a.basis]);
+  });
+  const csv='\ufeff'+rows.map(r=>r.map(c=>`"${String(c==null?'':c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  try{
+    const BlobC=window.Blob, URLC=window.URL;
+    if(!BlobC||!URLC||!URLC.createObjectURL) throw new Error('no blob');
+    const lnk=document.createElement('a');
+    lnk.href=URLC.createObjectURL(new BlobC([csv],{type:'text/csv;charset=utf-8'}));
+    lnk.download=((document.getElementById('pName')||{}).value||'报价')+'-综合单价分析.csv';
+    document.body.appendChild(lnk); lnk.click(); document.body.removeChild(lnk); URLC.revokeObjectURL(lnk.href);
+  }catch(e){
+    try{
+      const w=window.open('','_blank');
+      if(w){ w.document.write('<pre style="white-space:pre-wrap">'+csv.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre>'); w.document.close(); }
+      else throw new Error('popup blocked');
+    }catch(e2){ alert('导出失败，请改用“复制分析表”'); }
+  }
+}
+
+/* ---------- 6. UI 增强：徽标 / 汇总按钮 ---------- */
+function proBadgeHTML(p){
+  if(!p) return '';
+  const rule=proMatch(p.name,p.spec,p.unit);
+  const cat=proCat(p.cat);
+  const fee=FEE_PRESET[cat]||FEE_PRESET['建筑工程'];
+  return `<span class="pro-badge">${rule?(rule.code.slice(0,9)+'xxx'):(cat==='安装工程'?'0310xxx':'0116xxx')}</span>`
+    +`<span class="pro-bad2">${cat} 管${(fee.mg*100).toFixed(0)}/利${(fee.pf*100).toFixed(0)}</span>`;
+}
+function enhanceSuggestCards(){
+  if(window.__proSuggPatched) return;
+  const orig=window.showSugg;
+  if(typeof orig!=='function') return;
+  window.__proSuggPatched=true;
+  window.showSugg=function(id,kw){
+    orig(id,kw);
+    const box=document.getElementById('sugg_'+id);
+    if(!box) return;
+    box.querySelectorAll('.sugg-item').forEach(el=>{
+      if(el.querySelector('.pro-badge')) return;
+      const nm=el.querySelector('.nm');
+      if(nm) nm.insertAdjacentHTML('beforeend',proBadgeHTML({name:nm.textContent,spec:'',unit:''}));
+    });
+  };
+}
+function initProUI(){
+  enhanceSuggestCards();
+  /* 汇总区加“分析汇总表”入口 */
+  const bar=document.querySelector('#page-preview .btns');
+  if(bar&&!document.getElementById('btnPaSum')){
+    const b=document.createElement('button');
+    b.className='btn btn-o btn-s'; b.id='btnPaSum'; b.textContent='📊 分析汇总表';
+    b.onclick=openAnalysisSummary;
+    bar.appendChild(b);
+  }
+  const bar2=document.querySelector('#page-edit .card:nth-of-type(3) .rate-box');
+  if(bar2&&!document.getElementById('btnPaSum2')){
+    const b=document.createElement('button');
+    b.className='btn btn-g btn-s'; b.id='btnPaSum2'; b.textContent='📊 分析汇总表';
+    b.onclick=openAnalysisSummary;
+    bar2.appendChild(b);
+  }
+}
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',initProUI);
+else initProUI();
+
+Object.assign(window,{openPriceAnalysis,closePriceAnalysis,paSet,paReset,paRefresh,paApply,paCopy,openAnalysisSummary,exportAnalysisCsv,initProUI,proBadgeHTML,enhanceSuggestCards,qaTotals,qaAdd,qaDel,qaUpd,qaGen,qaFill,qaGet,qaLive,renderQuotaSection,proMatch,proSplit,proCat,buildResourceAlloc,renderResourceSection,resUpd,resRebuild,openResPrice,resPriceSet,resPriceReset,allocForItem,renderGongliaoji,matKindOf,renderMaterialSplit});
+
+})();
+})();
+Object.assign(window,{openPriceAnalysis,closePriceAnalysis,paSet,paReset,paRefresh,paApply,paCopy,openAnalysisSummary,exportAnalysisCsv,initProUI,proBadgeHTML,enhanceSuggestCards,qaTotals,qaAdd,qaDel,qaUpd,qaGen,qaFill,qaGet,qaLive,renderQuotaSection,proMatch,proSplit,proCat,buildResourceAlloc,renderResourceSection,resUpd,resRebuild,openResPrice,resPriceSet,resPriceReset,allocForItem,renderGongliaoji,matKindOf,renderMaterialSplit});
+</script>
+</body>
+</html>
