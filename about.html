@@ -17,6 +17,7 @@ header h1{font-size:17px;font-weight:700;letter-spacing:.5px}
 .tab{padding:7px 13px;border-radius:6px;cursor:pointer;font-size:13.5px;color:#d7ebe7;user-select:none;white-space:nowrap}
 .tab:hover{background:rgba(255,255,255,.14)}
 .tab.on{background:#fff;color:var(--main);font-weight:700}
+.tab-short{display:none}
 .spacer{flex:1}
 .hbtns{display:contents}
 .hbtn{padding:6px 11px;border:1px solid rgba(255,255,255,.45);border-radius:5px;background:transparent;color:#fff;cursor:pointer;font-size:12.5px}
@@ -88,9 +89,10 @@ input.num,td input{text-align:right}
 @media (max-width:768px){
   header{padding:calc(8px + env(safe-area-inset-top)) 9px 8px;gap:6px;flex-wrap:wrap}
   header h1{display:none}
-  .tabs{order:1;width:100%;flex-wrap:nowrap;overflow-x:auto;gap:4px;padding-bottom:3px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .tabs::-webkit-scrollbar{display:none}
-  .tab{flex:0 0 auto;padding:9px 12px;font-size:13px}
+  .tabs{order:1;width:100%;flex-wrap:wrap;overflow:visible;gap:3px;padding-bottom:3px}
+  .tab-full{display:inline}
+  .tab-short{display:none}
+  .tab{flex:0 0 calc(25% - 3px);min-width:0;padding:7px 2px;font-size:11px;text-align:center;white-space:normal;line-height:1.25}
   header .spacer{display:none}
   .hbtns{display:flex;order:2;width:100%;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .hbtns::-webkit-scrollbar{display:none}
@@ -672,7 +674,7 @@ const n2=v=>(Math.round((v||0)*100)/100).toLocaleString();
 const money=v=>(v<0?'−':'')+Math.abs(Math.round(v||0)).toLocaleString();
 
 /* ==================== 界面 ==================== */
-const PAGES=[['work','📝 记工录入'],['boq','📑 工程项目清单'],['proj','🏢 各工程统计'],['worker','👷 工人结算'],['cash','💰 资金流水'],['an','📊 工程分析'],['diary','📔 施工日记'],['set','⚙ 设置']];
+const PAGES=[['work','📝 记工录入','记工'],['boq','📑 工程项目清单','清单'],['proj','🏢 各工程统计','统计'],['worker','👷 工人结算','工人'],['cash','💰 资金流水','流水'],['an','📊 工程分析','分析'],['diary','📔 施工日记','日记'],['set','⚙ 设置','设置']];
 const TYPES=()=>D.cashTypes&&D.cashTypes.length?D.cashTypes:['材料','机械','杂支','其他'];
 /* 工程分析页“录入明细”三类记录：订单价 / 甲方拨款 / 期初资金 */
 const ANDET={order:{name:'订单价',arr:()=>D.orders},pay:{name:'甲方拨款',arr:()=>D.pays},start:{name:'期初资金',arr:()=>D.starts||[]}};
@@ -720,10 +722,10 @@ const Sec={
 
 const UI={
   init(){Store.load();
-    document.getElementById('tabs').innerHTML=PAGES.map(p=>`<div class="tab${p[0]===cur?' on':''}" onclick="UI.go('${p[0]}')">${p[1]}</div>`).join('');
+    document.getElementById('tabs').innerHTML=PAGES.map(p=>`<div class="tab${p[0]===cur?' on':''}" data-p="${p[0]}" onclick="UI.go('${p[0]}')"><span class="tab-full">${p[1]}</span><span class="tab-short">${p[2]}</span></div>`).join('');
     this.render();
   },
-  go(p){cur=p;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p||t.textContent.includes(PAGES.find(x=>x[0]===p)[1].slice(2))));
+  go(p){cur=p;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.p===p));
     document.querySelectorAll('.page').forEach(s=>s.classList.remove('on'));
     document.getElementById('p-'+p).classList.add('on');
     this.render();window.scrollTo(0,0);},
@@ -1051,11 +1053,13 @@ const UI={
                    .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
     const amt=c=>C.cashAmt(c);
     const sum=rows.reduce((s,c)=>s+amt(c),0);
+    const matSum=rows.filter(c=>c.type==='材料').reduce((s,c)=>s+amt(c),0);
+    const machSum=rows.filter(c=>c.type==='机械').reduce((s,c)=>s+amt(c),0);
     const creditSum=rows.filter(c=>c.credit).reduce((s,c)=>s+amt(c),0);
     document.getElementById('kpiCash').innerHTML=
       k('筛选笔数',rows.length,'笔')+k('支出合计',n0(sum),'元','r')+
-      k('材料款',n0(rows.filter(c=>c.type==='材料').reduce((s,c)=>s+amt(c),0)),'元','b')+
-      k('机械费',n0(rows.filter(c=>c.type==='机械').reduce((s,c)=>s+amt(c),0)),'元','w')+
+      k('材料款',n0(matSum),'元','b')+k('机械费',n0(machSum),'元','w')+
+      k('扣材料/机械后支出',n0(sum-matSum-machSum),'元')+
       k('赊欠未付',n0(creditSum),'元',creditSum>0?'r':'');
     const cashTable=list=>{
       let s='<thead><tr><th class="l">日期</th><th class="l">工程</th><th>类型</th><th class="l">材料/费用名称</th><th class="l">供应商</th><th>单位</th><th>数量</th><th>单价</th><th>金额</th><th>付款状态</th><th class="l">备注</th><th style="width:120px">操作</th></tr></thead><tbody>';
