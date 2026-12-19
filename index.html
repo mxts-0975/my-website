@@ -45,7 +45,7 @@
   .btns{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
 
   /* 清单表格 */
-  .list-head,.item{ display:grid; grid-template-columns: 24px 1fr 1fr 52px 52px 58px 58px 38px 38px 32px;
+  .list-head,.item{ display:grid; grid-template-columns: 22px 1.6fr 1fr 42px 42px 50px 54px 36px 36px 30px;
     gap:5px; align-items:center; }
   .list-head{ font-size:11px; color:var(--muted); padding:6px 4px; border-bottom:1px solid var(--line);
     font-weight:600; }
@@ -174,6 +174,34 @@
   .acc-th div:first-child{ text-align:left; }
   .badge-ai{ font-size:9px; background:#fef3c7; color:#b45309; padding:1px 4px; border-radius:3px; margin-left:4px; }
 
+  /* 手机窄屏：条目改为两行显示
+     第一行：序号 | 名称(宽) | 合价 | 删除
+     第二行：规格/说明 | 单位 | 数量 | 单价 | 参考 | 分析 */
+  @media (max-width:600px){
+    .list-head{ display:none; }
+    .item{
+      grid-template-columns: 24px 1fr 1fr 44px 44px 46px 30px;
+      grid-template-areas:
+        "idx name name name amt amt del"
+        "spec spec unit qty price ref ana";
+      grid-template-rows: auto auto;
+      gap: 4px;
+      padding: 8px 4px;
+    }
+    .item > :nth-child(1){ grid-area: idx; }
+    .item > :nth-child(2){ grid-area: name; }
+    .item > :nth-child(3){ grid-area: spec; }
+    .item > :nth-child(4){ grid-area: unit; }
+    .item > :nth-child(5){ grid-area: qty; }
+    .item > :nth-child(6){ grid-area: price; }
+    .item > :nth-child(7){ grid-area: amt; }
+    .item > :nth-child(8){ grid-area: ref; }
+    .item > :nth-child(9){ grid-area: ana; }
+    .item > :nth-child(10){ grid-area: del; }
+    .item input,.item select{ padding:6px 3px; font-size:12px; }
+    .item .name{ font-size:12px; }
+  }
+
   @media print{
     .tabbar,.noprint{ display:none!important; }
     body{ background:#fff; padding:0; }
@@ -233,20 +261,6 @@
   <!-- ========== 编辑页 ========== -->
   <div class="page on" id="page-edit">
 
-    <!-- 项目信息 -->
-    <div class="card">
-      <h2>📋 项目信息</h2>
-      <div class="row">
-        <div><label>方案名称</label><input id="pPlanName" placeholder="如：A方案-精装报价"></div>
-        <div><label>项目名称</label><input id="pName" placeholder="如：XX办公室装修工程"></div>
-      </div>
-      <div class="row">
-        <div><label>报价日期</label><input type="date" id="pDate"></div>
-      </div>
-      <label>备注说明</label>
-      <textarea id="pRemark" rows="3" placeholder="如：本报价含税含运费，不含XXX..."></textarea>
-    </div>
-
     <!-- 清单明细 -->
     <div class="card">
       <h2>📦 清单明细</h2>
@@ -293,17 +307,20 @@
         <button class="btn btn-g btn-s" onclick="openRefForAdd()">📥 按分项带入清单</button>
         <button class="btn btn-o btn-s" onclick="document.getElementById('impTblEdit').click()">📊 导入表格生成报价</button>
       </div>
-      <div class="rate-box" style="margin-top:8px;font-size:12px;color:var(--muted)">
-        📐 定额体系：
-        <select id="stdSel" onchange="setStd()" style="width:auto;padding:4px 8px">
-          <option value="NM2017" selected>内蒙古2017预算定额（DNM3-101-2017）</option>
-        </select>
-        <button class="btn btn-o btn-s" onclick="document.getElementById('nmQuotaFile').click()">📚 导入定额库CSV</button>
-        <button class="btn btn-g btn-s" onclick="showNmStdInfo()">ℹ️ 定额说明</button>
-        <button class="btn btn-g btn-s" onclick="clearNmQuota()">🗑 清导入库</button>
+    </div>
+
+    <!-- 项目信息（移至费用汇总/报价总价下方） -->
+    <div class="card">
+      <h2>📋 项目信息</h2>
+      <input type="hidden" id="pPlanName">
+      <div class="row">
+        <div><label>项目名称</label><input id="pName" placeholder="如：XX办公室装修工程"></div>
       </div>
-      <input type="file" id="nmQuotaFile" accept=".csv,.txt" style="display:none" onchange="importNmQuotaCsv(event)">
-      <div class="hint">内置参考库按内蒙古2017十七章归并，章-序号为程序映射号；导入官方定额子目（章号,定额号,名称,规格,单位,人工费,材料费,机械费,计算规则,工作内容）后，名称智能匹配将优先套用官方子目。正式计价请以《内蒙古自治区房屋建筑与装饰工程预算定额(2017)》上下册及当地最新信息价为准。</div>
+      <div class="row">
+        <div><label>报价日期</label><input type="date" id="pDate"></div>
+      </div>
+      <label>备注说明</label>
+      <textarea id="pRemark" rows="3" placeholder="如：本报价含税含运费，不含XXX..."></textarea>
     </div>
 
     <div class="btns noprint">
@@ -1666,15 +1683,21 @@ function normalizeList(arr){
   })).filter(x=>x.data);
 }
 
-/* 立即备份：备份前弹窗更名（可修改方案名称，取消则不备份） */
-function backupNow(){
+/* 方案名称弹窗：取消返回 null；留空沿用当前名 */
+function askPlanName(){
   const cur = v('pPlanName') || v('pName') || '';
-  const nm = prompt('请输入备份方案名称（可修改，留空沿用当前名）：', cur);
-  if(nm === null) return;          /* 用户取消，不备份 */
+  const nm = prompt('请输入方案名称（可修改，留空沿用当前名）：', cur);
+  if(nm === null) return null;          /* 用户取消 */
   const name = String(nm).trim() || cur || '未命名方案';
   setv('pPlanName', name);
+  return name;
+}
+
+/* 立即备份：弹窗命名 → 保存当前方案 → 导出全部备份 */
+function backupNow(){
+  if(askPlanName() === null) return;
   saveSilent();
-  exportBackup();
+  exportBackup(true);
 }
 function saveSilent(){
   const data=collect(); const name=data.info.planName||data.info.name||'未命名方案';
@@ -1684,7 +1707,8 @@ function saveSilent(){
   lsSet(LS_LIST,arr); renderSaved();
 }
 
-function exportBackup(){
+function exportBackup(skipPrompt){
+  if(!skipPrompt && askPlanName()===null) return;  /* 导出全部备份：先弹窗命名，取消则不导出 */
   const list=normalizeList(lsGet(LS_LIST,[]));
   if(!list.length && !items.length){ alert('暂无可备份的方案'); return; }
   const payload={
