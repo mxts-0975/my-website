@@ -35,6 +35,20 @@ main{padding:14px 16px 60px;max-width:1680px;margin:0 auto}
 .kpi .v{font-size:20px;font-weight:700;letter-spacing:-.3px}
 .kpi .u{font-size:12px;font-weight:400;color:var(--sub);margin-left:2px}
 .kpi.r{border-left-color:var(--red)}.kpi.b{border-left-color:var(--blue)}.kpi.w{border-left-color:var(--warn)}
+.projWins{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.projWin{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:10px 12px;border-top:3px solid var(--main)}
+.projWin h4{font-size:13.5px;color:var(--main);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.projWin .pr{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--sub);padding:3px 0}
+.projWin .pr b{font-size:13.5px;color:var(--txt)}
+.projWin .pr.sum{margin-top:6px;padding-top:7px;border-top:1px dashed var(--line);color:var(--main);font-weight:700}
+.projWin .pr.sum b{font-size:15px;color:var(--main)}
+.projWin .pFlows{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.projWin .pFlows .fl{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--sub);padding:3px 0;border-bottom:1px dotted var(--line)}
+.projWin .pFlows .fl:last-child{border-bottom:none}
+.projWin .pFlows .fl .fl-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.projWin .pFlows .fl .fl-a{flex:0 0 auto;font-weight:700;color:var(--txt)}
+.projWin .pFlows .fl .fl-a.cr{color:var(--warn)}
+.projWin .pFlows .none{font-size:11.5px;color:var(--sub);text-align:center;padding:4px 0}
  table{width:100%;border-collapse:collapse;font-size:13px}
  th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
  th{background:#eef2f4;font-weight:700;color:#374151;white-space:nowrap;position:sticky;top:0;z-index:2}
@@ -105,6 +119,13 @@ input.num,td input{text-align:right}
   .kpi{padding:9px 10px}
   .kpi .k{font-size:11.5px}
   .kpi .v{font-size:17px}
+  .projWins{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px}
+  .projWin{padding:9px 10px}
+  .projWin h4{font-size:12.5px}
+  .projWin .pr{font-size:11.5px}
+  .projWin .pr b{font-size:12.5px}
+  .projWin .pr.sum b{font-size:14px}
+  .projWin .pFlows .fl{font-size:11px}
   .bar{gap:6px;margin-bottom:8px}
   .bar>label{font-size:11.5px}
   .btn{padding:9px 11px;font-size:13px;min-height:38px}
@@ -282,8 +303,8 @@ input.num,td input{text-align:right}
     <div class="wrap"><table id="tbCashMach"></table></div>
     <div class="subh">其他资金流水 <span class="mini">杂支 / 其他等类型，含赊欠未付</span></div>
     <div class="wrap"><table id="tbCash"></table></div>
-    <div class="subh">各工程资金流水 <span class="mini">每个工程一行，含材料款 / 机械费 / 其他资金流水（跟随当前筛选）</span></div>
-    <div class="wrap"><table id="tbCashByProj"></table></div>
+    <div class="subh">各工程资金流水 <span class="mini">每个工程一个小窗口，含材料款 / 机械费 / 其他资金流水 / 合计及该工程逐笔流水（跟随当前筛选）</span></div>
+    <div class="projWins" id="cashProjWins"></div>
   </div>
   <div class="card">
     <h2>类型汇总 <span class="tag">按当前筛选条件统计各类型的笔数与金额</span></h2>
@@ -1082,22 +1103,27 @@ const UI={
     document.getElementById('tbCashMat').innerHTML=matRows.length?cashTable(matRows):emptyCash('当前筛选条件下没有材料款记录');
     document.getElementById('tbCashMach').innerHTML=machRows.length?cashTable(machRows):emptyCash('当前筛选条件下没有机械费记录');
     document.getElementById('tbCash').innerHTML=othRows.length?cashTable(othRows):emptyCash('当前筛选条件下没有其他资金流水');
-    /* 各工程资金流水：每个工程一行，材料款/机械费/其他资金流水同列展示（跟随当前筛选） */
+    /* 各工程资金流水：每个工程一个小窗口，含材料款/机械费/其他资金流水/合计及该工程逐笔流水（跟随当前筛选） */
     const byProj=[],addProj=pid=>{
       const pr=rows.filter(c=>c.pid===pid);
       const pm=pr.filter(c=>c.type==='材料').reduce((s,c)=>s+amt(c),0);
       const pch=pr.filter(c=>c.type==='机械').reduce((s,c)=>s+amt(c),0);
       const po=pr.reduce((s,c)=>s+amt(c),0)-pm-pch;
-      byProj.push({pid,mat:pm,mach:pch,other:po,total:pm+pch+po});
+      byProj.push({pid,mat:pm,mach:pch,other:po,total:pm+pch+po,list:pr});
     };
     D.projects.forEach(p=>addProj(p.id));
     if(rows.some(c=>c.pid===ALLPID))addProj(ALLPID);
-    let pb='<thead><tr><th class="l">工程</th><th>材料款</th><th>机械费</th><th>其他资金流水</th><th>合计</th></tr></thead><tbody>';
-    byProj.forEach(x=>{pb+=`<tr><td class="l">${x.pid===ALLPID?'<span class="chip b">全部工程（公摊）</span>':esc(pName(x.pid))}</td>
-      <td>${n0(x.mat)}</td><td>${n0(x.mach)}</td><td>${n0(x.other)}</td><td class="neg"><b>${n0(x.total)}</b></td></tr>`;});
-    const bpM=byProj.reduce((s,x)=>s+x.mat,0),bpH=byProj.reduce((s,x)=>s+x.mach,0),bpO=byProj.reduce((s,x)=>s+x.other,0);
-    pb+=`<tr class="sum"><td class="l">合计</td><td>${n0(bpM)}</td><td>${n0(bpH)}</td><td>${n0(bpO)}</td><td>${n0(bpM+bpH+bpO)}</td></tr></tbody>`;
-    document.getElementById('tbCashByProj').innerHTML=byProj.length?pb:'<tbody><tr><td colspan="5" class="empty">当前筛选条件下没有资金流水</td></tr></tbody>';
+    let pb='';
+    byProj.forEach(x=>{
+      let fl='';
+      x.list.forEach(c=>{fl+=`<div class="fl"><span class="fl-l">${esc(c.date||'—')} · <span class="chip ${c.type==='材料'?'b':c.type==='机械'?'w':''}">${esc(c.type)}</span> ${esc(c.item)}${c.credit?'（赊欠）':''}</span><span class="fl-a${c.credit?' cr':''}">${n0(amt(c))}</span></div>`;});
+      pb+=`<div class="projWin"><h4>${x.pid===ALLPID?'<span class="chip b">全部工程（公摊）</span>':esc(pName(x.pid))}<span class="mini">${x.list.length} 笔</span></h4>
+        <div class="pr"><span>材料款</span><b>${n0(x.mat)} 元</b></div>
+        <div class="pr"><span>机械费</span><b>${n0(x.mach)} 元</b></div>
+        <div class="pr"><span>其他资金流水</span><b>${n0(x.other)} 元</b></div>
+        <div class="pr sum"><span>合计</span><b>${n0(x.total)} 元</b></div>
+        <div class="pFlows">${fl||'<div class="none">当前筛选下该工程无流水</div>'}</div></div>`;});
+    document.getElementById('cashProjWins').innerHTML=byProj.length?pb:'<div class="empty" style="padding:16px;text-align:center;color:var(--sub)">当前筛选条件下没有资金流水</div>';
     /* 类型汇总（跟随当前筛选） */
     const tm={};rows.forEach(c=>{const k=c.type||'未分类';const x=tm[k]=tm[k]||{n:0,amt:0};x.n++;x.amt+=amt(c);});
     const tv=Object.keys(tm).map(k=>({type:k,n:tm[k].n,amt:tm[k].amt})).sort((a,b)=>b.amt-a.amt);
