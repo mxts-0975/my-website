@@ -35,6 +35,24 @@ main{padding:14px 16px 60px;max-width:1680px;margin:0 auto}
 .kpi .v{font-size:20px;font-weight:700;letter-spacing:-.3px}
 .kpi .u{font-size:12px;font-weight:400;color:var(--sub);margin-left:2px}
 .kpi.r{border-left-color:var(--red)}.kpi.b{border-left-color:var(--blue)}.kpi.w{border-left-color:var(--warn)}
+.projWins{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.projWin{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:10px 12px;border-top:3px solid var(--main)}
+.projWin h4{font-size:13.5px;color:var(--main);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.projWin .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 8px}
+.projWin .kpi{padding:8px 10px}
+.projWin .kpi .k{font-size:11.5px;margin-bottom:3px}
+.projWin .kpi .v{font-size:16px}
+.projWin .pr{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--sub);padding:3px 0}
+.projWin .pr b{font-size:13.5px;color:var(--txt)}
+.projWin .pr.sum{margin-top:6px;padding-top:7px;border-top:1px dashed var(--line);color:var(--main);font-weight:700}
+.projWin .pr.sum b{font-size:15px;color:var(--main)}
+.projWin .pFlows{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
+.projWin .pFlows .fl{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--sub);padding:3px 0;border-bottom:1px dotted var(--line)}
+.projWin .pFlows .fl:last-child{border-bottom:none}
+.projWin .pFlows .fl .fl-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.projWin .pFlows .fl .fl-a{flex:0 0 auto;font-weight:700;color:var(--txt)}
+.projWin .pFlows .fl .fl-a.cr{color:var(--warn)}
+.projWin .pFlows .none{font-size:11.5px;color:var(--sub);text-align:center;padding:4px 0}
  table{width:100%;border-collapse:collapse;font-size:13px}
  th,td{border:1px solid var(--line);padding:6px 8px;text-align:center;vertical-align:middle}
  th{background:#eef2f4;font-weight:700;color:#374151;white-space:nowrap;position:sticky;top:0;z-index:2}
@@ -105,6 +123,17 @@ input.num,td input{text-align:right}
   .kpi{padding:9px 10px}
   .kpi .k{font-size:11.5px}
   .kpi .v{font-size:17px}
+  .projWins{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px}
+  .projWin{padding:9px 10px}
+  .projWin h4{font-size:12.5px}
+  .projWin .kpis{gap:6px;margin-bottom:7px}
+  .projWin .kpi{padding:7px 8px}
+  .projWin .kpi .k{font-size:11px}
+  .projWin .kpi .v{font-size:14.5px}
+  .projWin .pr{font-size:11.5px}
+  .projWin .pr b{font-size:12.5px}
+  .projWin .pr.sum b{font-size:14px}
+  .projWin .pFlows .fl{font-size:11px}
   .bar{gap:6px;margin-bottom:8px}
   .bar>label{font-size:11.5px}
   .btn{padding:9px 11px;font-size:13px;min-height:38px}
@@ -282,6 +311,12 @@ input.num,td input{text-align:right}
     <div class="wrap"><table id="tbCashMach"></table></div>
     <div class="subh">其他资金流水 <span class="mini">杂支 / 其他等类型，含赊欠未付</span></div>
     <div class="wrap"><table id="tbCash"></table></div>
+    <div class="subh">各工程资金流水 <span class="mini">选择一个工程查看其流水；平常折叠，移入或点击展开</span></div>
+    <div class="bar noprint">
+      <label>选择工程</label><select id="cProjWin" style="width:170px" onchange="UI.renderCash()"></select>
+      <span class="mini">每个工程一个小窗口，含材料款 / 机械费 / 其他资金流水 / 合计及该工程逐笔流水</span>
+    </div>
+    <div class="wrap"><div class="projWins" id="cashProjWins"></div></div>
   </div>
   <div class="card">
     <h2>类型汇总 <span class="tag">按当前筛选条件统计各类型的笔数与金额</span></h2>
@@ -290,6 +325,12 @@ input.num,td input{text-align:right}
       <button class="btn sm gray" onclick="window.print()">🖨 打印</button>
     </div>
     <div class="wrap"><table id="tbType"></table></div>
+    <div class="subh">各类型资金流水 <span class="mini">选择一个类型查看其流水；平常折叠，移入或点击展开</span></div>
+    <div class="bar noprint">
+      <label>选择类型</label><select id="cTypeWin" style="width:170px" onchange="UI.renderCash()"></select>
+      <span class="mini">小窗口显示该类型笔数、金额合计及逐笔流水</span>
+    </div>
+    <div class="wrap"><div class="projWins" id="cashTypeWins"></div></div>
   </div>
   <div class="card">
     <h2>按工程汇总 <span class="tag">按当前筛选条件统计各工程的流水笔数、材料/机械/其他支出与赊欠</span></h2>
@@ -741,8 +782,12 @@ const UI={
     const dp=document.getElementById('dProj');if(dp){const v=dp.value;dp.innerHTML='<option value="">全部工程</option>'+`<option value="${ALLPID}">全部工程（公摊）</option>`+pOpts;dp.value=v;}
     const tdp=document.getElementById('tProj');if(tdp){const v=tdp.value;tdp.innerHTML='<option value="">全部工程</option>'+`<option value="${ALLPID}">全部工程（公摊）</option>`+pOpts;tdp.value=v;}
     const ct=document.getElementById('cType');if(ct){const v=ct.value;ct.innerHTML='<option value="">全部类型</option>'+TYPES().map(t=>`<option>${t}</option>`).join('');ct.value=v;}
+    /* --- 各类型资金流水：选择单个类型查看 --- */
+    const ctw=document.getElementById('cTypeWin');if(ctw){const v=ctw.value;const used=[...new Set(D.cash.map(c=>c.type||'未分类'))];const opts=[...new Set([...TYPES(),...used])];ctw.innerHTML='<option value="">选择类型</option>'+opts.map(t=>`<option>${this.esc(t)}</option>`).join('');ctw.value=v;if(!ctw.value&&opts.length)ctw.value=opts[0];}
     /* --- 录入明细的工程筛选下拉 --- */
     const adp=document.getElementById('anDetProj');if(adp){const v=adp.value;adp.innerHTML='<option value="">全部工程</option>'+D.projects.map(p=>`<option value="${p.id}">${this.esc(p.name)}</option>`).join('');adp.value=v;}
+    /* --- 各工程资金流水：选择单个工程查看 --- */
+    const cpw=document.getElementById('cProjWin');if(cpw){const v=cpw.value;const pub=D.cash.some(c=>c.pid===ALLPID)?`<option value="${ALLPID}">全部工程（公摊）</option>`:'';cpw.innerHTML='<option value="">选择工程</option>'+pOpts+pub;cpw.value=v;if(!cpw.value&&D.projects.length)cpw.value=D.projects[0].id;}
     /* --- 基础档案 --- */
     document.getElementById('baseInfo').textContent=`${D.projects.length} 个工程 · ${D.workers.length} 名工人 · ${D.dates.length} 个出工日`;
     let b='<thead><tr><th style="width:50px">序</th><th class="l">工程名称（编号）</th><th class="l">备注</th><th style="width:70px">操作</th></tr></thead><tbody>';
@@ -1056,11 +1101,14 @@ const UI={
     const matSum=rows.filter(c=>c.type==='材料').reduce((s,c)=>s+amt(c),0);
     const machSum=rows.filter(c=>c.type==='机械').reduce((s,c)=>s+amt(c),0);
     const creditSum=rows.filter(c=>c.credit).reduce((s,c)=>s+amt(c),0);
+    const typeAgg={};rows.forEach(c=>{const t=c.type||'未分类';const x=typeAgg[t]=typeAgg[t]||{n:0,amt:0};x.n++;x.amt+=amt(c);});
+    const typeCards=Object.keys(typeAgg).sort((a,b)=>typeAgg[b].amt-typeAgg[a].amt)
+      .map(t=>k(`${esc(t)}·${typeAgg[t].n}笔`,n0(typeAgg[t].amt),'元',t==='材料'?'b':t==='机械'?'w':(typeAgg[t].amt>0?'':'r'))).join('');
     document.getElementById('kpiCash').innerHTML=
       k('筛选笔数',rows.length,'笔')+k('支出合计',n0(sum),'元','r')+
       k('材料款',n0(matSum),'元','b')+k('机械费',n0(machSum),'元','w')+
       k('扣材料/机械后支出',n0(sum-matSum-machSum),'元')+
-      k('赊欠未付',n0(creditSum),'元',creditSum>0?'r':'');
+      k('赊欠未付',n0(creditSum),'元',creditSum>0?'r':'')+typeCards;
     const cashTable=list=>{
       let s='<thead><tr><th class="l">日期</th><th class="l">工程</th><th>类型</th><th class="l">材料/费用名称</th><th class="l">供应商</th><th>单位</th><th>数量</th><th>单价</th><th>金额</th><th>付款状态</th><th class="l">备注</th><th style="width:120px">操作</th></tr></thead><tbody>';
       list.forEach(c=>{s+=`<tr${c.credit?' style="background:#fffaf5"':''}><td class="l">${c.date||'—'}</td><td class="l">${c.pid===ALLPID?`<span class="chip b">全部工程（公摊）</span>`:esc(pName(c.pid))}</td>
@@ -1080,6 +1128,24 @@ const UI={
     document.getElementById('tbCashMat').innerHTML=matRows.length?cashTable(matRows):emptyCash('当前筛选条件下没有材料款记录');
     document.getElementById('tbCashMach').innerHTML=machRows.length?cashTable(machRows):emptyCash('当前筛选条件下没有机械费记录');
     document.getElementById('tbCash').innerHTML=othRows.length?cashTable(othRows):emptyCash('当前筛选条件下没有其他资金流水');
+    /* 各工程资金流水：按选择工程显示单个小窗口，含材料款/机械费/其他资金流水/合计及该工程逐笔流水（类型/状态/日期筛选跟随，工程由下拉选择） */
+    const selPid=document.getElementById('cProjWin').value;
+    const winRows=D.cash.filter(c=>(!tt||c.type===tt)&&(!tpay||(tpay==='credit'?!!c.credit:!c.credit))&&(!tf||c.date>=tf)&&(!tt2||c.date<=tt2)&&!!selPid&&c.pid===selPid)
+                        .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    let pb='';
+    if(selPid){
+      const pm=winRows.filter(c=>c.type==='材料').reduce((s,c)=>s+amt(c),0);
+      const pch=winRows.filter(c=>c.type==='机械').reduce((s,c)=>s+amt(c),0);
+      const po=winRows.reduce((s,c)=>s+amt(c),0)-pm-pch;
+      let fl='';
+      winRows.forEach(c=>{fl+=`<div class="fl"><span class="fl-l">${esc(c.date||'—')} · <span class="chip ${c.type==='材料'?'b':c.type==='机械'?'w':''}">${esc(c.type)}</span> ${esc(c.item)}${c.credit?'（赊欠）':''}</span><span class="fl-a${c.credit?' cr':''}">${n0(amt(c))}</span></div>`;});
+      pb=`<div class="projWin"><h4>${selPid===ALLPID?'<span class="chip b">全部工程（公摊）</span>':esc(pName(selPid))}<span class="mini">${winRows.length} 笔</span></h4>
+        <div class="kpis">${k('材料款',n0(pm),'元','b')}${k('机械费',n0(pch),'元','w')}${k('其他资金流水',n0(po),'元')}${k('合计',n0(pm+pch+po),'元','r')}</div>
+        <div class="pFlows">${fl||'<div class="none">当前筛选下该工程无流水</div>'}</div></div>`;
+    }else{
+      pb='<div class="none" style="padding:16px;text-align:center;color:var(--sub)">请在上方选择一个工程查看流水</div>';
+    }
+    document.getElementById('cashProjWins').innerHTML=pb;
     /* 类型汇总（跟随当前筛选） */
     const tm={};rows.forEach(c=>{const k=c.type||'未分类';const x=tm[k]=tm[k]||{n:0,amt:0};x.n++;x.amt+=amt(c);});
     const tv=Object.keys(tm).map(k=>({type:k,n:tm[k].n,amt:tm[k].amt})).sort((a,b)=>b.amt-a.amt);
@@ -1092,6 +1158,22 @@ const UI={
         <td>${n0(x.amt/x.n)}</td></tr>`;});
     t+=`<tr class="sum"><td class="l">合计</td><td>${tn}</td><td>${n0(tsum)}</td><td>${tsum?'100%':'—'}</td><td>${tn?n0(tsum/tn):'—'}</td></tr></tbody>`;
     document.getElementById('tbType').innerHTML=tv.length?t:'<tbody><tr><td class="empty">当前筛选条件下没有流水记录</td></tr></tbody>';
+    /* 各类型资金流水：按选择类型显示单个小窗口（工程/状态/日期筛选跟随，类型由下拉选择） */
+    const selType=document.getElementById('cTypeWin').value;
+    const typeRows=D.cash.filter(c=>(!tp||c.pid===tp)&&(!tpay||(tpay==='credit'?!!c.credit:!c.credit))&&(!tf||c.date>=tf)&&(!tt2||c.date<=tt2)&&!!selType&&(c.type||'未分类')===selType)
+                         .sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    let tp2='';
+    if(selType){
+      const tAmt=typeRows.reduce((s,c)=>s+amt(c),0),tCredit=typeRows.filter(c=>c.credit).reduce((s,c)=>s+amt(c),0);
+      let fl='';
+      typeRows.forEach(c=>{fl+=`<div class="fl"><span class="fl-l">${esc(c.date||'—')} · ${esc(pName(c.pid))} · ${esc(c.item)}${c.credit?'（赊欠）':''}</span><span class="fl-a${c.credit?' cr':''}">${n0(amt(c))}</span></div>`;});
+      tp2=`<div class="projWin"><h4><span class="chip ${selType==='材料'?'b':selType==='机械'?'w':''}">${esc(selType)}</span><span class="mini">${typeRows.length} 笔 · 赊欠 ${n0(tCredit)} 元 · 均 ${n0(typeRows.length?tAmt/typeRows.length:0)} 元</span></h4>
+        <div class="kpis">${k('金额合计',n0(tAmt),'元',tCredit>0?'r':'b')}</div>
+        <div class="pFlows">${fl||'<div class="none">当前筛选下该类型无流水</div>'}</div></div>`;
+    }else{
+      tp2='<div class="none" style="padding:16px;text-align:center;color:var(--sub)">请在上方选择一个类型查看流水</div>';
+    }
+    document.getElementById('cashTypeWins').innerHTML=tp2;
     /* 按工程汇总（跟随当前筛选） */
     const pm={};rows.forEach(c=>{const kk=c.pid||'';const x=pm[kk]=pm[kk]||{pid:kk,n:0,mat:0,mach:0,oth:0,amt:0,paid:0,credit:0};
       x.n++;x.amt+=amt(c);
