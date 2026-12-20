@@ -203,12 +203,6 @@ input.num,td input{text-align:right}
       <span class="spacer"></span>
       <span class="mini" id="baseInfo"></span>
     </div>
-    <div class="fold">
-      <div class="fold-hd">工程名称表 <span class="mini">移入或点击展开</span></div>
-      <div class="fold-bd"><div class="wrap" style="max-height:none">
-        <table id="tbBase"></table>
-      </div></div>
-    </div>
   </div>
 
   <div class="card">
@@ -227,6 +221,18 @@ input.num,td input{text-align:right}
     </div>
     <div class="bar" id="projFilter"></div>
     <div class="wrap"><table id="tbWork"></table></div>
+    <div class="fold">
+      <div class="fold-hd">工程名称表 <span class="mini">移入或点击展开</span></div>
+      <div class="fold-bd"><div class="wrap" style="max-height:none">
+        <table id="tbBase"></table>
+      </div></div>
+    </div>
+    <div class="fold">
+      <div class="fold-hd">工人名称表 <span class="mini">移入或点击展开</span></div>
+      <div class="fold-bd"><div class="wrap" style="max-height:none">
+        <table id="tbWorkerBase"></table>
+      </div></div>
+    </div>
     <h2 style="margin-top:12px">加班记录 <span class="tag">工作日 / 周末 / 节假日分别按不同倍率计入工资</span></h2>
     <div class="wrap" style="max-height:320px"><table id="tbOt"></table></div>
   </div>
@@ -829,8 +835,9 @@ const UI={
   },
   renderWorkers(b2){
     let e=document.getElementById('tbWorkerBase');
-    if(!e){const c=document.getElementById('tbBase').closest('.card');
-      c.insertAdjacentHTML('beforeend','<div class="fold"><div class="fold-hd">工人名称表 <span class="mini">移入或点击展开</span></div><div class="fold-bd"><div class="wrap" style="max-height:none"><table id="tbWorkerBase"></table></div></div></div>');e=document.getElementById('tbWorkerBase');}
+    if(!e){const base=document.getElementById('tbBase');const anchor=base&&base.closest('.fold')?base.closest('.fold'):base;
+      if(anchor)anchor.insertAdjacentHTML('afterend','<div class="fold"><div class="fold-hd">工人名称表 <span class="mini">移入或点击展开</span></div><div class="fold-bd"><div class="wrap" style="max-height:none"><table id="tbWorkerBase"></table></div></div></div>');e=document.getElementById('tbWorkerBase');}
+    if(!e)return;
     e.innerHTML=b2;
   },
   /* --- 各页面列表统一折叠：移入或点击展开，点击标题可固定展开 --- */
