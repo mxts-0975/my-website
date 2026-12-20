@@ -87,6 +87,20 @@ input.num,td input{text-align:right}
 .chip.w{background:var(--warn-l);color:var(--warn)}
 .chip.r{background:#fdecea;color:var(--red)}
 .chip.b{background:#e8efff;color:var(--blue)}
+.bmCal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.bmCal .hd{text-align:center;font-size:11px;color:var(--sub);padding:2px 0}
+.bmCal .d{aspect-ratio:1;min-height:34px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--txt);font-size:12.5px;cursor:pointer;user-select:none;position:relative;padding:0}
+.bmCal .d:hover{border-color:var(--main)}
+.bmCal .d.on{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+.bmCal .d.has::after{content:'';position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--warn)}
+.bmCal .d.on.has::after{background:#fff}
+.bmCal .d.blank{border-color:transparent;background:transparent;cursor:default}
+.bmBar{display:flex;align-items:center;gap:6px;margin:2px 0 7px}
+.bmBar b{flex:1;text-align:center;font-size:13px;color:var(--main)}
+.bwGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.bwGrid .w{border:1px solid var(--line);border-radius:6px;background:#fff;padding:8px 6px;text-align:center;font-size:12.5px;color:var(--txt);cursor:pointer;user-select:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bwGrid .w:hover{border-color:var(--main)}
+.bwGrid .w.on{background:var(--main-l);border-color:var(--main);color:var(--main);font-weight:700}
 .mask{position:fixed;inset:0;background:rgba(17,24,39,.5);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
 .mask.on{display:flex}
 .dlg{background:#fff;border-radius:11px;padding:17px 19px;max-width:480px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 18px 45px rgba(0,0,0,.25)}
@@ -139,6 +153,11 @@ input.num,td input{text-align:right}
   .btn{padding:9px 11px;font-size:13px;min-height:38px}
   .btn.sm{padding:7px 9px;font-size:12px;min-height:34px}
   .chip{padding:7px 11px;font-size:12.5px}
+  .bmCal{gap:5px}
+  .bmCal .d{min-height:40px;font-size:13px}
+  .bmBar .btn{min-height:34px}
+  .bwGrid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:7px}
+  .bwGrid .w{min-height:38px;font-size:12.5px}
   input,select,textarea{font-size:16px;padding:8px 7px}
   input[type=checkbox]{width:auto;transform:scale(1.35)}
   table{font-size:12px}
@@ -195,7 +214,8 @@ input.num,td input{text-align:right}
   <div class="card">
     <h2>每日记工 <span class="tag">纵列：工人 × 工程　横列：整月日期　按天填工日 / 按小时填工时</span></h2>
     <div class="bar">
-      <button class="btn sm" onclick="UI.dateDlg()">＋ 添加日期</button>
+      <button class="btn sm" onclick="UI.workDlg()">＋ 记工</button>
+      <button class="btn sm gh" onclick="UI.dateDlg()">＋ 添加日期</button>
       <button class="btn sm gh" onclick="UI.batchDlg()">⚡ 批量记工</button>
       <button class="btn sm gh" onclick="UI.fillCellDlg()">🖉 单格改数</button>
       <button class="btn sm gh" onclick="UI.otDlg()">⏱ 加班登记</button>
@@ -1491,6 +1511,16 @@ const UI={
       pid:document.getElementById('s4').value,type:document.getElementById('s2').value,hours:h,note:document.getElementById('i2').value.trim()});
     Store.save();this.close();this.render();UI.flash('加班已登记');},
   delOt(id){Sec.guard('删除这条加班记录？',()=>{D.overtime=D.overtime.filter(o=>o.id!==id);Store.save();this.render();});},
+  workDlg(){if(!D.workers.length||!D.projects.length)return alert('先建工程和工人');
+    this.dlg(`<h3>＋ 记工</h3><p class="mini" style="margin-bottom:9px">给一名工人在某个工程、某一天记工日；新日期会自动登记</p>
+    <div class="row2"><div class="fld"><label>日期</label><input id="i1" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
+    <div class="fld"><label>工日数</label><input id="i2" type="number" step="0.5" value="1"></div></div>
+    <div class="row2"><div class="fld"><label>工程</label><select id="s1">${D.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
+    <div class="fld"><label>工人</label><select id="s2">${D.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div></div>
+    <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.doWork()">保存记工</button></div>`);},
+  doWork(){const d=document.getElementById('i1').value;if(!d)return alert('选日期');
+    this.setCell(d,document.getElementById('s2').value,document.getElementById('s1').value,document.getElementById('i2').value);
+    this.close();UI.flash('已记工');},
   dateDlg(){this.dlg(`<h3>＋ 添加出工日期</h3>
     <div class="fld"><label>选一个日期</label><input id="i1" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
     <div class="fld"><label>或连加一段（含首尾）</label><div class="row2"><input id="i2" type="date"><input id="i3" type="date"></div></div>
@@ -1508,21 +1538,49 @@ const UI={
     <div class="fld"><label>工日数</label><input id="i1" type="number" step="0.5" value="1"></div>
     <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.doFill()">确定</button></div>`);},
   doFill(){this.setCell(document.getElementById('s1').value,document.getElementById('s2').value,document.getElementById('s3').value,document.getElementById('i1').value);this.close();UI.flash('已填写');},
-  batchDlg(){if(!D.dates.length||!D.workers.length||!D.projects.length)return alert('先建工程、工人和日期');
-    const months=[...new Set(D.dates.map(d=>(d||'').slice(0,7)).filter(Boolean))].sort().reverse();
-    this.dlg(`<h3>⚡ 批量记工</h3><p class="mini" style="margin-bottom:9px">勾选的人，在下方每个日期里都记到所选工程，工日数相同（多人同干一个工程时最快）</p>
+  batchDlg(){if(!D.workers.length||!D.projects.length)return alert('先建工程、工人');
+    this._bmSel=new Set();
+    this._bmWs=new Set();
+    this._bmYm=new Date().toISOString().slice(0,7);
+    this.dlg(`<h3>⚡ 批量记工</h3><p class="mini" style="margin-bottom:9px">勾选的人，在下方所选日期里都记到所选工程，工日数相同（点日期方格可选/取消）</p>
     <div class="fld"><label>工程</label><select id="s1">${D.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
     <div class="fld"><label>工日数</label><input id="i1" type="number" step="0.5" value="1"></div>
-    <div class="fld"><label>月份日期（选月份即勾选该月全部日期）</label><select id="bmMonth" onchange="UI.batchMonth(this.value)"><option value="">全部日期（不限月份）</option>${months.map(m=>`<option value="${m}">${m}</option>`).join('')}</select></div>
-    <div class="fld"><label>日期（可多选，Ctrl/Shift）</label><select id="s2" multiple size="6" style="height:auto">${[...D.dates].sort().reverse().map(d=>`<option selected>${d}</option>`).join('')}</select></div>
-    <div class="fld"><label>工人</label><div>${D.workers.map(w=>`<label style="display:inline-flex;gap:5px;align-items:center;margin:3px 9px 3px 0;font-size:13px"><input type="checkbox" class="bw" value="${w.id}" checked>${esc(w.name)}</label>`).join('')}</div></div>
-    <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.doBatch()">批量写入</button></div>`);},
-  batchMonth(m){const s=document.getElementById('s2');if(!s)return;
-    [...s.options].forEach(o=>{o.selected=!m||(o.value||'').slice(0,7)===m;});},
+    <div class="fld"><label>选择日期（点方格勾选，橙点=已有出工日）</label>
+      <div class="bmBar"><button class="btn sm gray" onclick="UI.bmNav(-1)">‹</button><b id="bmYm"></b><button class="btn sm gray" onclick="UI.bmNav(1)">›</button><button class="btn sm gh" onclick="UI.bmMonthAll(1)">全选本月</button><button class="btn sm gh" onclick="UI.bmMonthAll(0)">清空本月</button></div>
+      <div class="bmCal" id="bmCal"></div>
+      <div class="mini" id="bmInfo" style="margin-top:6px"></div></div>
+    <div class="fld"><label>工人（点方格选/取消）</label>
+      <div class="bmBar"><button class="btn sm gh" onclick="UI.bmWAll(1)">全选工人</button><button class="btn sm gh" onclick="UI.bmWAll(0)">清空工人</button><span class="mini" id="bmWInfo"></span></div>
+      <div class="bwGrid" id="bmWGrid"></div></div>
+    <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.doBatch()">批量写入</button></div>`);
+    this.bmCal();this.bmWCal();},
+  bmWCal(){const box=document.getElementById('bmWGrid');if(!box||!this._bmWs)return;
+    box.innerHTML=D.workers.map(w=>`<div class="w${this._bmWs.has(w.id)?' on':''}" title="${esc(w.name)}" onclick="UI.bmWPick('${w.id}')">${esc(w.name)}</div>`).join('');
+    const inf=document.getElementById('bmWInfo');if(inf)inf.textContent='已选 '+this._bmWs.size+' 人';},
+  bmWPick(wid){if(!this._bmWs)return;if(this._bmWs.has(wid))this._bmWs.delete(wid);else this._bmWs.add(wid);this.bmWCal();},
+  bmWAll(on){if(!this._bmWs)return;D.workers.forEach(w=>{if(on)this._bmWs.add(w.id);else this._bmWs.delete(w.id);});this.bmWCal();},
+  bmCal(){const box=document.getElementById('bmCal');if(!box||!this._bmSel)return;
+    const [y,m]=this._bmYm.split('-').map(Number),first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();
+    let h='';['日','一','二','三','四','五','六'].forEach(w=>{h+=`<div class="hd">${w}</div>`;});
+    for(let i=0;i<first;i++)h+='<div class="d blank"></div>';
+    for(let d=1;d<=days;d++){
+      const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      h+=`<div class="d${this._bmSel.has(ds)?' on':''}${D.dates.includes(ds)?' has':''}" onclick="UI.bmPick('${ds}')">${d}</div>`;
+    }
+    box.innerHTML=h;
+    const lb=document.getElementById('bmYm');if(lb)lb.textContent=y+'年'+m+'月';
+    const inf=document.getElementById('bmInfo');if(inf)inf.textContent='已选 '+this._bmSel.size+' 天';},
+  bmPick(ds){if(!this._bmSel)return;if(this._bmSel.has(ds))this._bmSel.delete(ds);else this._bmSel.add(ds);this.bmCal();},
+  bmNav(delta){if(!this._bmSel)return;const [y,m]=this._bmYm.split('-').map(Number);
+    const dt=new Date(y,m-1+delta,1);this._bmYm=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0');this.bmCal();},
+  bmMonthAll(on){if(!this._bmSel)return;const [y,m]=this._bmYm.split('-').map(Number),days=new Date(y,m,0).getDate();
+    for(let d=1;d<=days;d++){const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;if(on)this._bmSel.add(ds);else this._bmSel.delete(ds);}
+    this.bmCal();},
   doBatch(){const p=document.getElementById('s1').value,v=parseFloat(document.getElementById('i1').value)||0;
-    const ds=[...document.getElementById('s2').selectedOptions].map(o=>o.value);
-    const ws=[...document.querySelectorAll('.bw:checked')].map(o=>o.value);
+    const ds=[...(this._bmSel||[])].sort();
+    const ws=[...(this._bmWs||[])];
     if(!ds.length||!ws.length)return alert('选日期和工人');
+    ds.forEach(d=>{if(!D.dates.includes(d))D.dates.push(d);});
     ds.forEach(d=>ws.forEach(w=>{if(v>0)D.cells[d+'|'+w+'|'+p]=v;else delete D.cells[d+'|'+w+'|'+p];}));
     Store.save();this.close();this.render();UI.flash('已写入 '+(ds.length*ws.length)+' 格');},
   loanDlg(){if(!D.workers.length)return alert('先建工人');
