@@ -35,7 +35,7 @@ main{padding:14px 16px 60px;max-width:1680px;margin:0 auto}
 .kpi .v{font-size:20px;font-weight:700;letter-spacing:-.3px}
 .kpi .u{font-size:12px;font-weight:400;color:var(--sub);margin-left:2px}
 .kpi.r{border-left-color:var(--red)}.kpi.b{border-left-color:var(--blue)}.kpi.w{border-left-color:var(--warn)}
-.projWins{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.projWins{display:grid;grid-template-columns:1fr;gap:10px}
 .projWin{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:10px 12px;border-top:3px solid var(--main)}
 .projWin h4{font-size:13.5px;color:var(--main);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .projWin .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 8px}
@@ -47,10 +47,10 @@ main{padding:14px 16px 60px;max-width:1680px;margin:0 auto}
 .projWin .pr.sum{margin-top:6px;padding-top:7px;border-top:1px dashed var(--line);color:var(--main);font-weight:700}
 .projWin .pr.sum b{font-size:15px;color:var(--main)}
 .projWin .pFlows{margin-top:8px;border-top:1px solid var(--line);padding-top:6px}
-.projWin .pFlows .fl{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:11.5px;color:var(--sub);padding:3px 0;border-bottom:1px dotted var(--line)}
+.projWin .pFlows .fl{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;font-size:11.5px;color:var(--sub);padding:4px 0;border-bottom:1px dotted var(--line);line-height:1.5}
 .projWin .pFlows .fl:last-child{border-bottom:none}
-.projWin .pFlows .fl .fl-l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.projWin .pFlows .fl .fl-a{flex:0 0 auto;font-weight:700;color:var(--txt)}
+.projWin .pFlows .fl .fl-l{flex:1;min-width:0;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+.projWin .pFlows .fl .fl-a{flex:0 0 auto;font-weight:700;color:var(--txt);white-space:nowrap;padding-left:6px}
 .projWin .pFlows .fl .fl-a.cr{color:var(--warn)}
 .projWin .pFlows .none{font-size:11.5px;color:var(--sub);text-align:center;padding:4px 0}
  table{width:100%;border-collapse:collapse;font-size:13px}
@@ -123,7 +123,7 @@ input.num,td input{text-align:right}
   .kpi{padding:9px 10px}
   .kpi .k{font-size:11.5px}
   .kpi .v{font-size:17px}
-  .projWins{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:7px}
+  .projWins{grid-template-columns:1fr;gap:7px}
   .projWin{padding:9px 10px}
   .projWin h4{font-size:12.5px}
   .projWin .kpis{gap:6px;margin-bottom:7px}
@@ -133,7 +133,7 @@ input.num,td input{text-align:right}
   .projWin .pr{font-size:11.5px}
   .projWin .pr b{font-size:12.5px}
   .projWin .pr.sum b{font-size:14px}
-  .projWin .pFlows .fl{font-size:11px}
+  .projWin .pFlows .fl{font-size:12px;line-height:1.55}
   .bar{gap:6px;margin-bottom:8px}
   .bar>label{font-size:11.5px}
   .btn{padding:9px 11px;font-size:13px;min-height:38px}
