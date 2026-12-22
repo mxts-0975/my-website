@@ -413,10 +413,10 @@ input.num,td input{text-align:right}
     </div>
     <div class="wrap"><table id="tbAn"></table></div>
     <p class="mini" style="margin-top:7px">
-      <b>订单价</b>优先取「工程项目清单」里该工程的清单合价，未录清单时用手动录入的订单价；<b>材料款</b>=资金流水页「材料」类型流水，<b>机械费</b>=「机械」类型流水，<b>资金流水</b>=其余类型（杂支/其他等，含赊欠未付）；三者相加即支出合计，不重不漏；
+      <b>订单价</b>优先取「工程项目清单」里该工程的清单合价，未录清单时用手动录入的订单价；<b>材料款</b>=资金流水页「材料」类型流水，<b>机械费</b>=「机械」类型流水，<b>资金流水</b>=其余类型（杂支/其他等，含赊欠未付）；三者仅为本工程自身流水，<b>支出合计</b>=三者相加 + 分摊到本工程的公摊，不重不漏；
       <b>动态总金额</b>=本工程已发生的人工工资 + 支出合计；<b>期初资金</b>=开工时自有投入的本金（每个工程取最新一条）；<b>净投入</b>=动态总金额 − 期初资金，表示扣除期初本金后实际还需投入的金额；
       <b>外欠余额</b>=订单价 − 甲方已拨款（正数=甲方还欠我）；<b>暂估盈亏</b>=订单价 − 动态总金额（未完工时只能参考，完工后即实际盈亏，不受期初资金影响）；<b>回款率</b>=已拨款 ÷ 订单价。
-      「全部工程（公摊）」的材料款、机械费与资金流水按各工程订单价（清单优先）占订单价总额的比例分摊，计入上方对应工程的支出列与动态总金额，并在支出合计下注明含公摊金额及分摊比例；各工程订单价全为 0 时按工程数均摊。公摊的期初资金仍作为整体投入，不分摊到单个工程；赊欠部分只是尚未付现金，可在下方现金余额表单独查看。
+      「全部工程（公摊）」的费用按各工程订单价（清单优先）占订单价总额的比例分摊，统一计入上方对应工程的<b>支出合计</b>与动态总金额（不并入材料款/机械费/资金流水列），并在支出合计下注明含公摊金额及分摊比例；各工程订单价全为 0 时按工程数均摊。公摊的期初资金仍作为整体投入，不分摊到单个工程；赊欠部分只是尚未付现金，可在下方现金余额表单独查看。
     </p>
   </div>
   <div class="card">
@@ -709,11 +709,11 @@ const C={
       /* 材料款、机械费单列；资金流水收其余类型（杂支/其他/自定义），三类合计=全部流水，不漏不重 */
       const matBase=this.cashSum(p.id,'材料'),machBase=this.cashSum(p.id,'机械');
       const flowBase=this.cashSum(p.id)-matBase-machBase;
-      /* 全部工程（公摊）流水按各工程订单价（清单优先）占订单价总额的比例计入各工程支出；订单价全为 0 时按工程数均摊 */
+      /* 全部工程（公摊）流水按各工程订单价（清单优先）占订单价总额的比例计入各工程支出合计，不并入材料/机械/资金流水列；订单价全为 0 时按工程数均摊 */
       const ord=this.orderAmt(p.id),share=ordTotal>0?(ord>0?ord/ordTotal:0):(D.projects.length?1/D.projects.length:0);
-      const mat=matBase+pubMat*share,mach=machBase+pubMach*share,flow=flowBase+pubFlow*share;
+      const mat=matBase,mach=machBase,flow=flowBase;
       const pub=pubOut*share;
-      const out=mat+mach+flow;
+      const out=mat+mach+flow+pub;
       const total=wage+out;
       const boq=this.boqSum(p.id),paid=this.payAmt(p.id),start=this.startAmt(p.id),credit=this.creditSum(p.id)+pubCredit*share;
       const left=ord-paid, prof=ord-total, net=total-start;
@@ -1408,7 +1408,7 @@ const UI={
         <td><div class="pbar"><i style="width:${Math.min(r.rate,100)}%;${r.rate<50?'background:var(--warn)':''}"></i></div><span class="mini">${r.rate}%</span></td>
         <td class="${r.prof>=0?'pos':'neg'}"><b>${n0(r.prof)}</b></td><td>${r.total?r.prate+'%':'—'}</td></tr>`;
     });
-    /* 公摊费用已按各工程订单价占比计入上方工程的材料/机械/资金流水列，不再单列，避免重复计入 */
+    /* 公摊费用已按各工程订单价占比单独计入上方工程的支出合计列，不并入材料/机械/资金流水列，避免重复计入 */
     h+=`<tr class="sum"><td class="l">合计</td><td>${n2(s('days'))}</td><td>${n0(s('wage'))}</td><td>${n0(s('mat'))}</td><td>${n0(s('mach'))}</td><td>${n0(s('flow'))}</td>
       <td>${n0(s('out'))}</td><td>${n0(s('total'))}</td><td>${n0(s('start'))}</td><td>${n0(s('net'))}</td>
       <td>${n0(s('ord'))}</td><td>${n0(s('paid'))}</td><td>${n0(s('left'))}</td>
