@@ -394,18 +394,6 @@ input.num,td input{text-align:right}
   </div>
   <div class="kpis" id="kpiAn"></div>
   <div class="card">
-    <h2>录入明细 <span class="tag">订单价 / 甲方拨款 / 期初资金的全部录入记录，可修改或删除</span></h2>
-    <div class="bar noprint">
-      <select id="anDetKind" onchange="UI.renderAn()"><option value="">全部类别</option><option value="order">订单价</option><option value="pay">甲方拨款</option><option value="start">期初资金</option></select>
-      <select id="anDetProj" onchange="UI.renderAn()"></select>
-      <span class="spacer"></span>
-      <button class="btn sm gh" onclick="CSV.t('andet')">⤓ 导出CSV</button>
-      <span class="mini">修改或删除后上方分析结果自动重算；删除需密码验证</span>
-    </div>
-    <div class="wrap"><table id="tbAnDet"></table></div>
-    <p class="mini" style="margin-top:7px">此处集中列出各工程录入的订单价、甲方拨款与期初资金，可逐条<b>修改</b>（工程/金额/日期/说明）或<b>删除</b>。订单价与期初资金在计算时各取对应工程按日期最新的一条，拨款则按金额累加。</p>
-  </div>
-  <div class="card">
     <h2>工程动态总金额分析 <span class="tag">动态总金额 = 工资合计 + 支出合计</span></h2>
     <div class="bar noprint">
       <button class="btn sm gh" onclick="CSV.t('an')">⤓ 导出CSV</button>
@@ -418,6 +406,18 @@ input.num,td input{text-align:right}
       <b>外欠余额</b>=订单价 − 甲方已拨款（正数=甲方还欠我）；<b>暂估盈亏</b>=订单价 − 动态总金额（未完工时只能参考，完工后即实际盈亏，不受期初资金影响）；<b>回款率</b>=已拨款 ÷ 订单价。
       「全部工程（公摊）」的费用按各工程订单价（清单优先）占订单价总额的比例分摊，统一计入上方对应工程的<b>支出合计</b>与动态总金额（不并入材料款/机械费/资金流水列），并在支出合计下注明含公摊金额及分摊比例；各工程订单价全为 0 时按工程数均摊。公摊的期初资金仍作为整体投入，不分摊到单个工程；赊欠部分只是尚未付现金，可在下方现金余额表单独查看。
     </p>
+  </div>
+  <div class="card">
+    <h2>录入明细 <span class="tag">订单价 / 甲方拨款 / 期初资金的全部录入记录，可修改或删除</span></h2>
+    <div class="bar noprint">
+      <select id="anDetKind" onchange="UI.renderAn()"><option value="">全部类别</option><option value="order">订单价</option><option value="pay">甲方拨款</option><option value="start">期初资金</option></select>
+      <select id="anDetProj" onchange="UI.renderAn()"></select>
+      <span class="spacer"></span>
+      <button class="btn sm gh" onclick="CSV.t('andet')">⤓ 导出CSV</button>
+      <span class="mini">修改或删除后上方分析结果自动重算；删除需密码验证</span>
+    </div>
+    <div class="wrap"><table id="tbAnDet"></table></div>
+    <p class="mini" style="margin-top:7px">此处集中列出各工程录入的订单价、甲方拨款与期初资金，可逐条<b>修改</b>（工程/金额/日期/说明）或<b>删除</b>。订单价与期初资金在计算时各取对应工程按日期最新的一条，拨款则按金额累加。</p>
   </div>
   <div class="card">
     <h2>现金余额 <span class="tag">按已实际收付的现金统计，不含未发的应发工资</span></h2>
@@ -870,9 +870,12 @@ const UI={
     const allSum=rows.reduce((s,b)=>s+amt(b),0);
     /* 按工程小计 */
     const subtotal={};rows.forEach(b=>{subtotal[b.pid]=(subtotal[b.pid]||0)+amt(b);});
+    const projCards=Object.keys(subtotal).sort((a,b)=>subtotal[b]-subtotal[a])
+      .map(pid=>k(esc(C.pName(pid)),n0(subtotal[pid]),'元','b')).join('');
     document.getElementById('kpiBoq').innerHTML=
       k('清单项数',rows.length,'项')+k('清单总价',n0(allSum),'元','b')+
-      k('涉及工程',Object.keys(subtotal).length,'个')+k('已录清单工程',D.projects.filter(p=>(D.boqs||[]).some(b=>b.pid===p.id)).length,'/'+D.projects.length,'个','w');
+      k('涉及工程',Object.keys(subtotal).length,'个')+k('已录清单工程',D.projects.filter(p=>(D.boqs||[]).some(b=>b.pid===p.id)).length,'/'+D.projects.length,'个','w')+
+      projCards;
     let h='<thead><tr><th class="l">工程</th><th class="l">分项名称</th><th>单位</th><th>数量</th><th>单价(元)</th><th>合价(元)</th><th class="l">备注</th><th style="width:100px">操作</th></tr></thead><tbody>';
     rows.forEach(b=>{h+=`<tr><td class="l">${esc(C.pName(b.pid))}</td><td class="l"><b>${esc(b.name)}</b></td>
       <td>${esc(b.unit||'')}</td><td>${n2(b.qty)}</td><td>${n0(b.price)}</td><td class="pos"><b>${n0(amt(b))}</b></td>
@@ -1071,8 +1074,9 @@ const UI={
       D.projects.forEach(p=>{const x=w.per[p.id];m+=`<td>${x?`<b>${n2(x.days)}</b>天<div class="mini">${n0(x.wage)}元</div>`:'<span class="mini">—</span>'}</td>`;});
       m+=`<td>${n2(w.days)}</td><td class="pos">${n0(w.wage)}</td></tr>`;
     });
-    m+='<tr class="sum"><td class="l">工程工日合计</td>'+rows.map(r=>`<td>${n2(r.days)}</td>`).join('')+`<td>${n2(td)}</td><td>${n0(tw)}</td></tr>`;
-    m+='<tr class="sum"><td class="l">工程工资合计</td>'+rows.map(r=>`<td>${n0(r.wage)}</td>`).join('')+`<td>${n0(tw)}</td><td>—</td></tr></tbody>`;
+    const byPid={};rows.forEach(r=>byPid[r.pid]=r);
+    m+='<tr class="sum"><td class="l">工程工日合计</td>'+D.projects.map(p=>`<td>${n2(byPid[p.id]?byPid[p.id].days:0)}</td>`).join('')+`<td>${n2(td)}</td><td>${n0(tw)}</td></tr>`;
+    m+='<tr class="sum"><td class="l">工程工资合计</td>'+D.projects.map(p=>`<td>${n0(byPid[p.id]?byPid[p.id].wage:0)}</td>`).join('')+`<td>${n0(tw)}</td><td>—</td></tr></tbody>`;
     document.getElementById('tbProjMatrix').innerHTML=m;
   },
 
