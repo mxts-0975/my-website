@@ -202,6 +202,76 @@
     .item .name{ font-size:12px; }
   }
 
+  /* ===== 全国建材价格查询页 ===== */
+  .pq-search-wrap{ position:relative; }
+  .pq-sugg{ position:absolute; z-index:60; left:0; right:0; top:100%; margin-top:4px;
+    background:#fff; border:1px solid var(--line); border-radius:10px;
+    box-shadow:0 8px 24px rgba(0,0,0,.14); max-height:300px; overflow:auto; }
+  .pq-sugg .itm{ padding:9px 11px; border-bottom:1px dashed var(--line); cursor:pointer; }
+  .pq-sugg .itm:last-child{ border-bottom:none; }
+  .pq-sugg .itm:hover,.pq-sugg .itm:active{ background:#f0f6ff; }
+  .pq-sugg .itm .nm{ font-size:13px; font-weight:600; }
+  .pq-sugg .itm .mt{ font-size:11px; color:var(--muted); margin-top:2px; }
+  .pq-sugg .itm .rg{ color:var(--primary); font-weight:600; }
+  .pq-tabs{ display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 8px; }
+  .pq-tabs .t{ font-size:12px; padding:6px 11px; border-radius:14px; background:#f3f4f6;
+    color:#374151; }
+  .pq-tabs .t.on{ background:var(--primary); color:#fff; }
+  .pq-list{ max-height:300px; overflow:auto; border:1px solid var(--line); border-radius:9px;
+    background:#fbfdff; margin-top:6px; }
+  .pq-list .li{ display:flex; align-items:center; gap:8px; padding:8px 10px;
+    border-bottom:1px solid #eef2f7; cursor:pointer; }
+  .pq-list .li:last-child{ border-bottom:none; }
+  .pq-list .li:hover,.pq-list .li:active{ background:#fff7ed; }
+  .pq-list .li .nm{ flex:1; font-size:12.5px; font-weight:600; }
+  .pq-list .li .sp{ font-size:10px; color:var(--muted); font-weight:400; }
+  .pq-list .li .u{ font-size:10px; color:var(--muted); width:34px; text-align:center; }
+  .pq-list .li .mp{ font-size:12px; color:var(--primary); font-weight:700; width:62px; text-align:right; }
+  .pq-city{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; margin-top:10px; }
+  .pq-city .c{ background:#f8fafc; border:1px solid var(--line); border-radius:9px; padding:9px; }
+  .pq-city .c.hl{ background:#fff7ed; border-color:#fdba74; }
+  .pq-city .c .cn{ font-size:12px; font-weight:600; display:flex; justify-content:space-between; }
+  .pq-city .c .cn em{ font-style:normal; font-size:10px; color:var(--muted); font-weight:400; }
+  .pq-city .c .pr{ font-size:14px; color:var(--primary); font-weight:700; margin-top:4px; }
+  .pq-city .c .rng{ font-size:10px; color:var(--muted); margin-top:2px; }
+  .pq-detail{ margin-top:14px; border-top:1px dashed var(--line); padding-top:10px; }
+  .pq-detail h4{ font-size:13px; margin:10px 0 4px; color:#1e3a8a; }
+  .pq-detail p{ font-size:12px; line-height:1.75; color:#374151; }
+  .pq-detail table{ width:100%; border-collapse:collapse; font-size:12px; margin-top:6px; }
+  .pq-detail th,.pq-detail td{ border:1px solid var(--line); padding:5px 6px; text-align:center; }
+  .pq-detail th{ background:#f0f6ff; }
+  .pq-detail td.l{ text-align:left; }
+
+  /* ===== 清单价智能查询页 ===== */
+  .qdj-tools{ display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:10px; }
+  .qdj-tools .btn-s{ font-size:12px; padding:5px 10px; }
+  .qdj-tools .btn-s.on{ background:var(--primary); color:#fff; }
+  .qdj-tools .cnt{ font-size:11px; color:var(--muted); margin-left:auto; }
+  .qdj-list{ max-height:340px; overflow:auto; border:1px solid var(--line); border-radius:9px;
+    background:#fbfdff; margin-top:8px; }
+  .qdj-list .li{ display:flex; align-items:center; gap:8px; padding:8px 10px;
+    border-bottom:1px solid #eef2f7; cursor:pointer; }
+  .qdj-list .li:last-child{ border-bottom:none; }
+  .qdj-list .li:hover,.qdj-list .li:active{ background:#fff7ed; }
+  .qdj-list .li .info{ flex:1; min-width:0; }
+  .qdj-list .li .nm{ font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .qdj-list .li .sp{ font-size:10px; color:var(--muted); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .qdj-list .li .u{ font-size:10px; color:var(--muted); width:36px; text-align:center; }
+  .qdj-list .li .tp{ font-size:13px; color:var(--primary); font-weight:700; width:70px; text-align:right; }
+  .qdj-bar{ display:flex; height:22px; border-radius:6px; overflow:hidden; margin:8px 0 4px; }
+  .qdj-bar span{ display:flex; align-items:center; justify-content:center; font-size:9px; color:#fff; white-space:nowrap; }
+  .qdj-bar .b1{ background:#2563eb; } .qdj-bar .b2{ background:#f59e0b; }
+  .qdj-bar .b3{ background:#10b981; } .qdj-bar .b4{ background:#8b5cf6; } .qdj-bar .b5{ background:#ec4899; }
+  .qdj-legend{ display:flex; flex-wrap:wrap; gap:4px 10px; font-size:10px; color:var(--muted); }
+  .qdj-legend i{ display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:3px; vertical-align:middle; }
+  .qdj-detail h4{ font-size:13px; margin:12px 0 4px; color:#1e3a8a; }
+  .qdj-detail p{ font-size:12px; line-height:1.75; color:#374151; }
+  .qdj-detail table{ width:100%; border-collapse:collapse; font-size:12px; }
+  .qdj-detail th,.qdj-detail td{ border:1px solid var(--line); padding:5px 6px; text-align:center; }
+  .qdj-detail th{ background:#f0f6ff; }
+  .qdj-detail td.l{ text-align:left; }
+  .qdj-note{ font-size:10px; color:var(--muted); line-height:1.6; }
+
   @media print{
     .tabbar,.noprint{ display:none!important; }
     body{ background:#fff; padding:0; }
@@ -391,6 +461,60 @@
     </div>
   </div>
 
+  <!-- ========== 全国建材价格查询页 ========== -->
+  <div class="page" id="page-price">
+    <div class="card">
+      <h2>🔍 全国建材价格查询</h2>
+      <div class="pq-search-wrap">
+        <input id="pqSearch" placeholder="输入材料名称联想查询，如：水泥、钢筋、腻子…" autocomplete="off" oninput="pqOnInput()">
+        <div class="pq-sugg" id="pqSugg" style="display:none"></div>
+      </div>
+      <p class="hint">输入关键词自动联想；点选材料即可查看全国 31 城市低/中/高参考价与材料详解。价格随行波动，请以当地造价站最新信息价为准。</p>
+      <div class="pq-tabs" id="pqTabs"></div>
+      <div id="pqList"></div>
+    </div>
+
+    <div class="card" id="pqResultCard" style="display:none">
+      <h2>📍 <span id="pqTitle">材料价格</span></h2>
+      <div class="stat-box" id="pqStat"></div>
+      <div class="pq-city" id="pqCity"></div>
+      <div class="pq-detail" id="pqDetail"></div>
+      <div class="btns noprint">
+        <button class="btn btn-o" onclick="pqAddToQuote()">➕ 以当前城市价带入清单</button>
+        <button class="btn btn-g" onclick="document.getElementById('pqResultCard').style.display='none'">关闭详情</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 清单价智能查询页 ========== -->
+  <div class="page" id="page-qdj">
+    <div class="card">
+      <h2>🧾 清单价智能查询</h2>
+      <div class="pq-search-wrap">
+        <input id="qdjSearch" placeholder="输入清单名称/项目/关键词，如：挖沟槽、回填、断桥铝、平整场地…" autocomplete="off" oninput="qdjOnInput()">
+        <div class="pq-sugg" id="qdjSugg" style="display:none"></div>
+      </div>
+      <p class="hint">共 <b id="qdjTotal">177</b> 条清单项目，含人工/材料/机械/管理费/利润/综合单价与推荐定额子目。支持多关键词智能联想，按综合单价/费用构成分析。</p>
+      <div class="pq-tabs" id="qdjTabs"></div>
+      <div class="qdj-tools">
+        <button class="btn btn-g btn-s on" onclick="qdjSort('no',this)">按序号</button>
+        <button class="btn btn-g btn-s" onclick="qdjSort('total',this)">按单价↑</button>
+        <button class="btn btn-g btn-s" onclick="qdjSort('totalDesc',this)">按单价↓</button>
+        <span class="cnt" id="qdjCount"></span>
+      </div>
+      <div id="qdjList" class="qdj-list"></div>
+    </div>
+
+    <div class="card" id="qdjResultCard" style="display:none">
+      <h2>📋 <span id="qdjTitle">清单项目详情</span></h2>
+      <div class="qdj-detail" id="qdjDetail"></div>
+      <div class="btns noprint">
+        <button class="btn btn-o" onclick="qdjAddToQuote()">➕ 以综合单价带入清单</button>
+        <button class="btn btn-g" onclick="document.getElementById('qdjResultCard').style.display='none'">关闭详情</button>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <!-- 智能参考价弹层 -->
@@ -436,6 +560,8 @@
 <!-- 底部Tab -->
 <div class="tabbar">
   <button class="on" data-tab="edit" onclick="tab('edit',this)"><span class="ico">✏️</span>编辑</button>
+  <button data-tab="price" onclick="tab('price',this)"><span class="ico">🔍</span>价格</button>
+  <button data-tab="qdj" onclick="tab('qdj',this)"><span class="ico">🧾</span>清单价</button>
   <button data-tab="preview" onclick="tab('preview',this)"><span class="ico">👁</span>预览</button>
   <button data-tab="me" onclick="tab('me',this)"><span class="ico">📁</span>我的</button>
 </div>
@@ -2100,6 +2226,8 @@ function tab(name,btn){
   btn.classList.add('on');
   if(name==='preview') buildPreview();
   if(name==='me'){ renderSaved(); renderStoreStat(); renderDraftBox(); }
+  if(name==='price') pqInit();
+  if(name==='qdj') qdjInit();
   window.scrollTo(0,0);
 }
 function buildPreview(){
@@ -2192,6 +2320,254 @@ function exportTxt(){
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download=(inf.name||'报价单')+'.txt'; a.click();
+}
+
+/* ========== 清单价智能查询（数据来自 清单价统计.xlsx，177 条） ========== */
+const QDJ_DATA = [{"no":"1","cat":"土石方工程","pn":"平整场地","name":"平整场地（机械场地平整）","unit":"m²","feat":"1. 土壤类别：综合考虑 2. 弃土运距：投标人根据施工现场实际情况自行考虑","sec":"土石方工程","labor":0.08,"mat":0.0,"mach":0.5,"mgmt":0.15,"prof":0.07,"total":0.8,"quota":"推荐定额： 推土机（105kW），平整场地厚＜300mm"},{"no":"2","cat":"土石方工程","pn":"平整场地","name":"人工修整（基底300mm清槽）","unit":"m²","feat":"1. 土壤类别：综合考虑 2. 弃土运距：场内倒运","sec":"土石方工程","labor":15.4,"mat":0.04,"mach":6.95,"mgmt":5.81,"prof":2.68,"total":30.88,"quota":"推荐定额： 1. 人工挖一般土方，一类土，用人工修边坡、整平的土方工程量为人工×2 2. 自卸汽车运土运距＜1km"},{"no":"3","cat":"土方石工程","pn":"挖一般土石方","name":"挖沟槽土方（人工）","unit":"m³","feat":"1. 土壤类别：综合考虑 2. 弃土运距：场内倒运","sec":"土石方工程","labor":20.02,"mat":0.04,"mach":6.95,"mgmt":7.01,"prof":3.24,"total":37.26,"quota":"推荐定额： 1. 人工挖沟槽，地沟一类干土深＜3m 2. 自卸汽车运土运距＜1km"},{"no":"4","cat":"土石方工程","pn":"挖淤泥、流沙","name":"挖淤泥、流沙（人工）","unit":"m³","feat":"1. 挖掘深度：综合考虑 2. 弃淤泥、流沙距离：场内倒运","sec":"土石方工程","labor":43.12,"mat":0.05,"mach":9.04,"mgmt":13.56,"prof":6.26,"total":72.03,"quota":"推荐定额： 1. 挖淤泥 2. 智能环保渣土车运淤泥（额载重12.37t）运距在1km以内"},{"no":"5","cat":"土石方工程","pn":"挖一般土石方","name":"挖一般土方（机械）","unit":"m³","feat":"1. 土壤类别；详见工程地质勘探报告 2. 挖土深度：按图样设计要求 3. 弃土运距：场内倒运","sec":"土石方工程","labor":0.23,"mat":0.04,"mach":10.16,"mgmt":2.7,"prof":1.25,"total":14.38,"quota":"推荐定额： 1. 反铲挖掘机（1m³以内）挖土装车 2. 自卸汽车运土运距<1km"},{"no":"6","cat":"土石方工程","pn":"挖淤泥、流沙","name":"挖淤泥、流沙（机械）","unit":"m³","feat":"1. 土壤类别；详见工程地质勘探报告 2. 挖土深度：按图样设计要求 3. 弃土运距：场内倒运","sec":"土石方工程","labor":0.43,"mat":0.05,"mach":13.07,"mgmt":3.51,"prof":1.62,"total":18.68,"quota":"推荐定额： 1. 反铲挖掘机挖淤泥（斗容量0.6m³以内）装车 2. 智能环保渣土车运淤泥（额定载重12.37t）运距在1km以内"},{"no":"7","cat":"土石方工程","pn":"挖一般土石方","name":"挖沟槽土方（机械）","unit":"m³","feat":"1. 土壤类别；详见工程地质勘探报告 2. 弃土运距：场内倒运","sec":"土石方工程","labor":0.26,"mat":0.04,"mach":10.39,"mgmt":2.77,"prof":1.28,"total":14.74,"quota":"推荐定额： 1. 挖掘机挖沟槽土（斗容量1m³以内）反铲装车 2. 自卸汽车运土运距<1km"},{"no":"8","cat":"土石方工程","pn":"挖一般土石方","name":"挖基坑土方（机械）","unit":"m³","feat":"1. 土壤类别；详见工程地质勘探报告 2. 弃土运距：场内倒运","sec":"土石方工程","labor":0.28,"mat":0.04,"mach":10.6,"mgmt":2.83,"prof":1.31,"total":15.06,"quota":"推荐定额： 1. 挖掘机挖基坑土（斗容量1m³以内）反铲装车 2. 自卸汽车运土运距<1km"},{"no":"9","cat":"土石方工程","pn":"挖一般土石方","name":"管沟土方（机械）","unit":"m³","feat":"1. 土壤类别：三类土 2. 挖沟深度：1.0m以内 3. 回填要求：夯填 4. 弃土运距：场内倒运","sec":"土石方工程","labor":0.26,"mat":0.04,"mach":9.64,"mgmt":2.57,"prof":1.19,"total":13.7,"quota":"推荐定额： 1. 挖掘机挖沟槽土（斗容量1m³以内）反铲不装车 2. 自卸汽车运土运距<1km"},{"no":"10","cat":"土石方工程","pn":"回填","name":"基础回填，回填素土","unit":"m³","feat":"1. 密实度要求：夯填 2. 填方材料品种：素土 3. 填方来源、运距：原土1km","sec":"土石方工程","labor":21.56,"mat":0.04,"mach":8.01,"mgmt":7.69,"prof":3.55,"total":40.85,"quota":"推荐定额： 1. 回填土夯填基(槽)坑 2. 自卸汽车运土运距<1km"},{"no":"11","cat":"土石方工程","pn":"回填","name":"基础回填，灰土","unit":"m³","feat":"1. 回填部位：承台部位 2. 填方材料品种：3:7灰土回填 3. 填方粒径要求：符合设计及规范要求 4. 填方来源、运距：投标人自行综合考虑","sec":"土石方工程","labor":21.56,"mat":109.31,"mach":1.06,"mgmt":5.88,"prof":2.71,"total":140.52,"quota":"推荐定额： 回填土夯填基(槽)坑"},{"no":"12","cat":"土石方工程","pn":"回填","name":"基础回填，级配砂石","unit":"m³","feat":"1. 密实度要求：满足设计和规范要求 2. 填方材料品种：级配砂石 3. 填方粒径要求：符合设计及规范要求 4. 填方来源、运距：投标人自行综合考虑","sec":"土石方工程","labor":21.56,"mat":85.62,"mach":1.06,"mgmt":5.88,"prof":2.71,"total":116.83,"quota":"推荐定额： 回填土夯填基(槽)坑"},{"no":"13","cat":"土石方工程","pn":"回填","name":"场地回填，车库顶板回填素土","unit":"m3","feat":"1.密实度要求：夯填2.填方材料品种：三类土3.填方粒径要求：500mm厚分层回填，分层夯实4.填方来源、运距：原土","sec":"土石方工程","labor":7.7,"mat":0.04,"mach":6.95,"mgmt":3.81,"prof":1.76,"total":20.26,"quota":"推荐定额： 1.回填土松填地面2.自卸汽车运土运距<1km"},{"no":"14","cat":"土石方工程","pn":"运输","name":"人工倒运土方","unit":"m3","feat":"1.废弃料品种：土方2.运距：50m","sec":"土石方工程","labor":22.72,"mat":0.0,"mach":0.0,"mgmt":5.91,"prof":2.73,"total":31.36,"quota":"推荐定额： 人工挑抬土运距<20实际运距：50m"},{"no":"15","cat":"土石方工程","pn":"运输","name":"机械场内倒运土方（运距5km以内）","unit":"m3","feat":"1.废弃料品种：土方2.运距：场内倒运","sec":"土石方工程","labor":0.0,"mat":0.04,"mach":13.63,"mgmt":3.54,"prof":1.64,"total":18.85,"quota":"推荐定额： 自卸汽车运土运距<5km"},{"no":"16","cat":"土石方工程","pn":"运输","name":"余方弃置","unit":"m3","feat":"1.废弃料品种：余土2.运距：综合考虑","sec":"土石方工程","labor":0.0,"mat":0.04,"mach":29.67,"mgmt":7.71,"prof":3.56,"total":40.98,"quota":"推荐定额： 自卸汽车运土运距<16km"},{"no":"1","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"强夯地基、夯击遍数五遍，夯击能1000kN·m以内","unit":"m2","feat":"1.夯击能量：1000kN·m2.夯击遍数：8击","sec":"地基处理与边坡支付工程","labor":13.09,"mat":4.6,"mach":18.15,"mgmt":8.12,"prof":3.75,"total":47.71,"quota":"推荐定额：强夯法加固地基<100t·m，8击/点以内"},{"no":"2","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"强夯地基、夯击遍数五遍，夯击能2000kN·m以内","unit":"m2","feat":"1.夯击能量：2000kN·m2.夯击遍数：8击","sec":"地基处理与边坡支付工程","labor":19.64,"mat":6.26,"mach":33.6,"mgmt":13.84,"prof":6.39,"total":79.73,"quota":"推荐定额：强夯法加固地基<200t·m，8击/点以内"},{"no":"3","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"强夯地基、夯击遍数五遍，夯击能3000kN·m以内","unit":"m²","feat":"1. 夯击能量：3000kN·m 2. 夯击遍数：8击","sec":"地基处理与边坡支付工程","labor":26.17,"mat":8.62,"mach":41.49,"mgmt":17.59,"prof":8.12,"total":101.99,"quota":"推荐定额： 强夯法加固地基 <300t·m，8击/点以内"},{"no":"4","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"强夯地基、夯击遍数五遍，夯击能4000kN·m以内","unit":"m²","feat":"1. 夯击能量：4000kN·m 2. 夯击遍数：8击","sec":"地基处理与边坡支付工程","labor":39.26,"mat":13.25,"mach":67.79,"mgmt":27.83,"prof":12.85,"total":160.98,"quota":"推荐定额： 强夯法加固地基 <400t·m，8击/点以内"},{"no":"5","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"强夯地基、夯击遍数五遍，夯击能5000kN·m以内","unit":"m²","feat":"1. 夯击能量：5000kN·m 2. 夯击遍数：8击","sec":"地基处理与边坡支付工程","labor":49.36,"mat":18.25,"mach":73.92,"mgmt":34.43,"prof":16.58,"total":192.54,"quota":"推荐定额： 强夯法加固地基<400t·m，8击/点以内换为【强夯机械夯击能量5000kN·m】"},{"no":"6","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"单轴深层搅拌桩","unit":"m³","feat":"1. 地层情况：详见地质勘探报告 2. 空桩长度、桩长：空桩长度1m，桩长16m 3. 桩截面尺寸：φ600mm 4. 水泥强度等级、掺量：42.5级水泥掺量不小于15%","sec":"地基处理与边坡支付工程","labor":61.6,"mat":117.95,"mach":63.89,"mgmt":32.63,"prof":15.06,"total":291.13,"quota":"推荐定额： 单轴深层搅拌桩，水泥掺入比15%，材料[04010132]含量为274.05"},{"no":"7","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"双轴深层搅拌桩","unit":"m³","feat":"1. 地层情况：详见地质勘探报告 2. 桩长：6m 3. 桩截面尺寸：φ700mm 4. 采用四搅两喷 5. 水泥强度等级、掺量：采用42.5级普通硅酸盐水泥，水泥掺入量15%","sec":"地基处理与边坡支付工程","labor":41.58,"mat":117.95,"mach":40.3,"mgmt":21.29,"prof":9.83,"total":230.95,"quota":"推荐定额：双轴深层搅拌桩，水泥掺入比15%，材料[04010132]含量为274.05"},{"no":"8","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"三轴深层搅拌桩（两搅一喷）","unit":"m³","feat":"1. 地层情况：详地质勘探报告 2. 桩长：综合考虑 3. 桩径：φ850mm 4. 浆液种类、掺量：水泥掺量为18% 5. 喷搅工艺：三轴搅拌桩，喷浆桩体，喷搅工艺两搅一喷 6. 土石方、废泥浆场内外运输；运距综合考虑","sec":"地基处理与边坡支付工程","labor":12.32,"mat":142.7,"mach":33.54,"mgmt":11.92,"prof":5.5,"total":205.98,"quota":"推荐定额：三轴深层搅拌桩（两搅一喷），水泥掺入比18%，材料[04010132]含量为328.86"},{"no":"9","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"单重管高压旋喷桩","unit":"m³","feat":"1. 地层情况：详见地质勘探资料 2. 空桩长度、桩长：有效桩长不小于12m 3. 桩截面：φ500mm 4. 注浆类型、方法：旋喷桩采用单管法进行施工 5. 水泥强度等级：桩身水泥掺量120kg/m，水泥浆水灰比选用0.80~1.20，固化剂采用强度等级为42.5的水泥","sec":"地基处理与边坡支付工程","labor":21.19,"mat":59.37,"mach":30.52,"mgmt":13.44,"prof":6.21,"total":130.73,"quota":"推荐定额：1. 钻孔 2. 单重管高压旋喷桩"},{"no":"10","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"双管高压旋喷桩","unit":"m³","feat":"1. 地层情况：详见地质勘探资料 2. 空桩长度、桩长：有效桩长不小于12m 3. 桩截面：φ500mm 4. 注浆类型、方法：旋喷桩采用双管法进行施工 5. 水泥强度等级：桩身水泥掺量120kg/m，水泥浆水灰比选用0.80~1.20，固化剂采用强度等级为42.5的水泥","sec":"地基处理与边坡支付工程","labor":26.18,"mat":42.18,"mach":33.51,"mgmt":15.52,"prof":7.16,"total":124.55,"quota":"推荐定额： 1. 钻孔 2. 双重管高压旋喷桩"},{"no":"11","cat":"地基处理与边坡支护工程","pn":"地基处理","name":"三管高压旋喷桩","unit":"m³","feat":"1. 地层情况：详见地质勘探资料 2. 空桩长度、桩长：有效桩长不小于12m 3. 桩截面：φ500mm 4. 注浆类型、方法：旋喷桩采用三管法进行施工 5. 水泥强度等级：桩身水泥掺量120kg/m，水泥浆水灰比选用0.80~1.20，固化剂采用强度等级为42.5的水泥","sec":"地基处理与边坡支付工程","labor":37.97,"mat":48.49,"mach":74.82,"mgmt":29.33,"prof":13.53,"total":204.14,"quota":"推荐定额： 1. 钻孔 2. 三重管高压旋喷桩"},{"no":"12","cat":"地基处理与边坡支护工程","pn":"基坑支护","name":"型钢桩（SMW工法桩）","unit":"t","feat":"1. 送桩深度、桩长：H=12m 2. 规格型号：H500×200×10×16 型钢钢板桩 3. 是否拔出：是","sec":"地基处理与边坡支付工程","labor":237.29,"mat":348.51,"mach":364.09,"mgmt":156.36,"prof":72.17,"total":1178.42,"quota":"推荐定额： 1. 深基坑支护打钢板桩长<15m 2. 深基坑支护拨钢板桩长<15m"},{"no":"13","cat":"地基处理与边坡支护工程","pn":"基坑支护","name":"打、拔拉森钢板桩","unit":"t","feat":"1. 桩长：15m 长 U 形拉森钢板桩 2. 板桩厚度：钢板桩锤击至设计深度，支护结束后拔除","sec":"地基处理与边坡支付工程","labor":86.96,"mat":550.52,"mach":286.45,"mgmt":97.09,"prof":44.81,"total":1065.83,"quota":"推荐定额： 1. 打拉森钢板桩，一至三类土 2. 拔拉森钢板桩"},{"no":"14","cat":"地基处理与边坡支护工程","pn":"基坑支护","name":"锚杆（锚索）土层锚杆机械钻孔、注浆，孔径≤150mm","unit":"m","feat":"预应力旋喷锚索 φ500@1600，预应力钢线3S15.2（1×7，fpy=1320N/mm²），张拉锚固，锚具采用OVM15-3\\Lf=6000，Lm=12000，浆液采用P.O 42.5水泥，水灰比1:1，水泥掺入量按30%考虑，结算现场试验结果调整，具体施工工艺满足设计及规范要求","sec":"地基处理与边坡支付工程","labor":34.22,"mat":20.23,"mach":10.95,"mgmt":11.74,"prof":5.42,"total":82.56,"quota":"推荐定额： 1. 水平成孔锚杆<φ150mm人主机辅孔深<15m如为垂直成孔时，人工×1.2 2. 一次注浆压力0.4~0.8MPa"},{"no":"15","cat":"地基处理与边坡支护工程","pn":"基坑支护","name":"喷射混凝土护壁厚100mm","unit":"m³","feat":"1. 喷射混凝土：C20细石混凝土100mm厚 2. 混凝土制作、运输、喷射 3. φ8@200×200钢筋网制作安装 4. 护坡上返压顶；综合考虑 5. 边坡处理、监测","sec":"地基处理与边坡支付工程","labor":31.02,"mat":98.65,"mach":23.25,"mgmt":14.11,"prof":6.51,"total":173.54,"quota":"推荐定额： 1. 挂钢筋网φ8mm 2. 喷射混凝土，护壁厚100mm"},{"no":"16","cat":"地基处理与边坡支护工程","pn":"基坑支护","name":"钢筋混凝土支撑（混凝土冠梁，腰梁）","unit":"m³","feat":"1. C30混凝土 2. 混凝土拌合料的要求；综合各类 3. 具体详见施工图","sec":"地基处理与边坡支付工程","labor":24.6,"mat":460.44,"mach":19.23,"mgmt":11.4,"prof":5.26,"total":520.93,"quota":"推荐定额：（C30泵送商品混凝土）基础梁，地坑支撑梁"},{"no":"1","cat":"桩基工程","pn":"灌注桩","name":"泥浆护壁成孔灌注桩，旋挖钻机钻孔（土孔）直径φ800mm以内","unit":"m","feat":"1. 桩类型：混凝土灌注桩 2. 地层情况：详见地质勘探报告 3. 桩径：φ800mm 4. 成孔方法：钻机成孔 5. 护筒类型、长度：投标人自行考虑 6. 泥浆制作，外运排放等，运距自行考虑 7. 钢筋笼另计 8. 沉渣清理外运","sec":"桩基工程","labor":65.58,"mat":286.23,"mach":170.18,"mgmt":61.3,"prof":28.29,"total":611.58,"quota":"推荐定额： 1. 旋挖钻机钻孔（土孔）直径φ800mm以内 2. 土孔使用（C30非泵送商品混凝土） 3. 泥浆运输运距<5km，实际运距10km"},{"no":"2","cat":"桩基工程","pn":"灌注桩","name":"泥浆护壁成孔灌注桩，旋挖钻机钻孔（土孔）直径φ1000mm以内","unit":"m","feat":"1. 桩类型：混凝土灌注桩 2. 地层情况：详见地质勘探报告 3. 桩径：φ1000mm 4. 成孔方法：钻机成孔 5. 护筒类型、长度：投标人自行考虑 6. 泥浆制作，外运排放等，运距自行考虑 7. 钢筋笼另计 8. 沉渣清理外运","sec":"桩基工程","labor":87.38,"mat":429.39,"mach":249.36,"mgmt":87.55,"prof":40.41,"total":894.09,"quota":"推荐定额： 1. 旋挖钻机钻孔（土孔）直径φ1000mm以内 2. 土孔使用（C30非泵送商品混凝土） 3. 泥浆运输运距<5km，实际运距10km"},{"no":"3","cat":"桩基工程","pn":"灌注桩","name":"泥浆护壁成孔灌注桩，旋挖钻机钻孔（土孔）直径φ1200mm以内","unit":"m","feat":"1.桩类型：混凝土灌注桩 2.地层情况：详见地质勘探报告 3.桩径：φ1200mm 4.成孔方法：钻机成孔 5.护筒类型、长度：投标人自行考虑 6.泥浆制作，外运排放等，运距自行考虑 7.钢筋笼另计 8.沉渣清理外运","sec":"桩基工程","labor":110.11,"mat":615.49,"mach":314.23,"mgmt":110.33,"prof":50.92,"total":1201.08,"quota":"推荐定额： 1.旋挖钻机钻孔（土孔）直径φ1200mm以内 2.土孔使用（C30非泵送商品混凝土） 3.泥浆运输运距<5km，实际运距10km"},{"no":"4","cat":"桩基工程","pn":"灌注桩","name":"泥浆护壁成孔灌注桩，旋挖钻机钻孔（土孔）直径φ2000mm以内","unit":"m","feat":"1.桩类型：混凝土灌注桩 2.地层情况：详见地质勘探报告 3.桩径：φ2000mm 4.成孔方法：钻机成孔 5.护筒类型、长度：投标人自行考虑 6.泥浆制作，外运排放等，运距自行考虑 7.钢筋笼另计 8.沉渣清理外运","sec":"桩基工程","labor":245.21,"mat":1694.27,"mach":663.9,"mgmt":236.37,"prof":109.09,"total":2948.84,"quota":"推荐定额： 1.旋挖钻机钻孔（土孔）直径φ2000mm以内 2.土孔使用（C30非泵送商品混凝土） 3.泥浆运输运距<5km，实际运距10km"},{"no":"5","cat":"桩基工程","pn":"灌注桩","name":"长螺旋钻孔灌注桩，桩长<12m","unit":"m³","feat":"1. 土孔、岩孔综合考虑 2. 长螺旋灌注桩成孔（护筒类型综合考虑） 3. 桩径600mm 4. 泵送C40混凝土，含超灌 5. 设计桩顶标高-2m，自然地面整平标高-0.4m 6. 土壤类别：投标人根据地质勘探报告及现场踏勘后综合考虑 7. 其他：未尽内容详见施工图及桩基工程技术标要求 8. 原土就近打堆","sec":"桩基工程","labor":192.4,"mat":1176.75,"mach":211.73,"mgmt":105.07,"prof":48.5,"total":1734.45,"quota":"推荐定额： 1. 汽车式长螺旋钻孔灌注桩（C30 混凝土）桩长<12m 2. 土孔使用（C30 非泵送商品混凝土） 3. 泥浆运输运距<5km，实际运距20km"},{"no":"6","cat":"桩基工程","pn":"灌注桩","name":"人工挖孔灌注桩","unit":"m³","feat":"1. 桩芯长度：人岩深度为500mm，桩芯长度详见设计图 2. 桩芯直径、扩底直径、扩底高度：桩芯直径1200mm、不扩底 3. 护壁厚度、高度：护壁厚度120mm，单个高度1000mm，其他详见设计图 4. 护壁混凝土种类、强度等级：C20 泵送商品混凝土 5. 桩芯混凝土种类、强度等级：C30 泵送商品混凝土","sec":"桩基工程","labor":486.55,"mat":978.83,"mach":57.78,"mgmt":141.53,"prof":65.32,"total":1730.01,"quota":"推荐定额： 1. 人工挖井坑土（或强风化石） 2. 人工挖孔灌注混凝土桩（C20 混凝土）井壁3. 人工挖孔灌注混凝土桩井壁内灌注（C30 泵送商混凝土） 4. 现浇混凝土构件钢筋笼"},{"no":"7","cat":"桩基工程","pn":"预制混凝土桩","name":"预制钢筋混凝土方桩，桩长<12m","unit":"m³","feat":"1. 送桩深度、桩长：桩顶标高-2.1m 2. 桩截面：PCS(C3S3)-500(80)B-C60-13a，10，10b 3. 沉桩方法：锤击 4. 接桩方式：焊接法 5. 混凝土强度等级：C60，水灰比≤0.36，抗渗等级不应低于P10 6. 桩尖型号：C 7. 接桩处外露钢构件的部分，要求表面刷环氧沥青或聚氨酯沥青玻璃布两层且厚度≥1mm","sec":"桩基工程","labor":73.64,"mat":27.92,"mach":144.35,"mgmt":56.68,"prof":26.16,"total":328.75,"quota":"推荐定额： 1. 打预制钢筋混凝土方桩，桩长<12m 2. 打预制钢筋混凝土方桩送桩，桩长<12m"},{"no":"8","cat":"桩基工程","pn":"预制混凝土桩","name":"预制钢筋混凝土方桩，桩长<18m","unit":"m³","feat":"1. 送桩深度、桩长：桩顶标高-2.1m 2. 桩截面：PCS(C3S3)-500(80)B-C60-13a，10，10b 3. 沉桩方法：锤击 4. 接桩方式：焊接法 5. 混凝土强度等级：C60，水灰比≤0.36，抗渗等级不应低于P10 6. 桩尖型号：C 7. 接桩处外露钢构件的部分，要求表面刷环氧沥青或聚氨酯沥青玻璃布两层且厚度≥1mm","sec":"桩基工程","labor":47.97,"mat":27.92,"mach":140.09,"mgmt":48.9,"prof":22.57,"total":287.45,"quota":"推荐定额： 1. 打预制钢筋混凝土方桩，桩长<18m 2. 打预制钢筋混凝土方桩送桩，桩长<18m"},{"no":"9","cat":"桩基工程","pn":"预制混凝土桩","name":"预制钢筋混凝土方桩，桩长<30m","unit":"m³","feat":"1. 送桩深度、桩长；桩顶标高-2.1m 2. 桩截面；PCS(C3S3)-500(80)B-C60-13a,10,10b 3. 沉桩方法：锤击 4. 接桩方式：焊接法 5. 混凝土强度等级：C60，水灰比≤0.36，抗渗等级不应低于P10 6. 桩尖型号：C 7. 接桩处外露钢构件的部分，要求表面刷环氧沥青或聚氨酯沥青玻璃布两层且厚度≥1mm","sec":"桩基工程","labor":30.91,"mat":27.92,"mach":117.17,"mgmt":38.5,"prof":17.77,"total":232.27,"quota":"推荐定额： 1. 打预制钢筋混凝土方桩，桩长<30m 2. 打预制钢筋混凝土方桩送桩，桩长<30m"},{"no":"10","cat":"桩基工程","pn":"预制混凝土桩","name":"预制钢筋混凝土桩，锤击","unit":"m³","feat":"1. 管桩选自《JH 先张法预应力超高强混凝土管桩》Q/321183 JH005—2020 2. 本工程桩基施工采用锤击 3. 工程桩型号：UHC-600(130)ILC105-12，12，124. 桩顶标高为-6.25m（绝对高程），现有自然地面标高为+5.05m（85高程） 5. 具体做法详见图样6. 工程桩A（承压）","sec":"桩基工程","labor":79.83,"mat":32.88,"mach":184.92,"mgmt":68.84,"prof":31.77,"total":398.24,"quota":"推荐定额： 1. 打预制离心管桩 桩长<24m 2. 打预制管桩送桩 桩长<24m 3. 电焊接桩 螺栓+电焊（注：管桩接桩接点周边设计不用钢板）"},{"no":"11","cat":"桩基工程","pn":"预制混凝土桩","name":"预制钢筋混凝土管桩，静压","unit":"m3","feat":"1. 管桩选自《JH先张法预应力超高强混凝土管桩》Q/321183 JH005-2020 2. 本工程桩基施工采用静压桩 3. 工程桩型号：UHC-600(130)II-C105-12，12，12共84根 4. 桩顶标高为-6.25m(绝对高程)，现有自然地面标高为+5.05m(85高程) 5. 具体做法详见图样 6. 工程桩A(承压)","sec":"桩基工程","labor":12.25,"mat":5.82,"mach":48.3,"mgmt":15.74,"prof":7.27,"total":89.38,"quota":"推荐定额： 1. 静力压预制钢筋混凝土离心管桩，桩长<24m 2. 静力压预制钢筋混凝土离心管桩(空心方桩)送桩桩长在24m以上 3. 电焊接桩，螺栓+电焊(注：管桩接桩接点周边设计不用钢板)"},{"no":"12","cat":"桩基工程","pn":"凿桩头","name":"截(凿)桩头","unit":"m3","feat":"截桩","sec":"桩基工程","labor":167.86,"mat":2.58,"mach":0.0,"mgmt":43.64,"prof":20.14,"total":234.22,"quota":"推荐定额： 人工凿桩头灌注混凝土桩"},{"no":"1","cat":"砌筑工程","pn":"砖砌体","name":"砖胎模","unit":"m3","feat":"1.砖品种、规格、强度等级：MU20混凝土普通砖2.砂浆强度等级：Mb10水泥砂浆","sec":"砌筑工程","labor":98.4,"mat":311.53,"mach":5.79,"mgmt":27.09,"prof":12.5,"total":455.31,"quota":"推荐定额：直形砖基础（M5水泥砂浆）换为【混合砂浆，砂浆强度等级M2.5】"},{"no":"2","cat":"砌筑工程","pn":"砖砌体","name":"混水砖墙实心砖","unit":"m3","feat":"1.墙体厚度：100mm2.砌块品种、规格、强度等级：混凝土实心砖3.砂浆强度等级：混合砂浆M7.5","sec":"砌筑工程","labor":127.2,"mat":286.71,"mach":0.32,"mgmt":33.16,"prof":15.3,"total":462.69,"quota":"推荐定额：（M7.5混合砂浆）1/2标准砖内墙【砂浆换算；混合砂浆，砂浆强度等级M7.5；砌筑散装干拌】"},{"no":"3","cat":"砌筑工程","pn":"砖砌体","name":"多孔砖墙","unit":"m³","feat":"1. 墙体类型：外墙、内墙 2. 砖品种、规格、强度等级：烧结页岩多孔砖 3. 墙体厚度：240mm 4. 砂浆强度等级、配合比：混合砂浆 M7.5","sec":"砌筑工程","labor":97.58,"mat":206.72,"mach":4.46,"mgmt":26.53,"prof":12.24,"total":347.53,"quota":"推荐定额： （M5 混合砂浆）KP1 多孔砖墙 240mm × 115mm × 90mm 砖换为【混合砂浆，砂浆强度等级 M7.5】"},{"no":"4","cat":"砌筑工程","pn":"砌块砌体","name":"蒸压加气混凝土砌块外墙","unit":"m³","feat":"1. 砌块品种、规格、强度等级：蒸压砂加气混凝土砌块 A5.0 2. 墙体类型：外墙 3. 砂浆强度等级：Ma5.0 专用砂浆 4. 砌块容重限值满足图样要求","sec":"砌筑工程","labor":86.92,"mat":357.76,"mach":2.29,"mgmt":23.19,"prof":10.71,"total":480.87,"quota":"推荐定额： （M5 混合砂浆）普通砂浆砌筑加气混凝土砌块墙 200mm 厚（用于无水房间、底无混凝土坎台）"},{"no":"5","cat":"砌筑工程","pn":"砌块砌体","name":"轻骨料混凝土小型空心砌块墙","unit":"m³","feat":"1. 砌块品种、规格、强度等级：MU10 轻骨料混凝土小型空心砌块 2. 墙体类型：外墙，墙厚 250mm 3. 砂浆强度等级：M5 混合砂浆","sec":"砌筑工程","labor":92.66,"mat":264.01,"mach":2.05,"mgmt":24.62,"prof":11.37,"total":394.71,"quota":"推荐定额： （M5 混合砂浆）轻骨料混凝土小型空心砌块墙厚 240mm 换为【混合砂浆，砂浆强度等级 M5 [干拌]】"},{"no":"6","cat":"砌筑工程","pn":"砌块砌体","name":"零星砌砖","unit":"m3","feat":"1.零星砌砖 2.M5混合砂浆砌筑","sec":"砌筑工程","labor":177.67,"mat":370.59,"mach":0.34,"mgmt":46.28,"prof":21.36,"total":616.24,"quota":"推荐定额： （M5混合砂浆）标准砖零星砌砖【砂浆换算； 混合砂浆，砂浆强度等级M5；砌筑散装干拌】"},{"no":"1","cat":"混凝土及钢筋混凝土工程","pn":"混凝土工程","name":"垫层","unit":"m3","feat":"1.混凝土种类：商品混凝土 2.混凝土强度等级：C15","sec":"混凝土及钢筋混凝土工程","labor":39.36,"mat":433.86,"mach":12.54,"mgmt":13.49,"prof":6.23,"total":505.48,"quota":"推荐定额： (C15泵送商品混凝土) 基础无筋混凝土垫层"},{"no":"2","cat":"混凝土及钢筋混凝土工程","pn":"混凝土工程","name":"满堂基础","unit":"m3","feat":"1.混凝土种类：预拌商品混凝土 2.混凝土强度等级：C35P6 3.满堂基础，含柱墩、集水坑、基坑等 4.混凝土中掺微膨胀抗裂剂","sec":"混凝土及钢筋混凝土工程","labor":19.68,"mat":478.64,"mach":12.2,"mgmt":8.29,"prof":3.83,"total":522.64,"quota":"推荐定额： (C20泵送商品混凝土) 无梁式满堂（板式）基础换为【预拌防水混凝土P6 (泵送型)C35】"},{"no":"3","cat":"混凝土及钢筋混凝土工程","pn":"混凝土工程","name":"矩形柱","unit":"m3","feat":"1.混凝土种类：商品混凝土 2.混凝土强度等级：C30 3.柱截面周长：周长在2.5m以内","sec":"混凝土及钢筋混凝土工程","labor":157.44,"mat":511.4,"mach":10.3,"mgmt":43.61,"prof":20.13,"total":742.88,"quota":"推荐定额： (C30混凝土)矩形柱"},{"no":"4","cat":"混凝土及钢筋混凝土工程","pn":"混凝土工程","name":"矩形梁","unit":"m3","feat":"1.混凝土种类：商品混凝土 2.混凝土强度等级：C40 3.支模高度：3.6m以内","sec":"混凝土及钢筋混凝土工程","labor":45.92,"mat":486.81,"mach":19.23,"mgmt":16.94,"prof":7.82,"total":576.72,"quota":"推荐定额： (C30泵送商品混凝土) 单梁框架梁连续梁换为【C40预拌混凝土(泵送)】"},{"no":"5","cat":"混凝土及钢筋混凝土工程","pn":"混凝土工程","name":"直形墙","unit":"m³","feat":"1. 混凝土强度等级：C35泵送商品混凝土2. 排风井、进风井、采光井等3. 具体要求详见图样","sec":"混凝土及钢筋混凝土工程","labor":128.74,"mat":525.36,"mach":10.3,"mgmt":36.15,"prof":16.68,"total":717.23,"quota":"推荐定额：（C30混凝土）地面以上直（圆）形墙厚在200mm以外换为【C35混凝土20mm42.5坍落度35～50mm】"},{"no":"6","cat":"混凝土及钢筋混凝土工程","pn":"混凝土工程","name":"有梁板","unit":"m³","feat":"有梁板厚度200m以内1. 混凝土种类：商品混凝土2. 混凝土强度等级：C30","sec":"混凝土及钢筋混凝土工程","labor":36.08,"mat":465.79,"mach":19.63,"mgmt":14.48,"prof":6.69,"total":542.67,"quota":"推荐定额：（C30泵送商品混凝土）有梁板"},{"no":"7","cat":"混凝土及钢筋混凝土工程","pn":"混凝土工程","name":"直形楼梯","unit":"m²","feat":"1. 混凝土种类：泵送商品混凝土2. 混凝土强度等级：C35","sec":"混凝土及钢筋混凝土工程","labor":12.63,"mat":89.62,"mach":6.46,"mgmt":4.96,"prof":2.29,"total":115.96,"quota":"推荐定额：（C35泵送商品混凝土）现浇楼梯直形（泵送商品混凝土）"},{"no":"8","cat":"混凝土及钢筋混凝土工程","pn":"混凝土二次结构","name":"散水、坡道","unit":"m²","feat":"1. 明沟2. 铸铁篦子盖板","sec":"混凝土及钢筋混凝土工程","labor":27.19,"mat":144.42,"mach":1.21,"mgmt":7.38,"prof":3.41,"total":183.61,"quota":"推荐定额：1. 水泥砂浆楼地面20mm2. 标准砖明沟3. 地沟、雨水口铸铁篦盖安装"},{"no":"9","cat":"混凝土及钢筋混凝土工程","pn":"混凝土二次结构","name":"台阶","unit":"m²","feat":"1. 台阶详12J003-B1-1A2. 混凝土台阶3. 详细做法见图集","sec":"混凝土及钢筋混凝土工程","labor":20.34,"mat":74.15,"mach":2.55,"mgmt":5.95,"prof":2.75,"total":105.74,"quota":"推荐定额：（C20混凝土）台阶"},{"no":"10","cat":"混凝土及钢筋混凝土工程","pn":"混凝土二次结构","name":"扶手、压顶","unit":"m3","feat":"1.混凝土种类：商品混凝土 2.混凝土强度等级：C20","sec":"混凝土及钢筋混凝土工程","labor":101.68,"mat":453.63,"mach":0.0,"mgmt":26.44,"prof":12.2,"total":593.95,"quota":"推荐定额： (C20非泵送商品混凝土)压顶"},{"no":"11","cat":"混凝土及钢筋混凝土工程","pn":"零星项目及其他","name":"对拉螺栓孔洞封堵","unit":"m3","feat":"1.名称：孔洞封堵 2.部位：穿楼板","sec":"混凝土及钢筋混凝土工程","labor":3.38,"mat":0.29,"mach":0.0,"mgmt":0.88,"prof":0.41,"total":4.96,"quota":"推荐定额： 对拉螺栓孔洞封堵"},{"no":"12","cat":"混凝土及钢筋混凝土工程","pn":"零星项目及其他","name":"垃圾道、通风道、烟道","unit":"m3","feat":"厨房排气道选用龙06J814图集，型号选用PCHI30，排气道断面尺寸为600mm×400mm","sec":"混凝土及钢筋混凝土工程","labor":173.84,"mat":528.57,"mach":47.56,"mgmt":57.56,"prof":26.57,"total":834.1,"quota":"推荐定额： (C30混凝土)加工厂预制烟道通风道"},{"no":"13","cat":"混凝土及钢筋混凝土工程","pn":"钢筋工程","name":"现浇构件钢筋","unit":"t","feat":"钢筋种类、规格：φ12mm以内","sec":"混凝土及钢筋混凝土工程","labor":885.6,"mat":4178.61,"mach":73.28,"mgmt":249.31,"prof":115.07,"total":5501.87,"quota":"推荐定额： 现浇混凝土构件钢筋，直径φ12mm以内"},{"no":"14","cat":"混凝土及钢筋混凝土工程","pn":"钢筋工程","name":"现浇构件钢筋","unit":"t","feat":"钢筋种类、规格：φ25mm以内 三级","sec":"混凝土及钢筋混凝土工程","labor":523.98,"mat":4193.53,"mach":73.59,"mgmt":155.37,"prof":71.71,"total":5018.18,"quota":"推荐定额： 现浇混凝土构件钢筋，直径φ25mm以内"},{"no":"15","cat":"混凝土及钢筋混凝土工程","pn":"钢筋工程","name":"现浇构件钢筋","unit":"t","feat":"钢筋种类、规格：φ25mm以外 三级","sec":"混凝土及钢筋混凝土工程","labor":431.32,"mat":4201.0,"mach":54.66,"mgmt":126.35,"prof":58.32,"total":4871.65,"quota":"推荐定额： 现浇混凝土构件钢筋，直径φ25mm以外"},{"no":"16","cat":"混凝土及钢筋混凝土工程","pn":"钢筋工程","name":"钢筋网片","unit":"m3","feat":"楼梯间内墙面钢丝网满挂","sec":"混凝土及钢筋混凝土工程","labor":5.33,"mat":10.21,"mach":0.37,"mgmt":1.48,"prof":0.68,"total":18.07,"quota":"推荐定额： 热镀锌钢丝网"},{"no":"17","cat":"混凝土及钢筋混凝土工程","pn":"钢筋工程","name":"预埋铁件","unit":"t","feat":"钢平台处预埋件","sec":"混凝土及钢筋混凝土工程","labor":4227.92,"mat":4945.13,"mach":1032.98,"mgmt":1367.83,"prof":631.31,"total":12205.17,"quota":"推荐定额： 1. 铁件制作 2. 铁件安装"},{"no":"18","cat":"混凝土及钢筋混凝土工程","pn":"二次结构","name":"植筋","unit":"根","feat":"混凝土内植结构筋，钢筋直径 HRB400-6","sec":"混凝土及钢筋混凝土工程","labor":1.72,"mat":0.29,"mach":0.08,"mgmt":0.47,"prof":0.22,"total":2.78,"quota":"推荐定额： 混凝土内植拉结筋，钢筋直径 φ6mm 以内"},{"no":"19","cat":"混凝土及钢筋混凝土工程","pn":"二次结构","name":"植筋","unit":"根","feat":"混凝土内植结构筋，钢筋直径 HRB400-8","sec":"混凝土及钢筋混凝土工程","labor":1.97,"mat":0.38,"mach":0.09,"mgmt":0.54,"prof":0.25,"total":3.23,"quota":"推荐定额： 混凝土内植拉结筋，钢筋直径 φ8mm 以内"},{"no":"20","cat":"混凝土及钢筋混凝土工程","pn":"二次结构","name":"植筋","unit":"根","feat":"混凝土内植结构筋，钢筋直径 HRB400-10","sec":"混凝土及钢筋混凝土工程","labor":3.44,"mat":0.87,"mach":0.14,"mgmt":0.93,"prof":0.43,"total":5.81,"quota":"推荐定额： 混凝土内植拉结筋，钢筋直径 φ10mm 以内"},{"no":"21","cat":"混凝土及钢筋混凝土工程","pn":"二次结构","name":"植筋","unit":"根","feat":"混凝土内植结构筋，钢筋直径 HRB400-12","sec":"混凝土及钢筋混凝土工程","labor":5.66,"mat":1.4,"mach":0.21,"mgmt":1.53,"prof":0.7,"total":9.5,"quota":"推荐定额： 混凝土内植拉结筋，钢筋直径 φ12mm 以内"},{"no":"22","cat":"混凝土及钢筋混凝土工程","pn":"二次结构","name":"植筋","unit":"根","feat":"混凝土内植结构筋，钢筋直径 HRB400-14","sec":"混凝土及钢筋混凝土工程","labor":6.81,"mat":1.76,"mach":0.39,"mgmt":1.87,"prof":0.86,"total":11.69,"quota":"推荐定额： 混凝土内植拉结筋，钢筋直径 φ14mm 以内"},{"no":"23","cat":"混凝土及钢筋混凝土工程","pn":"二次结构","name":"机械连接","unit":"个","feat":"连接方式：φ25mm以内机械连接","sec":"混凝土及钢筋混凝土工程","labor":4.59,"mat":2.03,"mach":0.05,"mgmt":1.21,"prof":0.56,"total":8.44,"quota":"推荐定额：直螺纹接头φ25mm以内"},{"no":"24","cat":"混凝土及钢筋混凝土工程","pn":"零星项目及其他","name":"钢筋电渣压力焊接头","unit":"个","feat":"钢筋电渣压力焊接头","sec":"混凝土及钢筋混凝土工程","labor":2.54,"mat":0.73,"mach":1.79,"mgmt":1.13,"prof":0.52,"total":6.71,"quota":"推荐定额：电渣压力焊"},{"no":"25","cat":"混凝土及钢筋混凝土工程","pn":"零星项目及其他","name":"屋面变形缝","unit":"m","feat":"止水带材料种类：钢板","sec":"混凝土及钢筋混凝土工程","labor":23.7,"mat":44.81,"mach":0.91,"mgmt":6.4,"prof":2.95,"total":78.77,"quota":"推荐定额：地下室底板、墙止水带钢板"},{"no":"1","cat":"金属结构工程","pn":"栏杆工程","name":"金属扶手、栏杆、栏板","unit":"m","feat":"900mm高窗台防护栏杆，做法参15J403-1PA1/D13","sec":"金属结构工程","labor":56.44,"mat":142.56,"mach":2.5,"mgmt":15.32,"prof":7.07,"total":223.89,"quota":"推荐定额：铝合金扁管扶手，铝合金，栏杆"},{"no":"1","cat":"门窗工程","pn":"金属窗","name":"铝合金固定窗","unit":"m2","feat":"90系铝合金窗 固定窗制作安装 普通铝型材","sec":"门窗工程","labor":51.09,"mat":252.9,"mach":1.79,"mgmt":13.75,"prof":6.35,"total":325.88,"quota":"推荐定额： 固定窗制作安装，普通铝型材"},{"no":"2","cat":"门窗工程","pn":"金属窗","name":"隔热断桥铝合金普通窗","unit":"m2","feat":"隔热断桥铝合金 普通窗安装","sec":"门窗工程","labor":51.09,"mat":316.81,"mach":1.79,"mgmt":13.75,"prof":6.35,"total":389.79,"quota":"推荐定额： 固定窗制作安装，断桥隔热铝型材"},{"no":"3","cat":"门窗工程","pn":"金属窗","name":"塑钢成品窗","unit":"m2","feat":"塑钢推拉窗，含五金、门锁、拉手等相关配件","sec":"门窗工程","labor":37.23,"mat":589.44,"mach":1.46,"mgmt":10.06,"prof":4.64,"total":642.83,"quota":"推荐定额： 塑钢窗安装"},{"no":"4","cat":"门窗工程","pn":"金属窗","name":"金属百叶窗","unit":"m²","feat":"窗代号及洞口尺寸：百叶窗","sec":"门窗工程","labor":25.5,"mat":215.49,"mach":1.98,"mgmt":7.14,"prof":3.3,"total":253.41,"quota":"推荐定额：铝合金窗，百页窗安装"},{"no":"5","cat":"门窗工程","pn":"金属门","name":"金属(塑钢)门","unit":"m²","feat":"门框、扇材质：塑钢","sec":"门窗工程","labor":81.77,"mat":369.86,"mach":2.16,"mgmt":21.82,"prof":10.07,"total":485.68,"quota":"推荐定额：平开门制作安装，普通铝型材"},{"no":"6","cat":"门窗工程","pn":"金属门","name":"隔热断桥铝合金门安装","unit":"m²","feat":"1. 固定扇 2. 门框、扇材质：隔热断桥铝 3. 玻璃品种、厚度：6Low-E玻璃+12氩气+6透明 4. 其他详见大样图及图样说明","sec":"门窗工程","labor":81.77,"mat":414.47,"mach":2.16,"mgmt":21.82,"prof":10.07,"total":530.29,"quota":"推荐定额：平开门制作安装，断桥隔热铝型材"},{"no":"7","cat":"门窗工程","pn":"门窗套","name":"成品门套，不锈钢门套","unit":"m²","feat":"电梯不锈钢门套： 1. 基层材料种类、规格：9mm厚玻镁板 2. 面层材料品种、规格、颜色：1.2mm厚哑光304拉丝不锈钢 3. 具体做法及要求详见图样 4. 清单量为不锈钢展开面积 5. 所有隐蔽部分的夹板及木方均需涂刷防火漆以满足消防要求","sec":"门窗工程","labor":57.72,"mat":259.43,"mach":0.67,"mgmt":15.18,"prof":7.01,"total":340.01,"quota":"推荐定额： 1. 柱、梁面细木工板基层，钉在木楔上 2. 不锈钢镜面板，柱、梁 3. 刷防火涂料二遍，其他木材面"},{"no":"8","cat":"门窗工程","pn":"窗台板","name":"石材窗台板","unit":"m2","feat":"","sec":"门窗工程","labor":172.55,"mat":266.54,"mach":0.0,"mgmt":44.86,"prof":20.71,"total":504.66,"quota":"推荐定额： 吧台石材面板"},{"no":"1","cat":"屋面及防水工程","pn":"屋面工程","name":"屋面水泥砂浆找平层","unit":"m2","feat":"20mm厚1:3水泥砂浆找平层","sec":"屋面及防水工程","labor":5.16,"mat":7.32,"mach":0.48,"mgmt":1.47,"prof":0.68,"total":15.11,"quota":"推荐定额： 找平层，水泥砂浆（厚20mm），混凝土或硬基层上"},{"no":"2","cat":"屋面及防水工程","pn":"屋面工程","name":"瓦屋面","unit":"m2","feat":"1.蓝灰色陶土瓦 2.挂瓦条L30×4，中距按瓦材规格 3.顺水条-25×5，中距600mm 4.40mm厚C20细石混凝土找平层（内配φ4@150×150钢筋网与屋面板预埋φ10mm钢筋头绑牢） 5.15mm厚1:3水泥涂料砂浆找平层 6.现浇钢筋混凝土屋面板φ10@900×900（钢筋头伸出保温层30mm） 7.其他：按图样、规范要求完成本项目的其他一切相关工作，具体描述不清时详见图样","sec":"屋面及防水工程","labor":26.95,"mat":85.17,"mach":0.85,"mgmt":7.23,"prof":3.34,"total":123.54,"quota":"推荐定额： 1.混凝土斜屋面上钉挂瓦条、顺水条 2.瓦屋面及彩钢板屋面铺黏土瓦，铺在挂瓦条上【砂浆换算；水泥砂浆比例1:2.5；地面散装干拌】 3.非泵送预拌细石混凝土刚性防水屋面有分格缝40mm厚 4.找平层，水泥砂浆（厚20mm），混凝土或硬基层上，实际厚度15mm【砂浆换算；水泥砂浆比例1:3；地面散装干拌】 5.现浇混凝土构件钢筋，直径φ12mm以内"},{"no":"3","cat":"屋面及防水工程","pn":"卷材防水","name":"单层APP改性沥青防水卷材（热熔满铺法）","unit":"m²","feat":"1.做法：单层APP防水卷材，四周上翻50cm热熔满铺 2.部位：屋面等 3.包括材料采购、运输、铺贴、养护等所有工作内容","sec":"屋面及防水工程","labor":4.92,"mat":45.19,"mach":0.0,"mgmt":1.28,"prof":0.59,"total":51.98,"quota":"推荐定额： 单层APP改性沥青防水卷材（热熔满铺法）"},{"no":"4","cat":"屋面及防水工程","pn":"卷材防水","name":"双层APP改性沥青防水卷材（热熔条铺、点铺法）","unit":"m²","feat":"1.做法：双层APP防水卷材，四周上翻50cm热熔条铺、点铺 2.部位：屋面等 3.包括材料采购、运输、铺贴、养护等所有工作内容","sec":"屋面及防水工程","labor":7.71,"mat":81.42,"mach":0.0,"mgmt":2.0,"prof":0.93,"total":92.06,"quota":"推荐定额： 双层APP改性沥青防水卷材（热熔条铺、点铺法）"},{"no":"5","cat":"屋面及防水工程","pn":"卷材防水","name":"单层SBS改性沥青防水卷材（热熔满铺法）","unit":"m²","feat":"1.做法：单层SBS改性沥青防水卷材，热熔满铺 2.包括材料采购、运输、铺贴、养护等所有工作内容","sec":"屋面及防水工程","labor":5.99,"mat":30.24,"mach":0.0,"mgmt":1.56,"prof":0.72,"total":38.51,"quota":"推荐定额： 单层SBS改性沥青防水卷材（热熔满铺法）"},{"no":"6","cat":"屋面及防水工程","pn":"卷材防水","name":"双层SBS改性沥青防水卷材（热熔满铺法）","unit":"m²","feat":"1.做法：双层SBS改性沥青防水卷材，热熔满铺 2.包括材料采购、运输、铺贴、养护等所有工作内容","sec":"屋面及防水工程","labor":7.95,"mat":54.42,"mach":0.0,"mgmt":2.07,"prof":0.95,"total":65.39,"quota":"推荐定额： 双层SBS改性沥青防水卷材（热熔满铺法）"},{"no":"7","cat":"屋面及防水工程","pn":"卷材防水","name":"耐根穿刺复合铜胎基改性沥青卷材","unit":"m²","feat":"4mm厚SBS改性沥青卷材防水层（耐根穿刺）","sec":"屋面及防水工程","labor":5.99,"mat":55.34,"mach":0.0,"mgmt":1.56,"prof":0.72,"total":63.61,"quota":"推荐定额： 4mm厚SBS改性沥青防水耐根穿刺卷材，平面（热熔满铺法）"},{"no":"8","cat":"屋面及防水工程","pn":"卷材防水","name":"高聚物改性沥青自粘卷材，自粘法一层，平面","unit":"m²","feat":"卷材品种、规格、厚度：高聚物改性沥青自粘卷材，自粘法一层，平面","sec":"屋面及防水工程","labor":2.83,"mat":31.89,"mach":0.0,"mgmt":0.74,"prof":0.34,"total":35.8,"quota":"推荐定额： 高聚物改性沥青自粘卷材，自粘法一层，平面"},{"no":"9","cat":"屋面及防水工程","pn":"卷材防水","name":"高分子自粘胶膜卷材，自粘法一层，平面","unit":"m²","feat":"1.做法：1.2mm厚高分子自粘胶膜防水卷材 2.包括材料采购、运输、铺贴、养护等所有工作内容","sec":"屋面及防水工程","labor":3.92,"mat":48.95,"mach":0.0,"mgmt":1.02,"prof":0.47,"total":54.36,"quota":"推荐定额： 高分子自粘胶膜卷材，自粘法一层，平面"},{"no":"10","cat":"屋面及防水工程","pn":"涂膜防水","name":"涂料防水，聚氨酯防水涂膜","unit":"m²","feat":"1.5mm厚聚氨酯复合防水涂膜","sec":"屋面及防水工程","labor":10.5,"mat":64.28,"mach":0.0,"mgmt":2.73,"prof":1.26,"total":78.77,"quota":"推荐定额： 聚氨酯防水层2mm厚"},{"no":"11","cat":"屋面及防水工程","pn":"涂膜防水","name":"聚合物水泥（JS）防水涂料","unit":"m²","feat":"1.2.0mm厚聚合物水泥防水涂料（I型） 2.含上翻 3.所有材料及工艺必须满足图样及规范要求","sec":"屋面及防水工程","labor":5.99,"mat":23.02,"mach":0.0,"mgmt":1.56,"prof":0.72,"total":31.29,"quota":"推荐定额： 聚合物水泥防水涂料，一布四涂"},{"no":"12","cat":"屋面及防水工程","pn":"涂膜防水","name":"水泥基渗透结晶型涂料","unit":"m²","feat":"5mm厚JS-Ⅱ型水泥基防水涂料","sec":"屋面及防水工程","labor":0.41,"mat":6.99,"mach":0.08,"mgmt":0.13,"prof":0.06,"total":7.67,"quota":"推荐定额： 水泥基渗透结晶防水材料，每增（减）0.5mm厚"},{"no":"13","cat":"屋面及防水工程","pn":"涂膜防水","name":"桩头防水","unit":"m²","feat":"1. 刷基底处理剂一遍 2. 桩头面水泥基渗透结晶型涂料防水层（厚2mm） 3. 平面、立面综合考虑 4. 施工损耗、附加层及加强层在综合单价中考虑 5. 按桩头平面面积计算","sec":"屋面及防水工程","labor":2.46,"mat":30.5,"mach":0.34,"mgmt":0.73,"prof":0.34,"total":34.37,"quota":"推荐定额：水泥基渗透结晶防水材料2~3遍（厚2mm）"},{"no":"14","cat":"屋面及防水工程","pn":"变形缝","name":"变形缝，钢板","unit":"m²","feat":"1. 地面变形缝 2. 详见图样","sec":"屋面及防水工程","labor":3.77,"mat":25.48,"mach":0.0,"mgmt":0.98,"prof":0.45,"total":30.68,"quota":"推荐定额：地面变形缝，缝宽50mm以内，钢板5mm厚"},{"no":"1","cat":"保温、隔热、防腐工程","pn":"保温工程","name":"保温隔热屋面XPS","unit":"m²","feat":"1. 屋面 2. 75mm厚XPS挤塑聚苯板（燃烧性能B2级），专用砂浆粘接","sec":"保温、隔热、防腐工程","labor":6.56,"mat":51.17,"mach":0.0,"mgmt":1.71,"prof":0.79,"total":60.23,"quota":"推荐定额： 屋面、楼地面保温隔热XPS挤塑聚苯板（厚75mm）"},{"no":"2","cat":"保温、隔热、防腐工程","pn":"保温工程","name":"保温隔热墙面EPS","unit":"m²","feat":"憎水性岩棉板A级、EPS模塑聚苯板B1级、复合发泡水泥板A级","sec":"保温、隔热、防腐工程","labor":6.56,"mat":17.39,"mach":0.0,"mgmt":1.71,"prof":0.79,"total":26.45,"quota":"推荐定额： 屋面、楼地面保温隔热聚苯乙烯挤塑板（厚100mm）"},{"no":"3","cat":"保温、隔热、防腐工程","pn":"保温工程","name":"外墙保温一体板，挤塑板","unit":"m²","feat":"1. 独立柱装饰 2. 20mm厚水泥砂浆压入增强耐碱玻纤网格布 3. 15mm厚专用粘结砂浆 4. 保温装饰一体板（饰面层为真石漆，保温芯材为150mm厚JY热固复合聚苯板） 5. 连接扣件 6. 锚固件 7. 聚乙烯压条（硅酮密封胶嵌缝）","sec":"保温、隔热、防腐工程","labor":31.16,"mat":306.92,"mach":0.74,"mgmt":8.29,"prof":3.83,"total":350.94,"quota":"推荐定额： 1. 保温装饰一体板 2. 砖墙外墙抹水泥砂浆 3. 墙面耐碱玻纤网格布一层"},{"no":"4","cat":"保温、隔热、防腐工程","pn":"保温工程","name":"胶粉聚苯颗粒保温砂浆，外墙保温","unit":"m²","feat":"1. 保温隔热部位：外墙内侧面 2. 保温隔热方式：内保温 3. 保温隔热材料品种、规格及厚度：30mm厚无机轻骨料保温砂浆B型，燃烧性能A级 4. 基层材料种类及做法：界面剂一道、界面砂浆 5. 抗裂砂浆及网格布；5mm厚聚合物抹面抗裂砂浆加耐碱玻纤网格布","sec":"保温、隔热、防腐工程","labor":17.88,"mat":39.08,"mach":0.91,"mgmt":4.89,"prof":2.25,"total":65.01,"quota":"推荐定额： 1. 抗裂砂浆抹面4mm（网格布） 2. 墙面耐碱玻纤网格布一层 3. 外墙聚苯颗粒保温砂浆（厚25mm），砖墙面、混凝土及砌块墙面实际厚度30mm"},{"no":"5","cat":"保温、隔热、防腐工程","pn":"保温工程","name":"膨胀玻化微珠保温砂浆，外墙内保温","unit":"m²","feat":"AJ膨胀玻化微珠保温砂浆（p=300）（分两次抹灰）[玻化微珠干粉混合料：水=1:0.85~1.1（重量比）]","sec":"保温、隔热、防腐工程","labor":44.88,"mat":148.99,"mach":0.37,"mgmt":11.77,"prof":5.43,"total":211.44,"quota":"推荐定额：JQK复合轻质保温隔热砖，复合玻化微珠保温板，燃烧性能A级，水泥砂浆"},{"no":"6","cat":"保温、隔热、防腐工程","pn":"保温工程","name":"无机纤维矿棉喷涂，地下室顶板保温","unit":"m²","feat":"1. 部位：地下室 2. 喷50mm厚A级硬质矿物纤维吸声涂料，喷涂后表面压紧，保证通透性","sec":"保温、隔热、防腐工程","labor":19.12,"mat":54.02,"mach":0.0,"mgmt":4.97,"prof":2.29,"total":80.4,"quota":"推荐定额：天棚，超细无机纤维厚度50mm"},{"no":"7","cat":"保温、隔热、防腐工程","pn":"保温工程","name":"岩棉板","unit":"m²","feat":"1. 9mm厚专用水泥砂浆打底扫毛或划出纹道 2. 5mm厚抗裂砂浆，耐碱玻纤网格布二层，专用锚固件固定 3. 保温层，上下刷界面剂一道，90mm厚岩棉板","sec":"保温、隔热、防腐工程","labor":24.6,"mat":84.85,"mach":0.74,"mgmt":6.59,"prof":3.04,"total":119.82,"quota":"推荐定额：外墙外保温岩棉，厚度25mm，砖墙面，实际厚度90mm"},{"no":"1","cat":"楼地面装饰工程","pn":"找平层","name":"水泥压光地面","unit":"m2","feat":"1.砂浆配合比：1:3水泥砂浆 2.面层做法要求：压光","sec":"楼地面装饰工程","labor":7.38,"mat":9.08,"mach":0.48,"mgmt":2.04,"prof":0.94,"total":19.92,"quota":"推荐定额： 水泥砂浆，楼地面厚20mm换为【水泥砂浆， 比例1:3】"},{"no":"2","cat":"楼地面装饰工程","pn":"找平层","name":"楼地面找平水泥砂浆","unit":"m²","feat":"找平层厚度、砂浆配合比：水泥砂浆1:3","sec":"楼地面装饰工程","labor":5.49,"mat":8.93,"mach":0.48,"mgmt":1.55,"prof":0.72,"total":17.17,"quota":"推荐定额：找平层，水泥砂浆（厚20mm），混凝土或硬基层上"},{"no":"3","cat":"楼地面装饰工程","pn":"找平层","name":"细石、陶粒混凝土垫层","unit":"m²","feat":"找平层厚度、砂浆配合比：厚40mm","sec":"楼地面装饰工程","labor":6.89,"mat":18.12,"mach":0.45,"mgmt":1.91,"prof":0.88,"total":28.25,"quota":"推荐定额：找平层，细石混凝土厚40mm"},{"no":"4","cat":"楼地面装饰工程","pn":"找平层","name":"车库地坪","unit":"m²","feat":"1. 20mm厚DS砂浆抹面压光 2. 刷素水泥浆结合层一道 3. C20细石混凝土找坡1% 4. 现浇钢筋混凝土楼面","sec":"楼地面装饰工程","labor":16.56,"mat":32.13,"mach":1.04,"mgmt":4.58,"prof":2.11,"total":56.42,"quota":"推荐定额：1. 找平层，细石混凝土厚40mm，实际厚度50mm 2. 刷素水泥浆 3. 水泥砂浆，楼地面厚20mm"},{"no":"5","cat":"楼地面装饰工程","pn":"找平层","name":"车库坡道","unit":"m²","feat":"50mm厚C20细石混凝土，表面抹出95mm宽深锯齿形表面","sec":"楼地面装饰工程","labor":36.65,"mat":45.67,"mach":1.69,"mgmt":9.97,"prof":4.6,"total":98.58,"quota":"推荐定额：1. 找平层，细石混凝土厚40mm，实际厚度50mm 2. 水泥砂浆搓牙做在地面混凝土斜坡或钢筋混凝土斜坡上 3. 水泥砂浆，楼地面厚20mm"},{"no":"6","cat":"楼地面装饰工程","pn":"块料面层","name":"楼地面陶瓷地砖","unit":"m²","feat":"1. 除卫生间以外地面 2. 8 ~ 10mm 厚地砖（800mm × 800mm）铺实拍平，水泥浆擦缝或1:1水泥砂浆填缝 3. 20mm 厚1:4干硬性水泥砂浆 4. 最薄处15mm 厚1:3水泥砂浆或30mm 厚C20细石混凝土找坡层抹平 5. 80mm 厚C15混凝土 6. 素土夯实 7. 做法详见11ZJ001地202","sec":"楼地面装饰工程","labor":41.2,"mat":102.42,"mach":1.89,"mgmt":11.2,"prof":5.17,"total":161.88,"quota":"推荐定额： 1. 原土打底夯，地面 2. 垫层（C15混凝土），不分格 3. 找平层，水泥砂浆（厚20mm），混凝土或硬基层上，实际厚度15mm 4. 楼地面单块0.4m²以外地砖，干硬性水泥砂浆粘贴"},{"no":"7","cat":"楼地面装饰工程","pn":"块料面层","name":"楼地面铺砖，波导线","unit":"m²","feat":"1. 600mm × 600mm × 20mm 浅色光面仿石材瓷砖（颜色深一度） 2. 30mm 厚1:3干硬性水泥砂浆找平层 3. 10mm 厚素水泥膏粘结贴地砖","sec":"楼地面装饰工程","labor":33.63,"mat":68.39,"mach":1.36,"mgmt":9.1,"prof":4.2,"total":116.68,"quota":"推荐定额： 1. 楼地面单块0.4m²以内地砖，干硬性水泥砂浆粘贴 2. 找平层，水泥砂浆（厚20mm），混凝土或硬基层上"},{"no":"8","cat":"楼地面装饰工程","pn":"块料面层","name":"楼地面铺砖过门石","unit":"m2","feat":"1.部位：盥洗间、开水间过门石 2.规格、材质：18mm厚黑金沙大理石门槛 3.利用原来基层 4.粘接层：10mm厚1:1素水泥浆粘接 5.石材材料切割、倒边、开洞、开槽、防护等","sec":"楼地面装饰工程","labor":37.79,"mat":295.99,"mach":1.44,"mgmt":10.2,"prof":4.71,"total":350.13,"quota":"推荐定额： 1.石材块料面板干硬性水泥砂浆楼地面 2.找平层，水泥砂浆（厚20mm），混凝土或硬基层上，换为【干硬性水泥砂浆】"},{"no":"9","cat":"楼地面装饰工程","pn":"块料面层","name":"楼梯面陶瓷地砖","unit":"m2","feat":"1.8~10mm厚防滑地砖，干水泥擦缝 2.30mm厚1:3干硬性水泥沙浆结合层","sec":"楼地面装饰工程","labor":72.93,"mat":60.1,"mach":1.38,"mgmt":19.32,"prof":8.92,"total":162.65,"quota":"推荐定额： 楼梯单块0.4m2以内，水泥砂浆粘贴"},{"no":"10","cat":"楼地面装饰工程","pn":"块料面层","name":"楼梯台阶铺贴，天然石材","unit":"m2","feat":"面层材料品种、规格、颜色：地面大理石","sec":"楼地面装饰工程","labor":55.17,"mat":241.44,"mach":1.36,"mgmt":14.7,"prof":6.78,"total":319.45,"quota":"推荐定额： 石材块料面板干硬性水泥砂浆楼梯"},{"no":"11","cat":"楼地面装饰工程","pn":"块料面层","name":"地面碎拼石材铺贴","unit":"m2","feat":"1.结合层厚度、砂浆配合比：30mm厚1:3水泥砂浆 2.面层材料品种、规格、颜色：锈石碎拼","sec":"楼地面装饰工程","labor":44.97,"mat":253.85,"mach":2.28,"mgmt":12.29,"prof":5.67,"total":319.06,"quota":"推荐定额： 多色简单图案拼贴石材块料面板，干硬性水泥砂浆粘贴"},{"no":"12","cat":"楼地面装饰工程","pn":"块料面层","name":"楼地面铺贴，木地板拼花铺","unit":"m²","feat":"1. M6 膨胀螺栓，4mm厚钢板预埋件，50mm×50mm×4mm 镀锌方钢，双层12mm厚 防火阻燃板，3mm厚防震胶垫 2. 面层155mm×2000mm×14mm 实木复合地板（WF-02） 3. 工程量按展开面积计算","sec":"楼地面装饰工程","labor":66.17,"mat":148.1,"mach":1.05,"mgmt":17.48,"prof":8.07,"total":240.87,"quota":"推荐定额： 1. 找平层，水泥砂浆（厚20mm），混凝土或硬基层上，实际厚度：30mm 2. 自流平地面，复合砂浆 3. 硬木拼花地板，粘贴在水泥地面上，平口"},{"no":"13","cat":"楼地面装饰工程","pn":"块料面层","name":"楼地面铺贴，木地板满铺","unit":"m²","feat":"1. M6 膨胀螺栓，4mm厚钢板预埋件，50mm×50mm×4mm 镀锌方钢，双层12mm厚 防火阻燃板，3mm厚防震胶垫 2. 面层155mm×2000mm×14mm 实木复合地板（WF-02） 3. 工程量按展开面积计算","sec":"楼地面装饰工程","labor":23.5,"mat":285.62,"mach":1.05,"mgmt":6.38,"prof":2.95,"total":319.5,"quota":"推荐定额： 1. 找平层，水泥砂浆（厚20mm），混凝土或硬基层上，实际厚度30mm 2. 自流平地面，复合砂浆 3. 复合木地板，拼装"},{"no":"14","cat":"楼地面装饰工程","pn":"块料面层","name":"木质踢脚板","unit":"m","feat":"1. 踢脚板高度：100mm 2. 面层材料品种、规格、颜色：木质踢脚板","sec":"楼地面装饰工程","labor":3.91,"mat":8.83,"mach":0.11,"mgmt":1.05,"prof":0.48,"total":14.38,"quota":"推荐定额： 硬木踢脚板，制作安装"},{"no":"15","cat":"楼地面装饰工程","pn":"块料面层","name":"石材踢脚板","unit":"m","feat":"1.踢脚板高度：100mm2.面层材料品种、规格、颜色：20mm厚花岗岩石材踢脚板","sec":"楼地面装饰工程","labor":5.78,"mat":34.91,"mach":0.11,"mgmt":1.53,"prof":0.71,"total":43.04,"quota":"推荐定额：石材块料面板水泥砂浆踢脚板"},{"no":"16","cat":"楼地面装饰工程","pn":"块料面层","name":"金属踢脚板","unit":"m","feat":"1.踢脚板高度：100mm2.面层材料品种、规格、颜色：不锈钢金属踢脚板","sec":"楼地面装饰工程","labor":5.53,"mat":21.69,"mach":0.29,"mgmt":1.51,"prof":0.7,"total":29.72,"quota":"推荐定额：成品不锈钢镜面踢脚板"},{"no":"17","cat":"楼地面装饰工程","pn":"块料面层","name":"块料踢脚板","unit":"m","feat":"1.踢脚板高度：100mm2.粘贴层厚度、材料种类：水泥砂浆结合层3.面层材料品种、规格、颜色：地砖踢脚板","sec":"楼地面装饰工程","labor":7.23,"mat":6.6,"mach":0.11,"mgmt":1.91,"prof":0.88,"total":16.73,"quota":"推荐定额：缸砖踢脚板，水泥砂浆粘贴"},{"no":"18","cat":"楼地面装饰工程","pn":"整体面层","name":"金刚砂耐磨楼地面","unit":"m2","feat":"1.金刚砂耐磨地坪产品5kg/m22.120mm厚C30混凝土层，内配φ8@150双向钢筋3.300mm厚碎石4.素土夯实","sec":"楼地面装饰工程","labor":25.96,"mat":147.59,"mach":4.17,"mgmt":7.83,"prof":3.62,"total":189.17,"quota":"推荐定额：1.(C15泵送商品混凝土)基础无筋混凝土垫层，换为【C30预拌混凝土(泵送)】2.垫层，碎石，干铺3.金刚砂耐磨地坪2.5mm厚"},{"no":"19","cat":"楼地面装饰工程","pn":"整体面层","name":"环氧地坪","unit":"m2","feat":"1.环氧树脂底料0.3mm2.环氧树脂砂浆4mm","sec":"楼地面装饰工程","labor":26.16,"mat":44.36,"mach":0.0,"mgmt":6.8,"prof":3.14,"total":80.46,"quota":"推荐定额：环氧砂浆，厚5mm，实际厚度4mm"},{"no":"20","cat":"楼地面装饰工程","pn":"整体面层","name":"环氧自流平","unit":"m2","feat":"找平层厚度、混凝土强度等级：综合考虑；面层材料种类：2mm环氧树脂自流平","sec":"楼地面装饰工程","labor":4.92,"mat":24.94,"mach":0.62,"mgmt":1.44,"prof":0.66,"total":32.58,"quota":"推荐定额：自流平地面，环氧树脂"},{"no":"21","cat":"楼地面装饰工程","pn":"整体面层","name":"PVC地板","unit":"m²","feat":"1. 粘结层厚度、材料种类：塑胶地板胶粘剂 2. 面层材料品种、规格、颜色：PVC地板","sec":"楼地面装饰工程","labor":19.76,"mat":119.27,"mach":0.0,"mgmt":5.14,"prof":2.37,"total":146.54,"quota":"推荐定额：PVC地板"},{"no":"22","cat":"楼地面装饰工程","pn":"整体面层","name":"防静电活动地板","unit":"m²","feat":"1. 250mm 高架空防静电活动地板 2. 20mm 厚1:2.5水泥砂浆，压实赶光 3. 防水层清单另列 4. 20mm 厚1:3水泥砂浆找平层 5. 水泥浆一道（内掺建筑胶） 6. 钢筋混凝土板，结构板面清扫干净 7. 部位：中控室楼面","sec":"楼地面装饰工程","labor":72.92,"mat":333.68,"mach":1.42,"mgmt":19.33,"prof":8.92,"total":436.27,"quota":"推荐定额： 1. 抗静电活动地板，钢质 2. （水泥砂浆，比例1:2.5）水泥砂浆楼地面厚20mm 3. （水泥砂浆，比例1:3）水泥砂浆找平层（厚20mm），混凝土或硬基层上 4. 混凝土楼地面涂刷一遍901胶素水泥浆"},{"no":"23","cat":"楼地面装饰工程","pn":"回填","name":"回填方，房心回填，灰土垫层","unit":"m²","feat":"1. 密实度要求：夯填 2. 填方材料品种：灰土","sec":"楼地面装饰工程","labor":20.02,"mat":108.23,"mach":0.63,"mgmt":5.37,"prof":2.48,"total":136.73,"quota":"推荐定额：回填土夯填地面"},{"no":"24","cat":"楼地面装饰工程","pn":"回填","name":"回填方，房心回填，碎石","unit":"m²","feat":"1. 密实度要求：夯填 2. 填方材料品种：碎石","sec":"楼地面装饰工程","labor":20.02,"mat":205.4,"mach":0.63,"mgmt":5.37,"prof":2.48,"total":233.9,"quota":"推荐定额：回填土夯填地面，换为【碎石5~20mm】"},{"no":"1","cat":"墙柱面装饰与隔断、幕墙工程","pn":"墙面抹灰","name":"墙面一般抹灰，水泥砂浆","unit":"m2","feat":"1.墙体类型：内墙 2.面层厚度、砂浆配合比：水泥砂浆1:3 3.装饰面材料种类：水泥砂浆","sec":"墙柱面装饰与隔断、幕墙工程","labor":11.97,"mat":9.83,"mach":0.53,"mgmt":3.25,"prof":1.5,"total":27.08,"quota":"推荐定额： 砖墙内墙抹水泥砂浆"},{"no":"2","cat":"墙柱面装饰与隔断、幕墙工程","pn":"墙面抹灰","name":"墙面一般抹灰，粉刷石膏","unit":"m2","feat":"1.墙体类型：内墙 2.面层厚度、砂浆配合比：水泥砂浆1:2.5 3.装饰面材料种类：粉刷石膏","sec":"墙柱面装饰与隔断、幕墙工程","labor":11.97,"mat":19.75,"mach":0.37,"mgmt":3.21,"prof":1.48,"total":36.78,"quota":"推荐定额： 内墙面，加气混凝土墙轻质板墙，石膏砂浆20mm厚"},{"no":"3","cat":"墙柱面装饰与隔断、幕墙工程","pn":"墙面抹灰","name":"墙面挂网抹灰","unit":"m2","feat":"1.部位：墙面 2.挂网：钢丝网 3.面层材料品种、规格、颜色：水泥砂浆墙面一般抹灰14mm+6mm","sec":"墙柱面装饰与隔断、幕墙工程","labor":17.3,"mat":20.04,"mach":0.9,"mgmt":4.73,"prof":2.18,"total":45.15,"quota":"推荐定额： 1.热镀锌钢丝网 2.砖墙内墙抹水泥砂浆"},{"no":"4","cat":"墙柱面装饰与隔断、幕墙工程","pn":"墙面块料面层","name":"石材墙面，墙面块料面层，粘贴石材，预拌砂浆","unit":"m2","feat":"1.墙体类型：混凝土 2.安装方式：粘贴 3.面层材料品种、规格、颜色：大理石","sec":"墙柱面装饰与隔断、幕墙工程","labor":55.25,"mat":232.87,"mach":0.69,"mgmt":14.54,"prof":6.71,"total":310.06,"quota":"推荐定额： 水泥砂浆粘贴石材块料面板，混凝土墙面"},{"no":"5","cat":"墙柱面装饰与隔断、幕墙工程","pn":"墙面块料面层","name":"无龙骨挂贴石材","unit":"m2","feat":"1.墙体类型：砖墙 2.安装方式：挂贴 3.面层材料品种、规格、颜色：大理石","sec":"墙柱面装饰与隔断、幕墙工程","labor":55.76,"mat":258.13,"mach":1.7,"mgmt":14.94,"prof":6.9,"total":337.43,"quota":"推荐定额： 挂贴石材块料面板，灌缝砂浆50mm厚，砖墙"},{"no":"6","cat":"墙柱面装饰与隔断、幕墙工程","pn":"墙面块料面层","name":"块料墙面，墙面块料面层，瓷砖铺贴","unit":"m2","feat":"1.墙体类型：内墙面 2.安装方式：粘贴 3.面层材料品种、规格、颜色：陶瓷锦砖","sec":"墙柱面装饰与隔断、幕墙工程","labor":50.92,"mat":237.56,"mach":0.65,"mgmt":13.41,"prof":6.19,"total":308.73,"quota":"推荐定额： 单块面积0.18m2以上墙砖，砂浆粘贴，墙面"},{"no":"7","cat":"墙柱面装饰与隔断、幕墙工程","pn":"墙面块料面层","name":"洗手台石材安装","unit":"m2","feat":"1.18mm阻燃板基层 2.15mm石英石饰面","sec":"墙柱面装饰与隔断、幕墙工程","labor":183.6,"mat":301.09,"mach":0.04,"mgmt":47.75,"prof":22.04,"total":554.52,"quota":"推荐定额： 1.柱、梁面阻燃板基层钉在龙骨上 2.石材面板"},{"no":"8","cat":"墙柱面装饰与隔断、幕墙工程","pn":"墙面块料面层","name":"石材干挂","unit":"m²","feat":"1. 墙体类型：混凝土 2. 安装方式：干挂 3. 面层材料品种、规格、颜色：大理石","sec":"墙柱面装饰与隔断、幕墙工程","labor":102.18,"mat":346.52,"mach":6.69,"mgmt":28.31,"prof":13.06,"total":496.76,"quota":"推荐定额： 1. 龙骨钢骨架制作 2. 钢骨架安装 3. 钢骨架上干挂石材块料面板，墙面，密缝"},{"no":"9","cat":"墙柱面装饰与隔断、幕墙工程","pn":"隔墙","name":"轻钢龙骨石膏板隔墙，双面","unit":"m²","feat":"1. 骨架、边框材料种类、规格：轻钢龙骨 2. 隔板材料品种、规格：12mm厚纸面石膏板双面","sec":"墙柱面装饰与隔断、幕墙工程","labor":28.48,"mat":55.65,"mach":0.68,"mgmt":7.58,"prof":3.5,"total":95.89,"quota":"推荐定额： 1. 隔墙轻钢龙骨 2. 石膏板墙面"},{"no":"10","cat":"墙柱面装饰与隔断、幕墙工程","pn":"隔墙","name":"轻钢龙骨石膏板隔墙，单面","unit":"m²","feat":"1. 骨架、边框材料种类、规格：轻钢龙骨 2. 隔板材料品种、规格：12mm厚纸面石膏板单面","sec":"墙柱面装饰与隔断、幕墙工程","labor":18.11,"mat":42.07,"mach":0.68,"mgmt":4.89,"prof":2.25,"total":68.0,"quota":"推荐定额： 1. 隔墙轻钢龙骨 2. 石膏板墙面"},{"no":"11","cat":"墙柱面装饰与隔断、幕墙工程","pn":"其他","name":"滴水线","unit":"m","feat":"外墙面滴水线","sec":"墙柱面装饰与隔断、幕墙工程","labor":1.26,"mat":0.39,"mach":0.0,"mgmt":0.33,"prof":0.15,"total":2.13,"quota":"推荐定额： 外墙面抹灰面分格缝内嵌塑料分隔线条"},{"no":"12","cat":"墙柱面装饰与隔断、幕墙工程","pn":"其他","name":"水泥砂浆踢脚板","unit":"m²","feat":"1. 踢脚板高度：100mm 2. 底层厚度、砂浆配合比：1:3水泥砂浆","sec":"墙柱面装饰与隔断、幕墙工程","labor":3.77,"mat":1.72,"mach":0.1,"mgmt":1.01,"prof":0.46,"total":7.06,"quota":"推荐定额： 水泥砂浆踢脚板"},{"no":"13","cat":"墙柱面装饰与隔断、幕墙工程","pn":"幕墙","name":"玻璃幕墙，半隐框","unit":"m²","feat":"1. 位置：半隐框玻璃幕墙 2. 玻璃品种、厚度：Low-E玻璃6+12A+6 3. 除玻璃外其余辅材均包干 4. 龙骨另计","sec":"墙柱面装饰与隔断、幕墙工程","labor":107.1,"mat":534.51,"mach":18.79,"mgmt":32.73,"prof":15.11,"total":708.24,"quota":"推荐定额： 铝合金半隐框玻璃幕墙制作安装"},{"no":"14","cat":"墙柱面装饰与隔断、幕墙工程","pn":"幕墙","name":"玻璃幕墙，全隐框","unit":"m2","feat":"1.位置：全隐框玻璃幕墙 2.玻璃品种、厚度：Low-E玻璃6+12A+6 3.除玻璃外其余辅材均包干 4.龙骨另计","sec":"墙柱面装饰与隔断、幕墙工程","labor":109.4,"mat":570.54,"mach":19.89,"mgmt":33.62,"prof":15.51,"total":748.96,"quota":"推荐定额： 铝合金隐框玻璃幕墙制作安装"},{"no":"15","cat":"墙柱面装饰与隔断、幕墙工程","pn":"幕墙","name":"玻璃幕墙，明框","unit":"m2","feat":"1.位置：明框玻璃幕墙 2.玻璃品种、厚度：Low-E玻璃6+12A+6 3.除玻璃外其余辅材均包干 4.龙骨另计","sec":"墙柱面装饰与隔断、幕墙工程","labor":103.28,"mat":498.11,"mach":16.61,"mgmt":31.17,"prof":14.39,"total":663.56,"quota":"推荐定额： 铝合金明框玻璃幕墙制作安装"},{"no":"16","cat":"墙柱面装饰与隔断、幕墙工程","pn":"幕墙","name":"玻璃幕墙，点式","unit":"m2","feat":"1.位置：点式玻璃幕墙 2.玻璃品种、厚度：钢化玻璃 3.除玻璃外其余辅材均包干 4.龙骨另计","sec":"墙柱面装饰与隔断、幕墙工程","labor":220.92,"mat":579.0,"mach":5.61,"mgmt":58.9,"prof":27.18,"total":891.61,"quota":"推荐定额： 全玻璃幕墙，点式"},{"no":"17","cat":"墙柱面装饰与隔断、幕墙工程","pn":"幕墙","name":"铝板幕墙，铝单板","unit":"m2","feat":"1.40mm×40mm×3mm钢方管骨架，表面热镀锌处理，镀锌厚度不小于65μm 2.3mm厚铝单板，表面氟碳喷涂处理 3.粘结塞口材料：泡沫棒、硅酮结构胶、耐候密封胶、三元乙丙橡胶密封胶条等 4.做法详见节点图JD-08","sec":"墙柱面装饰与隔断、幕墙工程","labor":76.34,"mat":368.44,"mach":19.23,"mgmt":24.85,"prof":11.47,"total":500.33,"quota":"推荐定额： 1.龙骨钢骨架制作 2.钢骨架安装 3.铝板幕墙，铝单板，钢龙骨"},{"no":"18","cat":"墙柱面装饰与隔断、幕墙工程","pn":"幕墙","name":"铝格栅幕墙","unit":"m²","feat":"1. 铝格栅幕墙 2. 幕墙支承龙骨（由幕墙公司二次设计处理） 3. 格栅、百叶（详见立面图） 4. 建筑物超高增加人工、机械降效，高度30m以内","sec":"墙柱面装饰与隔断、幕墙工程","labor":164.91,"mat":490.8,"mach":26.48,"mgmt":49.76,"prof":22.97,"total":754.92,"quota":"推荐定额： 1. 龙骨钢骨架制作 2. 钢骨架安装 3. 铝格栅幕墙"},{"no":"19","cat":"墙柱面装饰与隔断、幕墙工程","pn":"幕墙","name":"幕墙安装，铝合金百叶窗安装","unit":"m²","feat":"1. 名称：铝合金百叶窗 2. 工作内容：定位、画线、吊正、找平、安装、周边塞缝等","sec":"墙柱面装饰与隔断、幕墙工程","labor":51.09,"mat":225.89,"mach":1.79,"mgmt":13.75,"prof":6.35,"total":298.87,"quota":"推荐定额： 百叶窗制作安装，普通铝型材"},{"no":"20","cat":"墙柱面装饰与隔断、幕墙工程","pn":"幕墙","name":"幕墙与建筑物的封边，顶端、侧边及底，不锈钢","unit":"m²","feat":"1. 1.2mm 厚镀锌冷轧钢板 2. 具体做法详见图样","sec":"墙柱面装饰与隔断、幕墙工程","labor":7.31,"mat":65.44,"mach":0.28,"mgmt":1.97,"prof":0.91,"total":75.91,"quota":"推荐定额： 幕墙与建筑物的封边，顶端、侧边，镀锌薄钢板"},{"no":"1","cat":"天棚工程","pn":"天棚吊顶","name":"轻钢龙骨石膏板吊顶平顶","unit":"m2","feat":"1.φ8mm丝杠吊筋、50系列U形轻钢龙骨@400 2.12mm厚纸面石膏板、钉眼点漆、嵌缝贴胶带","sec":"天棚工程","labor":27.8,"mat":53.61,"mach":1.24,"mgmt":7.55,"prof":3.48,"total":93.68,"quota":"推荐定额： 1.吊筋规格H=750mm，φ8mm 2.装配式U形（不上人型）轻钢龙骨，面层规格300mm×600mm，简单 3.纸面石膏板天棚面层，安装在U形轻钢龙骨上，平面 4.板面钉眼封点防锈漆"},{"no":"2","cat":"天棚工程","pn":"天棚吊顶","name":"轻钢龙骨石膏板吊顶，跌级","unit":"m2","feat":"1.φ8mm丝杠吊筋、50系列U形轻钢龙骨@400 2.12mm厚纸面石膏板、钉眼点漆、嵌缝贴胶带","sec":"天棚工程","labor":31.63,"mat":53.38,"mach":1.24,"mgmt":8.55,"prof":3.94,"total":98.74,"quota":"推荐定额： 1.吊筋规格H=750mm，φ8 2.装配式U形（不上人型）轻钢龙骨，面层规格300mm×600mm，复杂 3.纸面石膏板天棚面层，安装在U形轻钢龙骨上，凹凸 4.板面钉眼封点防锈漆"},{"no":"3","cat":"天棚工程","pn":"天棚吊顶","name":"塑料扣板","unit":"m2","feat":"1.吊顶形式、吊杆规格、高度：不上人简单φ8mm吊筋 2.龙骨材料种类、规格、中距：配套轻钢龙骨 3.面层材料品种、规格：塑料扣板","sec":"天棚工程","labor":23.29,"mat":95.35,"mach":1.09,"mgmt":6.34,"prof":2.93,"total":129.0,"quota":"推荐定额： 1.吊筋规格H=750mm，φ8mm 2.铝合金（嵌入式）方板龙骨（不上人型），面层规格600mm×600mm 3.铝合金（嵌入式）方板天棚面层，平板，换为【塑料扣板】"},{"no":"4","cat":"天棚工程","pn":"天棚吊顶","name":"金属扣板","unit":"m2","feat":"1.钢筋混凝土楼板预留直径10mm钢筋吊环，双向中距≤1200mm。（另计） 2.10号镀锌碳钢丝（或直径8mm钢筋）吊杆，双向中距≤1200mm，吊杆上部与板底预留吊环固定 3.与安装形式配套的专用上层主龙骨，间距≤1200mm用吊件与钢筋吊杆连接后找平 4.与铝合金方板配套的专用下层副龙骨连接，间距≤600mm 5.铝合金方板600mm×600mm与配套专用龙骨固定","sec":"天棚工程","labor":23.46,"mat":122.17,"mach":1.24,"mgmt":6.42,"prof":2.96,"total":156.25,"quota":"推荐定额： 1.天棚吊筋，吊筋规格H=750mm，φ8mm 2.装配式U形（不上人型）轻钢龙骨，面层规格300mm×600mm，简单 3.铝合金（嵌入式）方板天棚面层，平板"},{"no":"5","cat":"天棚工程","pn":"天棚吊顶","name":"矿棉板吊顶，浮搁式","unit":"m²","feat":"1. 吊杆规格：φ8mm镀锌吊杆 2. 龙骨材料种类、规格、中距：镀锌或烤漆处理，龙骨采用UC38系列，厚度≥1.0mm，次龙骨厚度≥0.6mm，吊件厚度≥2.0mm 3. 面层材料品种、规格：600mm×600mm型明龙骨矿棉吸声板厚度≥14mm 4. 施工工艺：具体做法详见招标文件及图样","sec":"天棚工程","labor":22.87,"mat":60.61,"mach":0.44,"mgmt":6.06,"prof":2.8,"total":92.78,"quota":"推荐定额： 1. 全丝杆天棚吊筋H=1050mm，φ8mm 2. 装配式T形（不上人型）铝合金龙骨，简单面层，规格600mm×600mm 3. 矿棉板天棚面层，搁放在T形铝合金龙骨上"},{"no":"6","cat":"天棚工程","pn":"天棚吊顶","name":"矿棉板吊顶，嵌入式","unit":"m²","feat":"1. 吊杆规格：φ8mm镀锌吊杆 2. 龙骨材料种类、规格、中距：镀锌或烤漆处理，龙骨采用UC38系列，厚度≥1.0mm，次龙骨厚度≥0.6mm，吊件厚度≥2.0mm 3. 面层材料品种、规格：600mm×600mm型明龙骨矿棉吸声板厚度≥14mm 4. 施工工艺：具体做法详见招标文件及图样","sec":"天棚工程","labor":22.61,"mat":60.61,"mach":0.44,"mgmt":5.99,"prof":2.77,"total":92.42,"quota":"推荐定额： 1. 全丝杆天棚吊筋H=1050mm，φ8mm 2. 装配式T形（不上人型）铝合金龙骨，简单面层，规格600mm×600mm 3. 矿棉板天棚面层，嵌入式"},{"no":"7","cat":"天棚工程","pn":"其他","name":"窗帘盒","unit":"m","feat":"成品窗帘轨道、窗帘盒","sec":"天棚工程","labor":9.56,"mat":24.05,"mach":0.04,"mgmt":2.5,"prof":1.15,"total":37.3,"quota":"推荐定额： 暗窗帘盒细木工板、 纸面石膏板"},{"no":"8","cat":"天棚工程","pn":"其他","name":"石膏线","unit":"m","feat":"线条材料品种、规格、 颜色：石膏线","sec":"天棚工程","labor":2.21,"mat":0.79,"mach":0.0,"mgmt":0.57,"prof":0.27,"total":3.84,"quota":"推荐定额： 石膏线 10cm 宽以内， 乳胶漆三遍"},{"no":"9","cat":"天棚工程","pn":"其他","name":"灯槽制作安装","unit":"m","feat":"附加式天棚灯槽 胶合板","sec":"天棚工程","labor":13.43,"mat":23.5,"mach":0.47,"mgmt":3.61,"prof":1.67,"total":42.68,"quota":"推荐定额： 回光灯槽"},{"no":"1","cat":"油漆、涂料、裱糊工程","pn":"墙面抹灰","name":"满刮腻子","unit":"m2","feat":"1.工程部位：内墙 2.批腻子二遍刮平 3.刷白色内墙无毒防腐防霉涂料二遍 4.其他：按图样、规范要求完成本项目的其他一切相关工作，具体描述不清时详见图样","sec":"油漆、涂料、裱糊工程","labor":5.1,"mat":1.63,"mach":0.0,"mgmt":1.33,"prof":0.61,"total":8.67,"quota":"推荐定额： 满批腻子，抹灰面二遍"},{"no":"2","cat":"油漆、涂料、裱糊工程","pn":"墙面抹灰","name":"乳胶漆","unit":"m2","feat":"1.基层类型：一般抹灰面 2.刮腻子遍数：二遍 3.油漆品种、刷漆遍数：乳胶漆","sec":"油漆、涂料、裱糊工程","labor":12.07,"mat":7.19,"mach":0.0,"mgmt":3.14,"prof":1.45,"total":23.85,"quota":"推荐定额： 内墙面，在抹灰面上901胶混合腻子批、刷乳胶漆各三遍"},{"no":"3","cat":"油漆、涂料、裱糊工程","pn":"墙面块料面层","name":"墙面，普通壁纸","unit":"m2","feat":"1.基层类型：一般抹灰面 2.面层材料品种、规格、颜色：壁纸","sec":"油漆、涂料、裱糊工程","labor":12.5,"mat":30.54,"mach":0.0,"mgmt":3.25,"prof":1.5,"total":47.79,"quota":"推荐定额： 贴壁纸，墙面，对花"},{"no":"4","cat":"油漆、涂料、裱糊工程","pn":"墙面抹灰","name":"金属面油漆","unit":"m²","feat":"油漆品种、刷漆遍数：氟碳漆","sec":"油漆、涂料、裱糊工程","labor":19.64,"mat":38.06,"mach":5.38,"mgmt":6.51,"prof":3.0,"total":72.59,"quota":"推荐定额：金属氟碳漆喷涂，金属面"},{"no":"5","cat":"油漆、涂料、裱糊工程","pn":"外墙涂料","name":"墙面喷刷涂料，外墙涂料（真石漆、岩片漆）","unit":"m²","feat":"涂料品种、喷刷遍数：真石漆","sec":"油漆、涂料、裱糊工程","labor":6.55,"mat":63.69,"mach":1.49,"mgmt":2.09,"prof":0.96,"total":74.78,"quota":"推荐定额：外墙真石漆，胶带分格"},{"no":"6","cat":"油漆、涂料、裱糊工程","pn":"外墙涂料","name":"丙烯酸，外墙防水涂料","unit":"m²","feat":"1. 刮腻子要求：二遍 2. 涂料品种、喷刷遍数：防水涂料","sec":"油漆、涂料、裱糊工程","labor":14.37,"mat":8.96,"mach":0.0,"mgmt":3.74,"prof":1.72,"total":28.79,"quota":"推荐定额：1. 外墙乳液型涂料，光面一底二面 2. 满批腻子，抹灰面二遍"},{"no":"7","cat":"油漆、涂料、裱糊工程","pn":"外墙涂料","name":"无机涂料","unit":"m²","feat":"1. 刮腻子要求：二遍 2. 涂料品种、喷刷遍数：无机涂料","sec":"油漆、涂料、裱糊工程","labor":13.43,"mat":7.23,"mach":0.0,"mgmt":3.49,"prof":1.61,"total":25.76,"quota":"推荐定额：内墙面，在抹灰面上901胶白水泥腻子批、刷乳胶漆各三遍"},{"no":"8","cat":"油漆、涂料、裱糊工程","pn":"外墙涂料","name":"仿石型粉涂料水包水、水包砂","unit":"m²","feat":"1. 刮腻子要求：二遍 2. 涂料品种、喷刷遍数：仿石型粉涂料水包水、水包砂","sec":"油漆、涂料、裱糊工程","labor":13.43,"mat":7.23,"mach":0.0,"mgmt":3.49,"prof":1.61,"total":25.76,"quota":"推荐定额：内墙面，在抹灰面上901胶白水泥腻子批、刷乳胶漆各三遍"},{"no":"1","cat":"措施项目","pn":"模板","name":"基础模板","unit":"m2","feat":"复合木模板","sec":"措施项目","labor":19.43,"mat":21.17,"mach":1.37,"mgmt":5.41,"prof":2.5,"total":49.88,"quota":"推荐定额： 现浇无梁式钢筋混凝土满堂基础复合木模板"},{"no":"2","cat":"措施项目","pn":"模板","name":"矩形柱模板","unit":"m2","feat":"复合木模板","sec":"措施项目","labor":28.54,"mat":19.54,"mach":1.53,"mgmt":7.82,"prof":3.61,"total":61.04,"quota":"推荐定额： 现浇矩形柱复合木模板"},{"no":"3","cat":"措施项目","pn":"模板","name":"矩形梁模板","unit":"m2","feat":"复合木模板","sec":"措施项目","labor":29.52,"mat":24.05,"mach":2.1,"mgmt":8.22,"prof":3.79,"total":67.68,"quota":"推荐定额： 现浇挑梁、单梁、连续梁、框架梁复合木模板"},{"no":"4","cat":"措施项目","pn":"模板","name":"直形墙模板","unit":"m2","feat":"复合木模板","sec":"措施项目","labor":20.09,"mat":30.42,"mach":3.91,"mgmt":6.24,"prof":2.88,"total":63.54,"quota":"推荐定额： 现浇地下室外墙，墙厚300mm，复合木模板"},{"no":"5","cat":"措施项目","pn":"模板","name":"有梁板模板","unit":"m2","feat":"复合木模板","sec":"措施项目","labor":23.94,"mat":20.19,"mach":2.09,"mgmt":6.77,"prof":3.12,"total":56.11,"quota":"推荐定额： 现浇板厚度<20cm，复合木模板"},{"no":"6","cat":"措施项目","pn":"脚手架","name":"综合脚手架","unit":"m2","feat":"脚手架","sec":"措施项目","labor":6.56,"mat":6.44,"mach":1.29,"mgmt":2.04,"prof":0.94,"total":17.27,"quota":"推荐定额： 综合脚手架檐高在12m以内，层高在3.6m以内"},{"no":"7","cat":"措施项目","pn":"脚手架","name":"外脚手架","unit":"m²","feat":"脚手架","sec":"措施项目","labor":6.72,"mat":6.69,"mach":1.29,"mgmt":2.08,"prof":0.96,"total":17.74,"quota":"推荐定额： 砌墙脚手架，双排外架，高12m以内"},{"no":"8","cat":"措施项目","pn":"脚手架","name":"悬挑脚手架","unit":"座","feat":"脚手架","sec":"措施项目","labor":501.84,"mat":783.17,"mach":168.25,"mgmt":174.22,"prof":80.41,"total":1707.89,"quota":"推荐定额： 脚手架斜道高12m以内"},{"no":"9","cat":"措施项目","pn":"脚手架","name":"满堂脚手架","unit":"m²","feat":"脚手架","sec":"措施项目","labor":10.33,"mat":3.23,"mach":1.29,"mgmt":3.02,"prof":1.4,"total":19.27,"quota":"推荐定额： 基本层满堂脚手架高8m以内"},{"no":"10","cat":"措施项目","pn":"降水","name":"成井","unit":"根","feat":"轻型井点","sec":"措施项目","labor":46.0,"mat":31.96,"mach":18.81,"mgmt":16.85,"prof":7.78,"total":121.4,"quota":"推荐定额： 1. 施工降水轻型井点，降水安装 2. 施工降水轻型井点，降水拆除"},{"no":"11","cat":"措施项目","pn":"降水","name":"排水、降水","unit":"昼夜","feat":"降水","sec":"措施项目","labor":147.6,"mat":13.93,"mach":97.92,"mgmt":63.84,"prof":29.46,"total":352.75,"quota":"推荐定额： 施工降水轻型井点，降水使用"}];
+let qdjSel=null, qdjCat='', qdjSortKey='no';
+function qdjInit(){
+  const totalEl=document.getElementById('qdjTotal'); if(totalEl) totalEl.textContent=QDJ_DATA.length;
+  const secs=['全部'].concat([...new Set(QDJ_DATA.map(d=>d.sec))].filter(Boolean));
+  const tabs=document.getElementById('qdjTabs');
+  if(tabs) tabs.innerHTML=secs.map(s=>`<button class="t ${s==='全部'?'on':''}" onclick="qdjSetCat('${esc(s)}',this)">${s}</button>`).join('');
+  qdjRenderList();
+}
+function qdjSetCat(c,btn){
+  qdjCat=(c==='全部'?'':c);
+  document.querySelectorAll('#qdjTabs .t').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  qdjRenderList();
+}
+/* 智能多关键词打分：名称/项目/特征/推荐定额/类别 加权 */
+function qdjMatch(q){
+  q=(q||'').trim().toLowerCase();
+  if(!q) return QDJ_DATA.slice();
+  const kw=q.split(/[\s,，、+]+/).filter(Boolean);
+  const scored=[];
+  QDJ_DATA.forEach(d=>{
+    const name=d.name.toLowerCase(), pn=d.pn.toLowerCase(), cat=d.cat.toLowerCase();
+    const feat=(d.feat||'').toLowerCase(), quota=(d.quota||'').toLowerCase();
+    const hay=name+' '+pn+' '+cat+' '+feat+' '+quota;
+    let s=0;
+    if(name.includes(q)) s+=120;
+    if(pn.includes(q)) s+=70;
+    if(cat.includes(q)) s+=40;
+    kw.forEach(k=>{ if(hay.includes(k)) s+=22; });
+    if(name.indexOf(q[0])===0) s+=8;
+    if(s>0) scored.push({d,s});
+  });
+  scored.sort((a,b)=>b.s-a.s);
+  return scored.map(x=>x.d);
+}
+function qdjFiltered(){
+  let list=qdjMatch(document.getElementById('qdjSearch').value);
+  if(qdjCat) list=list.filter(d=>d.sec===qdjCat);
+  const k=qdjSortKey;
+  if(k==='total') list.sort((a,b)=>a.total-b.total);
+  else if(k==='totalDesc') list.sort((a,b)=>b.total-a.total);
+  else list.sort((a,b)=>String(a.no).localeCompare(String(b.no),'zh-CN',{numeric:true}));
+  return list;
+}
+function qdjSort(k,btn){
+  qdjSortKey=k;
+  document.querySelectorAll('.qdj-tools .btn-s').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  qdjRenderList();
+}
+function qdjRenderList(){
+  const box=document.getElementById('qdjList'); if(!box) return;
+  const list=qdjFiltered();
+  const cnt=document.getElementById('qdjCount'); if(cnt) cnt.textContent='匹配 '+list.length+' / '+QDJ_DATA.length+' 条';
+  if(!list.length){ box.innerHTML='<div class="empty">未找到相关清单项目</div>'; return; }
+  box.innerHTML=list.slice(0,120).map(d=>{
+    const idx=QDJ_DATA.indexOf(d);
+    return `<div class="li" onclick="qdjShow(${idx})">
+      <div class="info"><div class="nm">${esc(d.name)}</div>
+        <div class="sp">${esc(d.cat)} · ${esc(d.pn)} · ${esc(d.sec)}</div></div>
+      <div class="u">${esc(d.unit)}</div>
+      <div class="tp">¥${d.total.toFixed(2)}</div>
+    </div>`;
+  }).join('')+(list.length>120?`<div class="hint">仅显示前 120 条，共 ${list.length} 条，请细化关键词</div>`:'');
+}
+function qdjOnInput(){
+  const q=document.getElementById('qdjSearch').value.trim();
+  const box=document.getElementById('qdjSugg');
+  if(!q){ box.style.display='none'; box.innerHTML=''; qdjRenderList(); return; }
+  const list=qdjMatch(q).slice(0,10);
+  if(!list.length){ box.innerHTML='<div class="itm"><div class="mt">未找到相关清单项目</div></div>'; box.style.display='block'; qdjRenderList(); return; }
+  box.innerHTML=list.map(d=>{
+    const idx=QDJ_DATA.indexOf(d);
+    return `<div class="itm" onclick="qdjShow(${idx})">
+      <div class="nm">${esc(d.name)}</div>
+      <div class="mt">${esc(d.cat)} · ${esc(d.pn)} · <span class="rg">¥${d.total.toFixed(2)}/${esc(d.unit)}</span></div>
+    </div>`;
+  }).join('');
+  box.style.display='block';
+  qdjRenderList();
+}
+function qdjHideSugg(){ const b=document.getElementById('qdjSugg'); if(b) b.style.display='none'; }
+function qdjShow(idx){
+  const d=QDJ_DATA[idx]; if(!d) return;
+  qdjSel=d; qdjHideSugg();
+  document.getElementById('qdjSearch').value=d.name;
+  const parts=[['人工费',d.labor,'b1'],['材料费',d.mat,'b2'],['机械费',d.mach,'b3'],['管理费',d.mgmt,'b4'],['利润',d.prof,'b5']];
+  const tot=d.total||1;
+  const bar=parts.map(([nm,v,cl])=>{
+    const pct=v/tot*100;
+    return `<span class="${cl}" style="width:${pct}%" title="${nm} ${v.toFixed(2)} (${pct.toFixed(1)}%)">${pct>=12?pct.toFixed(0)+'%':''}</span>`;
+  }).join('');
+  const legend=parts.map(([nm,v,cl])=>`<div><i style="background:${cl==='b1'?'#2563eb':cl==='b2'?'#f59e0b':cl==='b3'?'#10b981':cl==='b4'?'#8b5cf6':'#ec4899'}"></i>${nm} ${v.toFixed(2)} 元</div>`).join('');
+  const direct=d.labor+d.mat+d.mach, mg=d.mgmt+d.prof;
+  const dom=direct>=d.mat*1.5&&d.mat>0?'材料费占主导':(d.labor>d.mat?'人工费占主导':'均衡型');
+  document.getElementById('qdjTitle').textContent=d.name;
+  document.getElementById('qdjDetail').innerHTML=`
+    <h4>📌 基本信息</h4>
+    <table>
+      <tr><th>清单编号</th><td>${esc(d.no)}</td><th>项目类别</th><td class="l">${esc(d.cat)}</td></tr>
+      <tr><th>项目名称</th><td class="l">${esc(d.pn)}</td><th>计量单位</th><td>${esc(d.unit)}</td></tr>
+      <tr><th>所属分部</th><td class="l" colspan="3">${esc(d.sec)}</td></tr>
+    </table>
+    <h4>💰 综合单价构成：¥${d.total.toFixed(2)} / ${esc(d.unit)}</h4>
+    <div class="qdj-bar">${bar}</div>
+    <div class="qdj-legend">${legend}</div>
+    <table style="margin-top:8px">
+      <tr><th>人工费</th><th>材料费</th><th>机械费</th><th>管理费</th><th>利润</th><th>综合单价</th></tr>
+      <tr><td>${d.labor.toFixed(2)}</td><td>${d.mat.toFixed(2)}</td><td>${d.mach.toFixed(2)}</td>
+        <td>${d.mgmt.toFixed(2)}</td><td>${d.prof.toFixed(2)}</td><td><b>${d.total.toFixed(2)}</b></td></tr>
+    </table>
+    <h4>🧮 理性分析</h4>
+    <p>直接费（人+材+机）<b>${direct.toFixed(2)} 元</b>，占综合单价 <b>${(direct/tot*100).toFixed(1)}%</b>；管理费+利润 <b>${mg.toFixed(2)} 元</b>，占 <b>${(mg/tot*100).toFixed(1)}%</b>。费用结构判定：<b>${dom}</b>。综合单价由五项费用累加，各项数据来源可靠、合计一致，可作为清单组价与询价核对依据。</p>
+    <h4>📐 项目特征</h4>
+    <p>${d.feat?esc(d.feat):'（原表未填写特征描述）'}</p>
+    <h4>📖 推荐执行定额子目</h4>
+    <p>${d.quota?esc(d.quota):'（原表未填写推荐定额）'}</p>
+    <p class="qdj-note">数据来源：清单价统计.xlsx。综合单价为示例测算值，正式计价请结合当地最新信息价与设计图纸核实。</p>`;
+  const card=document.getElementById('qdjResultCard'); card.style.display='';
+  try{ card.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
+}
+function qdjAddToQuote(){
+  if(!qdjSel){ alert('请先选择一条清单项目'); return; }
+  items.push({ id:uid(), type:'item', name:qdjSel.name, spec:qdjSel.pn||'', unit:qdjSel.unit||'项', qty:1, price:qdjSel.total, quotas:[] });
+  render();
+  tab('edit', document.querySelector('.tabbar button'));
+  alert('已带入清单：'+qdjSel.name+'（综合单价 ¥'+qdjSel.total.toFixed(2)+'）');
+}
+
+/* ========== 全国建材价格查询 ========== */
+let pqSel = null;   /* 当前查看的材料 */
+let pqCat = '';     /* 当前分部筛选：空=全部 */
+
+/* 汇总内置材料库 + 用户导入的官方定额子目，附稳定索引 */
+function pqAll(){
+  const arr = PRICE_DB.map((d,i)=>({...d, _idx:i, _imp:false}));
+  NM_IMPORTED.forEach((d,i)=>arr.push({
+    ...d, name:d.name, spec:d.s||'', low:d.low, mid:d.mid, high:d.high,
+    unit:d.unit, cat:'官方定额', sub:d.chapter||'定额子目', k:d.k||'',
+    path:'内蒙古2017定额 / '+(d.chapter||''), _idx:PRICE_DB.length+i, _imp:true
+  }));
+  return arr;
+}
+function pqInit(){
+  const cats = ['全部'].concat(PRICE_TREE.map(d=>d.name));
+  const tabs=document.getElementById('pqTabs');
+  if(tabs) tabs.innerHTML=cats.map(c=>`<button class="t ${c==='全部'?'on':''}" onclick="pqSetCat('${esc(c)}',this)">${c}</button>`).join('');
+  pqRenderList();
+}
+function pqSetCat(c,btn){
+  pqCat = (c==='全部'?'':c);
+  document.querySelectorAll('#pqTabs .t').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  pqRenderList();
+}
+function pqFilter(q){
+  q=(q||'').trim().toLowerCase();
+  let list = pqAll();
+  if(pqCat) list=list.filter(d=>d.cat===pqCat);
+  if(q){
+    const kw=q.split(/[\s,，、]+/).filter(Boolean);
+    list=list.filter(d=>{
+      const hay=(d.name+' '+(d.spec||'')+' '+(d.k||'')+' '+(d.cat||'')+' '+(d.sub||'')).toLowerCase();
+      return hay.includes(q)||kw.every(k=>hay.includes(k));
+    });
+  }
+  return list;
+}
+function pqRenderList(){
+  const box=document.getElementById('pqList');
+  if(!box) return;
+  const list=pqFilter('');
+  if(!list.length){ box.innerHTML='<div class="empty">该分部暂无材料</div>'; return; }
+  box.innerHTML=list.slice(0,60).map(d=>{
+    const p=cityPrice(d,'全国均价');
+    return `<div class="li" onclick="pqShow(${d._idx})">
+      <div><div class="nm">${esc(d.name)}${d._imp?' <span class="badge-ai">官方</span>':''}</div>
+        <div class="sp">${esc(d.spec||'')} · ${esc(d.sub||'')}</div></div>
+      <div class="u">${esc(d.unit||'')}</div>
+      <div class="mp">¥${p.mid}</div>
+    </div>`;
+  }).join('')+(list.length>60?`<div class="hint">仅显示前 60 条，共 ${list.length} 条，可用搜索框缩小范围</div>`:'');
+}
+function pqOnInput(){
+  const q=document.getElementById('pqSearch').value.trim();
+  const box=document.getElementById('pqSugg');
+  if(!q){ box.style.display='none'; box.innerHTML=''; return; }
+  const list=pqFilter(q).slice(0,10);
+  if(!list.length){ box.innerHTML='<div class="itm"><div class="mt">未找到相关材料，换个关键词试试</div></div>'; box.style.display='block'; return; }
+  box.innerHTML=list.map(d=>{
+    const p=cityPrice(d,'全国均价');
+    return `<div class="itm" onclick="pqShow(${d._idx})">
+      <div class="nm">${esc(d.name)}${d._imp?' <span class="badge-ai">官方</span>':''}</div>
+      <div class="mt">${esc(d.spec||'')} · ${esc(d.sub||'')} · 全国均价 <span class="rg">¥${p.low}~${p.high}</span>（中 ¥${p.mid}）</div>
+    </div>`;
+  }).join('');
+  box.style.display='block';
+}
+function pqHideSugg(){ const b=document.getElementById('pqSugg'); if(b) b.style.display='none'; }
+function pqShow(idx){
+  const d=pqAll()[idx];
+  if(!d) return;
+  pqSel=d;
+  pqHideSugg();
+  document.getElementById('pqSearch').value=d.name;
+  const p0=cityPrice(d,'全国均价');
+  document.getElementById('pqTitle').textContent=d.name;
+  document.getElementById('pqStat').innerHTML=`
+    <div class="st"><b>¥${p0.low}</b><span>全国低价</span></div>
+    <div class="st"><b>¥${p0.mid}</b><span>全国中价</span></div>
+    <div class="st"><b>¥${p0.high}</b><span>全国高价</span></div>
+    <div class="st"><b>${esc(d.unit||'')}</b><span>计量单位</span></div>`;
+  const cities=Object.keys(CITIES);
+  document.getElementById('pqCity').innerHTML=cities.map(c=>{
+    const p=cityPrice(d,c);
+    return `<div class="c ${c===curCity?'hl':''}">
+      <div class="cn">${esc(c)}<em>×${p.rate}</em></div>
+      <div class="pr">¥${p.mid}</div>
+      <div class="rng">低 ${p.low} · 高 ${p.high}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('pqDetail').innerHTML=`
+    <h4>📦 材料详解</h4>
+    <table>
+      <tr><th>材料名称</th><td class="l">${esc(d.name)}</td><th>计量单位</th><td>${esc(d.unit||'')}</td></tr>
+      <tr><th>规格/说明</th><td class="l">${esc(d.spec||'—')}</td><th>所属分项</th><td>${esc(d.sub||'—')}</td></tr>
+      <tr><th>所属分部</th><td class="l">${esc(d.cat||'—')}</td><th>来源</th><td>${d._imp?'官方定额':'经验参考库'}</td></tr>
+      <tr><th>检索关键词</th><td class="l" colspan="3">${esc(d.k||'—')}</td></tr>
+    </table>
+    <h4>💡 价格说明</h4>
+    <p>以全国均价为基准（系数 1.00），按各城市造价水平系数换算：低 / 中 / 高价为市场经验区间，中价常用于快速报价。当前材料全国中价 <b>¥${p0.mid}/${esc(d.unit||'')}</b>，例如北京（×${CITIES['北京']}）约 <b>¥${cityPrice(d,'北京').mid}</b>，阿拉善盟（×${CITIES['阿拉善盟']}）约 <b>¥${cityPrice(d,'阿拉善盟').mid}</b>。共覆盖 ${cities.length} 个城市。</p>
+    <h4>📐 数据来源与免责</h4>
+    <p>数据为各地建设工程材料信息价与市场综合价的经验区间换算，仅供报价参考，不构成正式造价依据。正式计价请以当地造价站最新信息价、市场询价及合同约定为准。${d._imp?'该条目来自用户导入的官方定额子目，价格按导入数据展示。':''}</p>`;
+  const card=document.getElementById('pqResultCard');
+  card.style.display='';
+  try{ card.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
+}
+function pqAddToQuote(){
+  if(!pqSel){ alert('请先选择一种材料'); return; }
+  const p=cityPrice(pqSel, curCity);
+  items.push({ id:uid(), type:'item', name:pqSel.name, spec:pqSel.spec||'', unit:pqSel.unit||'项', qty:1, price:p.mid, quotas:[] });
+  render();
+  tab('edit', document.querySelector('.tabbar button'));
+  alert('已按 '+curCity+' 参考中价 ¥'+p.mid+' 带入清单：'+pqSel.name);
 }
 
 /* 初始化 */
