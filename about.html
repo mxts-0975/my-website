@@ -253,6 +253,22 @@ input.num,td input{text-align:right}
     <div class="wrap"><table id="tbBoq"></table></div>
     <p class="mini" style="margin-top:7px">清单合价 = 数量 × 单价；某工程清单合计大于 0 时，工程分析里该工程的订单价自动取此合计（不再用手录订单价）。删除清单项需密码验证。</p>
   </div>
+  <div class="card">
+    <h2>动态施工进度完成情况 <span class="tag">按工程逐条录入已完成产值，动态分析工程盈亏</span></h2>
+    <div class="bar noprint">
+      <button class="btn sm" onclick="UI.progDlg()">＋ 录入进度</button>
+      <button class="btn sm gh" onclick="CSV.t('prog')">⤓ 导出CSV</button>
+      <button class="btn sm gray" onclick="window.print()">🖨 打印</button>
+      <span class="spacer"></span>
+      <label>工程</label><select id="pgProj" style="width:150px" onchange="UI.renderProgress()"></select>
+    </div>
+    <div class="kpis" id="kpiProg"></div>
+    <div class="subh">进度完成明细 <span class="mini">逐条录入各阶段/节点实际完成产值</span></div>
+    <div class="wrap"><table id="tbProg"></table></div>
+    <div class="subh">动态盈亏分析 <span class="mini">按工程汇总：已完成产值 − 动态成本（工资合计 + 支出合计，口径同工程分析）</span></div>
+    <div class="wrap"><table id="tbProgAn"></table></div>
+    <p class="mini" style="margin-top:7px">已完成产值 = 该工程所有进度记录金额之和；动态成本取「工程分析」中该工程的动态总金额（工资合计 + 支出合计），不改动原有工程分析；<b>动态盈亏</b> = 已完成产值 − 动态成本，盈亏率 = 动态盈亏 ÷ 已完成产值。删除进度记录需密码验证。</p>
+  </div>
 </section>
 
 <!-- ============ 工程统计 ============ -->
@@ -474,6 +490,32 @@ input.num,td input{text-align:right}
       ⑧ 工程分析里登记甲方拨款、期初资金 → 看净投入与最右列盈亏。
     </p>
   </div>
+  <div class="card">
+    <h2>说明书 <span class="tag">《工地记工-经营台帐》小程序使用说明书</span></h2>
+    <p class="hint" style="border-style:solid">
+      <b>小程序优点:</b><br>
+      1. 可以多项目工程同时记录。<br>
+      2. 可以动态查看工程盈亏，实时掌握项目盈利情况。资金使用情况。动态分析工程用工情况、资金流水情况等。<br>
+      3. 总得说就是一个适合小的工程公司或个体的非常好用的小程序。<br>
+      <b>“记工录入”</b><br>
+      1. 第一步，先录入新增工程、新增工人。<br>
+      2. 然后选择月份日期记工。<br>
+      <b>“工程项目清单”</b><br>
+      1. 录入工程清单。详细录入。<br>
+      <b>“各工程统计”</b><br>
+      1. 这一页不用输入，属于查看页<br>
+      <b>“工人结算”</b><br>
+      1. 这一页录入工人借支付款<br>
+      <b>“资金流水”</b><br>
+      1. 首先添加类型（也就是你想统计的类型，例如:伙食、工具、材料、机械。。。。。等）<br>
+      2. 录入其他项、材料、机械3个品种的详细录入<br>
+      3. 注意事项，所有的工程支出不要漏掉。<br>
+      <b>“工程分析”</b><br>
+      1. 录入详细甲方拨款，期初资金（也就是自己的垫资）。<br>
+      <b>关键总结:</b><br>
+      甲方代付资金（例如:钢筋款），要在支出流水和甲方拨款同时记录。
+    </p>
+  </div>
 </section>
 
 <!-- ============ 施工日记 ============ -->
@@ -518,7 +560,7 @@ input.num,td input{text-align:right}
 <script>
 /* ==================== 数据层 ==================== */
 const KEY='gongdi_jigong_v2';
-const DEFAULT={projects:[],workers:[],dates:[],cells:{},loans:[],cash:[],orders:[],pays:[],starts:[],boqs:[],diaries:[],todos:[],
+const DEFAULT={projects:[],workers:[],dates:[],cells:{},loans:[],cash:[],orders:[],pays:[],starts:[],boqs:[],diaries:[],todos:[],progress:[],
   trades:[],overtime:[],cashTypes:['材料','机械','杂支','其他'],
   loanNotes:['借支','生活费','预付工资','结清尾款','其他'],cfg:{otW:1.5,otE:2,otH:3,stdHours:8}};
 let D=JSON.parse(JSON.stringify(DEFAULT));
@@ -741,7 +783,7 @@ const n2=v=>(Math.round((v||0)*100)/100).toLocaleString();
 const money=v=>(v<0?'−':'')+Math.abs(Math.round(v||0)).toLocaleString();
 
 /* ==================== 界面 ==================== */
-const PAGES=[['work','📝 记工录入','记工'],['boq','📑 工程项目清单','清单'],['proj','🏢 各工程统计','统计'],['worker','👷 工人结算','工人'],['cash','💰 资金流水','流水'],['an','📊 工程分析','分析'],['diary','📔 施工日记','日记'],['set','⚙ 设置','设置']];
+const PAGES=[['work','📝 记工录入','记工'],['boq','📑 工程项目清单','清单'],['proj','🏢 各工程统计','统计'],['worker','👷 工人结算','工人'],['cash','💰 资金流水','流水'],['an','📊 工程分析','分析'],['diary','📔 施工日记','日记'],['set','⚙ 设置及说明','设置']];
 const TYPES=()=>D.cashTypes&&D.cashTypes.length?D.cashTypes:['材料','机械','杂支','其他'];
 /* 工程分析页“录入明细”三类记录：订单价 / 甲方拨款 / 期初资金 */
 const ANDET={order:{name:'订单价',arr:()=>D.orders},pay:{name:'甲方拨款',arr:()=>D.pays},start:{name:'期初资金',arr:()=>D.starts||[]}};
@@ -805,6 +847,7 @@ const UI={
     const wOpts=D.workers.map(w=>`<option value="${w.id}">${this.esc(w.name)}（${n0(w.wage)}/天）</option>`).join('');
     ['fProj','cProj'].forEach(id=>{const e=document.getElementById(id);if(e){const v=e.value;e.innerHTML='<option value="">全部工程</option>'+(id==='cProj'?`<option value="${ALLPID}">仅看公摊费用</option>`:'')+pOpts;e.value=v;}});
     const bp=document.getElementById('bProj');if(bp){const v=bp.value;bp.innerHTML='<option value="">全部工程</option>'+pOpts;bp.value=v;}
+    const pgp=document.getElementById('pgProj');if(pgp){const v=pgp.value;pgp.innerHTML='<option value="">全部工程</option>'+pOpts;pgp.value=v;}
     const dp=document.getElementById('dProj');if(dp){const v=dp.value;dp.innerHTML='<option value="">全部工程</option>'+`<option value="${ALLPID}">全部工程（公摊）</option>`+pOpts;dp.value=v;}
     const tdp=document.getElementById('tProj');if(tdp){const v=tdp.value;tdp.innerHTML='<option value="">全部工程</option>'+`<option value="${ALLPID}">全部工程（公摊）</option>`+pOpts;tdp.value=v;}
     const ct=document.getElementById('cType');if(ct){const v=ct.value;ct.innerHTML='<option value="">全部类型</option>'+TYPES().map(t=>`<option>${t}</option>`).join('');ct.value=v;}
@@ -830,7 +873,7 @@ const UI={
     b2+='</tbody>';document.getElementById('tbWork0')||0;document.getElementById('tbBase').insertAdjacentHTML('afterend','');
     this.renderWorkers(b2);
     const ps=document.getElementById('pwdState');if(ps)ps.textContent=Sec.stateText();
-    this.renderBoq();this.renderTypes();this.renderTrades();this.renderOt();this.renderWork();this.renderProj();this.renderWorker();this.renderCash();this.renderAn();this.renderDiary();this.renderTodos();
+    this.renderBoq();this.renderProgress();this.renderTypes();this.renderTrades();this.renderOt();this.renderWork();this.renderProj();this.renderWorker();this.renderCash();this.renderAn();this.renderDiary();this.renderTodos();
     this.foldTables();
   },
   renderWorkers(b2){
@@ -924,6 +967,79 @@ const UI={
     b.note=document.getElementById('i5').value.trim();
     Store.save();this.close();this.render();UI.flash('清单项已修改');},
   delBoq(id){Sec.guard('删除这条清单项？工程订单价会随之重新计算',()=>{D.boqs=D.boqs.filter(b=>b.id!==id);Store.save();this.render();});},
+  /* --- 动态施工进度完成情况 --- */
+  renderProgress(){
+    const tb=document.getElementById('tbProg');if(!tb)return;
+    const esc=this.esc,pg=document.getElementById('pgProj'),fp=pg?pg.value:'';
+    D.progress=D.progress||[];
+    const rows=D.progress.filter(r=>!fp||r.pid===fp)
+      .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||C.pName(a.pid).localeCompare(C.pName(b.pid),'zh'));
+    const sumDone=rows.reduce((s,r)=>s+(parseFloat(r.amount)||0),0);
+    const doneByPid={};D.progress.forEach(r=>{doneByPid[r.pid]=(doneByPid[r.pid]||0)+(parseFloat(r.amount)||0);});
+    const anRows=C.analysis().filter(a=>!fp||a.pid===fp);
+    const sumCost=anRows.reduce((s,a)=>s+a.total,0),sumProfit=sumDone-sumCost;
+    document.getElementById('kpiProg').innerHTML=
+      k('进度记录',rows.length,'条')+k('已完成产值',n0(sumDone),'元','b')+
+      k('动态成本合计',n0(sumCost),'元','w')+k('动态盈亏',n0(sumProfit),'元',sumProfit>=0?'':'r');
+    let h='<thead><tr><th class="l">日期</th><th class="l">工程</th><th class="l">施工阶段 / 完成内容</th><th>完成产值(元)</th><th class="l">进度说明</th><th style="width:100px">操作</th></tr></thead><tbody>';
+    rows.forEach(r=>{
+      h+=`<tr><td class="l">${esc(r.date||'—')}</td><td class="l"><b>${esc(C.pName(r.pid))}</b></td>
+        <td class="l">${esc(r.stage||'')}</td><td class="pos"><b>${n0(r.amount)}</b></td>
+        <td class="l mini">${esc(r.note||'')}</td>
+        <td><button class="btn sm gh" onclick="UI.progDlg('${r.id}')">改</button> <button class="btn sm dn" onclick="UI.delProg('${r.id}')">删</button></td></tr>`;
+    });
+    h+=rows.length?`<tr class="sum"><td class="l" colspan="3">合计</td><td>${n0(sumDone)}</td><td colspan="2"></td></tr></tbody>`
+      :'<tr><td colspan="6" class="empty">暂无进度记录，点上方「＋ 录入进度」添加</td></tr></tbody>';
+    tb.innerHTML=h;
+    let a='<thead><tr><th class="l">工程</th><th>已完成产值(元)</th><th>订单价(元)</th><th>完成率</th><th>动态成本(元)<br><span class="mini">工资+支出</span></th><th>动态盈亏(元)</th><th>盈亏率</th></tr></thead><tbody>';
+    anRows.forEach(r=>{
+      const done=doneByPid[r.pid]||0,prof=done-r.total;
+      a+=`<tr><td class="l"><b>${esc(r.name)}</b></td><td>${n0(done)}</td><td>${n0(r.ord)}</td>
+        <td>${r.ord?Math.round(done/r.ord*1000)/10+'%':'—'}</td><td>${n0(r.total)}</td>
+        <td class="${prof>=0?'pos':'neg'}"><b>${n0(prof)}</b></td><td>${done?Math.round(prof/done*1000)/10+'%':'—'}</td></tr>`;
+    });
+    const sumOrd=anRows.reduce((s,a)=>s+a.ord,0);
+    a+=`<tr class="sum"><td class="l">合计</td><td>${n0(sumDone)}</td><td>${n0(sumOrd)}</td>
+      <td>${sumOrd?Math.round(sumDone/sumOrd*1000)/10+'%':'—'}</td>
+      <td>${n0(sumCost)}</td><td class="${sumProfit>=0?'pos':'neg'}"><b>${n0(sumProfit)}</b></td>
+      <td>${sumDone?Math.round(sumProfit/sumDone*1000)/10+'%':'—'}</td></tr></tbody>`;
+    document.getElementById('tbProgAn').innerHTML=a;
+  },
+  progDlg(id){
+    const editing=!!id,r=editing?(D.progress||[]).find(x=>x.id===id):null;
+    if(editing&&!r)return alert('记录不存在');
+    if(!D.projects.length)return alert('先建工程');
+    D.progress=D.progress||[];
+    const pg=document.getElementById('pgProj'),v=pg?pg.value:'';
+    const selPid=r?r.pid:(v||D.projects[0].id);
+    const saveBtn=editing?`<button class="btn" onclick="UI.saveProgEdit('${id}')">保存修改</button>`:`<button class="btn" onclick="UI.doProg()">保存</button>`;
+    this.dlg(`<h3>${editing?'✎ 修改':'＋ 录入'}施工进度</h3>
+      <div class="row2"><div class="fld"><label>工程</label><select id="s1">${D.projects.map(p=>`<option value="${p.id}"${p.id===selPid?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+      <div class="fld"><label>日期</label><input id="i1" type="date" value="${esc(r?r.date:new Date().toISOString().slice(0,10))}"></div></div>
+      <div class="fld"><label>施工阶段 / 完成内容</label><input id="i2" value="${esc(r?r.stage:'')}" placeholder="如：主体结构封顶 / 三层砌筑完成"></div>
+      <div class="fld"><label>完成产值(元)</label><input id="i3" type="number" step="0.01" value="${r?r.amount:''}" placeholder="本阶段实际完成的工程产值"></div>
+      <div class="fld"><label>进度说明</label><textarea id="i4" rows="2">${esc(r?r.note:'')}</textarea></div>
+      <p class="mini">完成产值按该阶段实际完成量折算；下方「动态盈亏分析」自动按工程汇总已完成产值，减去工程分析中的动态成本（工资合计 + 支出合计）。</p>
+      <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button>${saveBtn}</div>`);
+  },
+  doProg(){
+    const stage=document.getElementById('i2').value.trim(),amt=parseFloat(document.getElementById('i3').value)||0;
+    if(!stage)return alert('填写施工阶段 / 完成内容');
+    if(amt<=0)return alert('填写完成产值（大于 0）');
+    D.progress.push({id:Store.uid(),pid:document.getElementById('s1').value,date:document.getElementById('i1').value,
+      stage,amount:amt,note:document.getElementById('i4').value.trim()});
+    Store.save();this.close();this.render();UI.flash('进度已录入');
+  },
+  saveProgEdit(id){
+    const r=(D.progress||[]).find(x=>x.id===id);if(!r)return alert('记录不存在');
+    const stage=document.getElementById('i2').value.trim(),amt=parseFloat(document.getElementById('i3').value)||0;
+    if(!stage)return alert('填写施工阶段 / 完成内容');
+    if(amt<=0)return alert('填写完成产值（大于 0）');
+    r.pid=document.getElementById('s1').value;r.date=document.getElementById('i1').value;
+    r.stage=stage;r.amount=amt;r.note=document.getElementById('i4').value.trim();
+    Store.save();this.close();this.render();UI.flash('进度已修改');
+  },
+  delProg(id){Sec.guard('删除这条进度记录？',()=>{D.progress=(D.progress||[]).filter(r=>r.id!==id);Store.save();this.render();});},
   renderTypes(){
     const e=document.getElementById('typeChips');if(!e)return;
     e.innerHTML=TYPES().map((t,i)=>{
@@ -1754,6 +1870,15 @@ const CSV={
       (D.boqs||[]).forEach(b=>r.push([C.pName(b.pid),b.name,b.unit,b.qty,b.price,(+b.qty||0)*(+b.price||0),b.note]));
       const total=(D.boqs||[]).reduce((s,b)=>s+(parseFloat(b.qty)||0)*(parseFloat(b.price)||0),0);
       r.push(['合计','','','','',Math.round(total),'']);this.dl('工程项目清单',r);}
+    else if(k==='prog'){const r=[['日期','工程','施工阶段/完成内容','完成产值(元)','进度说明']];
+      (D.progress||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(x=>r.push([x.date||'',C.pName(x.pid),x.stage||'',Math.round(x.amount||0),x.note||'']));
+      r.push(['合计','','',Math.round((D.progress||[]).reduce((s,x)=>s+(parseFloat(x.amount)||0),0)),'']);
+      r.push([]);r.push(['动态盈亏分析']);
+      r.push(['工程','已完成产值(元)','订单价(元)','动态成本(元)','动态盈亏(元)','盈亏率%']);
+      const done={};(D.progress||[]).forEach(x=>{done[x.pid]=(done[x.pid]||0)+(parseFloat(x.amount)||0);});
+      C.analysis().forEach(a=>{const d=done[a.pid]||0,prof=d-a.total;
+        r.push([a.name,Math.round(d),Math.round(a.ord),Math.round(a.total),Math.round(prof),d?Math.round(prof/d*1000)/10:0]);});
+      this.dl('动态施工进度与盈亏',r);}
     else if(k==='bal'){const cf=C.cashFlow();
       const r=[['项目','金额(元)','说明'],
         ['期初资金',cf.start,'各工程开工时自有投入 + 全部工程（公摊）（各取最新一条）']];
