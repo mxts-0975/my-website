@@ -63,7 +63,7 @@ main{padding:14px 16px 60px;max-width:1680px;margin:0 auto}
 .fold-hd{padding:6px 10px;font-size:12.5px;font-weight:700;color:var(--main);background:var(--bg);user-select:none}
 .fold-hd .mini{font-weight:400;margin-left:6px}
 .fold-bd{max-height:0;overflow:hidden;transition:max-height .22s ease}
-.fold:hover .fold-bd,.fold:focus-within .fold-bd,.fold.open .fold-bd{max-height:70vh;overflow:auto}
+.fold.open .fold-bd{max-height:70vh;overflow:auto}
 .fold-bd>.wrap{max-height:none;border-radius:0}
 .fold-hd{cursor:pointer}
  tr.sum{background:var(--main-l)!important;font-weight:700}
@@ -222,13 +222,13 @@ input.num,td input{text-align:right}
     <div class="bar" id="projFilter"></div>
     <div class="wrap"><table id="tbWork"></table></div>
     <div class="fold">
-      <div class="fold-hd">工程名称表 <span class="mini">移入或点击展开</span></div>
+      <div class="fold-hd">工程名称表 <span class="mini">点击展开 / 点击关闭</span></div>
       <div class="fold-bd"><div class="wrap" style="max-height:none">
         <table id="tbBase"></table>
       </div></div>
     </div>
     <div class="fold">
-      <div class="fold-hd">工人名称表 <span class="mini">移入或点击展开</span></div>
+      <div class="fold-hd">工人名称表 <span class="mini">点击展开 / 点击关闭</span></div>
       <div class="fold-bd"><div class="wrap" style="max-height:none">
         <table id="tbWorkerBase"></table>
       </div></div>
@@ -353,7 +353,7 @@ input.num,td input{text-align:right}
     <div class="wrap"><table id="tbCashMach"></table></div>
     <div class="subh">其他资金流水 <span class="mini">杂支 / 其他等类型，含赊欠未付</span></div>
     <div class="wrap"><table id="tbCash"></table></div>
-    <div class="subh">各工程资金流水 <span class="mini">选择一个工程查看其流水；平常折叠，移入或点击展开</span></div>
+    <div class="subh">各工程资金流水 <span class="mini">选择一个工程查看其流水；平常折叠，点击展开 / 点击关闭</span></div>
     <div class="bar noprint">
       <label>选择工程</label><select id="cProjWin" style="width:170px" onchange="UI.renderCash()"></select>
       <span class="mini">每个工程一个小窗口，含材料款 / 机械费 / 其他资金流水 / 合计及该工程逐笔流水</span>
@@ -367,7 +367,7 @@ input.num,td input{text-align:right}
       <button class="btn sm gray" onclick="window.print()">🖨 打印</button>
     </div>
     <div class="wrap"><table id="tbType"></table></div>
-    <div class="subh">各类型资金流水 <span class="mini">选择一个类型查看其流水；平常折叠，移入或点击展开</span></div>
+    <div class="subh">各类型资金流水 <span class="mini">选择一个类型查看其流水；平常折叠，点击展开 / 点击关闭</span></div>
     <div class="bar noprint">
       <label>选择类型</label><select id="cTypeWin" style="width:170px" onchange="UI.renderCash()"></select>
       <span class="mini">小窗口显示该类型笔数、金额合计及逐笔流水</span>
@@ -879,11 +879,11 @@ const UI={
   renderWorkers(b2){
     let e=document.getElementById('tbWorkerBase');
     if(!e){const base=document.getElementById('tbBase');const anchor=base&&base.closest('.fold')?base.closest('.fold'):base;
-      if(anchor)anchor.insertAdjacentHTML('afterend','<div class="fold"><div class="fold-hd">工人名称表 <span class="mini">移入或点击展开</span></div><div class="fold-bd"><div class="wrap" style="max-height:none"><table id="tbWorkerBase"></table></div></div></div>');e=document.getElementById('tbWorkerBase');}
+      if(anchor)anchor.insertAdjacentHTML('afterend','<div class="fold"><div class="fold-hd">工人名称表 <span class="mini">点击展开 / 点击关闭</span></div><div class="fold-bd"><div class="wrap" style="max-height:none"><table id="tbWorkerBase"></table></div></div></div>');e=document.getElementById('tbWorkerBase');}
     if(!e)return;
     e.innerHTML=b2;
   },
-  /* --- 各页面列表统一折叠：移入或点击展开，点击标题可固定展开 --- */
+  /* --- 各页面列表统一折叠：点击标题展开 / 再点关闭 --- */
   foldTables(){
     document.querySelectorAll('section.page .wrap').forEach(w=>{
       if(w.dataset.folded||w.closest('.fold'))return;
@@ -897,7 +897,7 @@ const UI={
       if(!label){const h=card.querySelector('h2');label=h&&h.childNodes[0]?h.childNodes[0].textContent.trim():'列表';}
       const fold=document.createElement('div');fold.className='fold';
       const hd=document.createElement('div');hd.className='fold-hd';hd.textContent=label+' ';
-      const tip=document.createElement('span');tip.className='mini';tip.textContent='移入或点击展开';hd.appendChild(tip);
+      const tip=document.createElement('span');tip.className='mini';tip.textContent='点击展开 / 点击关闭';hd.appendChild(tip);
       const bd=document.createElement('div');bd.className='fold-bd';
       w.parentNode.insertBefore(fold,w);fold.appendChild(hd);fold.appendChild(bd);bd.appendChild(w);
       w.dataset.folded='1';if(sub&&sub.parentNode)sub.parentNode.removeChild(sub);
