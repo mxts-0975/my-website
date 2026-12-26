@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html data-page-node-id="quVvnmmYyvbkb2pe60kMSO" lang="zh-CN">
+<head data-page-node-id="ckkBH2ZZjvPEpac734Hm3w">
+<script data-page-node-id="gX3Kje83xTVtYQFrS50Ua8" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="kpJPGiOurMDHfdbL7cvWid" charset="UTF-8">
+<meta data-page-node-id="zIAwiiTW4wd8umcCUcH1uF" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="8KMVZHqNUZvYCqNJXyCepB" data-pnid-children="Wwa8MKSKLwCUekN6DpXQ1s">自由组合切图工具 · 最大 10×10</title>
+<style data-page-node-id="GH9BfOIvLT27E6nFciFwi0" data-pnid-children="YKd2iyvfuY9yHaDBROBE3k">
+  :root{
+    --bg:#f4f6fb; --panel:#ffffff; --border:#e3e8f2; --text:#0f172a;
+    --muted:#64748b; --primary:#4f46e5; --primary-hover:#4338ca;
+    --primary-soft:#eef2ff; --accent:#06b6d4; --danger:#ef4444;
+    --shadow:0 6px 24px rgba(15,23,42,.06); --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--text); font-size:13px; line-height:1.5;
+    display:flex; flex-direction:column; overflow:hidden;
+  }
+  button,input,select{font:inherit; color:inherit}
+  .topbar{
+    height:62px; flex:none; background:var(--panel); border-bottom:1px solid var(--border);
+    display:flex; align-items:center; justify-content:space-between; padding:0 20px; gap:16px;
+  }
+  .brand{display:flex; align-items:center; gap:12px; min-width:0}
+  .logo{
+    width:38px;height:38px;border-radius:10px;flex:none;
+    background:linear-gradient(135deg,#4f46e5,#06b6d4); color:#fff;
+    display:grid;place-items:center;font-size:20px;font-weight:700;
+    box-shadow:0 4px 12px rgba(79,70,229,.25);
+  }
+  .brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.2px;white-space:nowrap}
+  .brand p{margin:1px 0 0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .top-actions{display:flex;gap:8px;flex:none}
+  .btn{
+    border:1px solid var(--border); background:var(--panel); border-radius:8px;
+    padding:7px 13px; cursor:pointer; font-weight:600; transition:.15s; white-space:nowrap;
+  }
+  .btn:hover:not(:disabled){border-color:#c7d2fe;background:#f8faff}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .btn.primary:hover:not(:disabled){background:var(--primary-hover);border-color:var(--primary-hover)}
+  .btn.sm{padding:4px 9px;font-size:12px;font-weight:500}
+  .btn.danger:hover:not(:disabled){color:var(--danger);border-color:#fecaca;background:#fef2f2}
+  main{flex:1;min-height:0;display:flex}
+  .sidebar{
+    width:330px;flex:none;background:var(--panel);border-right:1px solid var(--border);
+    overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;
+  }
+  .card{border:1px solid var(--border);border-radius:var(--radius);padding:13px;background:#fff}
+  .card h2{
+    margin:0 0 10px;font-size:12px;font-weight:700;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.6px;display:flex;align-items:center;gap:7px;
+  }
+  .card h2 .badge{
+    margin-left:auto;font-size:10px;font-weight:600;background:var(--primary-soft);
+    color:var(--primary);padding:2px 7px;border-radius:99px;letter-spacing:0;
+  }
+  .dropzone{
+    border:1.5px dashed #cbd5e1;border-radius:10px;padding:16px 12px;text-align:center;
+    background:#f8fafc;cursor:pointer;transition:.15s;
+  }
+  .dropzone:hover,.dropzone.over{border-color:var(--primary);background:var(--primary-soft)}
+  .dropzone .icon{font-size:24px;line-height:1}
+  .dropzone .t1{font-weight:600;margin-top:6px}
+  .dropzone .t2{color:var(--muted);font-size:11px;margin-top:2px}
+  .file-info{
+    display:none;margin-top:9px;padding:7px 9px;border-radius:8px;background:#f1f5f9;
+    font-size:11px;color:var(--muted);word-break:break-all;
+  }
+  .file-info b{color:var(--text)}
+  .row{display:flex;align-items:center;gap:8px}
+  .row + .row{margin-top:9px}
+  .label{font-size:12px;color:var(--muted);min-width:62px;flex:none}
+  .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--border);border-radius:8px;overflow:hidden}
+  .stepper button{
+    width:28px;height:30px;border:0;background:#f8fafc;cursor:pointer;font-size:15px;font-weight:700;color:var(--muted);
+  }
+  .stepper button:hover{background:var(--primary-soft);color:var(--primary)}
+  .stepper input{
+    width:44px;height:30px;border:0;border-left:1px solid var(--border);border-right:1px solid var(--border);
+    text-align:center;font-weight:700;outline:none;background:#fff;-moz-appearance:textfield;
+  }
+  .stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  input[type=text],input[type=number],select{
+    border:1px solid var(--border);border-radius:7px;padding:5px 8px;outline:none;background:#fff;min-width:0;
+  }
+  input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+  .presets{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+  .chip{
+    border:1px solid var(--border);background:#f8fafc;border-radius:6px;padding:3px 8px;
+    cursor:pointer;font-size:11px;color:var(--muted);transition:.15s;
+  }
+  .chip:hover,.chip.active{background:var(--primary-soft);border-color:#c7d2fe;color:var(--primary);font-weight:600}
+  .ratio-group{margin-top:10px}
+  .ratio-group:first-of-type{margin-top:0}
+  .ratio-title{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+  .ratio-grid{display:flex;flex-wrap:wrap;gap:5px}
+  .ratio-item{display:flex;align-items:center;gap:3px;background:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:2px 5px}
+  .ratio-item span{font-size:10px;color:var(--muted);width:20px;text-align:center}
+  .ratio-item input{width:46px;padding:2px 3px;border:0;background:transparent;text-align:right;font-size:11px;font-weight:600}
+  .ratio-item em{font-style:normal;font-size:10px;color:var(--muted)}
+  .hint{font-size:11px;color:var(--muted);margin:7px 0 0}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .field{display:flex;flex-direction:column;gap:3px}
+  .field label{font-size:11px;color:var(--muted)}
+  .field input,.field select{width:100%}
+  input[type=range]{width:100%;accent-color:var(--primary)}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .actions .btn{text-align:center}
+  .stage{flex:1;min-width:0;display:flex;flex-direction:column}
+  .stage-toolbar{
+    height:44px;flex:none;background:var(--panel);border-bottom:1px solid var(--border);
+    display:flex;align-items:center;gap:8px;padding:0 16px;overflow-x:auto;
+  }
+  .toggle{display:inline-flex;align-items:center;gap:5px;cursor:pointer;color:var(--muted);font-size:12px;white-space:nowrap}
+  .toggle input{accent-color:var(--primary)}
+  .sep{width:1px;height:18px;background:var(--border);flex:none}
+  .status{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+  .canvas-wrap{
+    flex:1;min-height:220px;position:relative;display:flex;align-items:center;justify-content:center;
+    padding:18px;overflow:hidden;
+    background-color:#eef2f8;
+    background-image:radial-gradient(#cbd5e1 1px,transparent 1px);
+    background-size:16px 16px;
+  }
+  #preview{display:none;box-shadow:0 10px 30px rgba(15,23,42,.16);border-radius:2px;touch-action:none;user-select:none}
+  .empty{
+    text-align:center;color:var(--muted);max-width:320px;
+  }
+  .empty .big{font-size:42px;opacity:.55}
+  .empty h3{margin:8px 0 4px;font-size:15px;color:var(--text)}
+  .empty p{margin:0;font-size:12px}
+  .slice-panel{
+    height:210px;flex:none;background:var(--panel);border-top:1px solid var(--border);
+    display:flex;flex-direction:column;
+  }
+  .slice-head{
+    padding:8px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex:none;
+  }
+  .slice-head strong{font-size:12px}
+  .slice-head .spacer{flex:1}
+  .slice-table-wrap{flex:1;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th{
+    position:sticky;top:0;background:#f8fafc;color:var(--muted);font-weight:600;text-align:left;
+    padding:6px 10px;border-bottom:1px solid var(--border);white-space:nowrap;z-index:1;
+  }
+  td{padding:5px 10px;border-bottom:1px solid #f1f5f9;white-space:nowrap}
+  tbody tr{cursor:default}
+  tbody tr:hover{background:var(--primary-soft)}
+  tbody tr.active{background:#e0e7ff}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#0f172a;color:#fff;padding:9px 18px;border-radius:9px;font-size:12px;font-weight:500;
+    opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.2);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media (max-width:900px){
+    body{overflow:auto;height:auto;min-height:100%}
+    main{flex-direction:column}
+    .sidebar{width:100%;border-right:0;border-bottom:1px solid var(--border);overflow:visible}
+    .canvas-wrap{min-height:320px}
+    .stage{min-height:520px}
+    .brand p{display:none}
+  }
+</style>
+</head>
+<body data-page-node-id="lY8oEEBPt3obm5IpQ0JMy8">
+<header data-page-node-id="xZkip51fkYkOTgq5kAqVDM" class="topbar">
+  <div data-page-node-id="Rztnvchb09C9EMJ0LWSvH3" class="brand">
+    <div data-page-node-id="ZHUDE5pnnV35hQUYxtSf9H" class="logo"><!--pnid:lzS6W1i2UwfcLcfKo1xLBu-->▦</div>
+    <div data-page-node-id="u9fjHiCmIhGSj0V2ReZtF4">
+      <h1 data-page-node-id="sdzBP2agu8001H9325KPbE"><!--pnid:2Jhgb30acRtdw3z9x3t0Na-->自由组合切图工具</h1>
+      <p data-page-node-id="TgtHdPVMUKUq6qWtUbddfO"><!--pnid:lwMGIeHkHs2RhNXfnpkB2C-->图片像素尺寸可调 · 1–10 行 × 1–10 列自由组合 · 拖拽分割线 · 本地处理不上传图片</p>
+    </div>
+  </div>
+  <div data-page-node-id="bwuB8pf1vPkZAIQIvlJV8c" class="top-actions">
+    <button data-page-node-id="9oaQyvnOIaV6XJRZbvsl8s" class="btn" id="btnSample"><!--pnid:727Lyqa1ZzjFT60yh9MjBn-->载入示例图</button>
+    <button data-page-node-id="OyjkM7fOphy3gVH7gBSXXg" class="btn primary" disabled id="btnZip"><!--pnid:xgT8LDN3yC33xPy2t1YH0D-->打包下载 ZIP</button>
+  </div>
+</header>
+
+<main data-page-node-id="pjNFlCnSoORU5jZuqcd5Mk">
+  <aside data-page-node-id="15Mly14sgpS2aBfZMvufUZ" class="sidebar">
+    <section data-page-node-id="S6kPa6TXtQDYDCfLpxatXq" class="card">
+      <h2 data-page-node-id="6OtA8WuPm9wKv0BipSUoiH"><!--pnid:0UakWYZs8mng8GAlVEqODp-->① 导入图片</h2>
+      <div data-page-node-id="SetY6iiBzuTgZYNPOJl6es" class="dropzone" id="dropzone">
+        <div data-page-node-id="39K7Jtd64VMDnWlzwGSsfr" class="icon"><!--pnid:g1fFq5shqyPWdP4yAZl8FV-->🖼️</div>
+        <div data-page-node-id="X3V0QsnGsNf3IHKQw7CO2I" class="t1"><!--pnid:z8Q3yvx0q5cztvTcrLFpoc-->点击选择 / 拖拽图片到此处</div>
+        <div data-page-node-id="D84DK1Axs7ZQKmrOvN5THo" class="t2"><!--pnid:ltctUXfwxoy3ujZH2joocJ-->支持 PNG、JPG、WebP、GIF，也可 Ctrl+V 粘贴</div>
+      </div>
+      <input data-page-node-id="FEfqrfb7gD6CqtRmJ4e7Aj" accept="image/*" hidden id="fileInput" type="file">
+      <div data-page-node-id="vP6xOUtYjcjohjB7j94SLn" class="file-info" id="fileInfo"></div>
+    </section>
+
+    <section data-page-node-id="z4y8ralsXFSO6ZQFZB7EK6" class="card">
+      <h2 data-page-node-id="y3X8s3W8w912azIQLxW9ub"><!--pnid:RXfexe68aDZs1v0LVX4fSp-->② 调整图片像素大小 <span data-page-node-id="QIcpVXtKzW9tlfXz8d5bMX" class="badge" id="sizeBadge"><!--pnid:tANjO66OlFOmkg97jvMniN-->等待图片</span></h2>
+      <div data-page-node-id="71dh3zyQzaL12vreDFIFxQ" class="row">
+        <span data-page-node-id="IHQ26SnvpI4V7BzHV9IlGf" class="label"><!--pnid:Pf2kQ40wqanngoo3JrEUOV-->宽度 (px)</span>
+        <input data-page-node-id="2AUDmQCL4xvakmhVSg1Jmg" disabled id="targetW" max="16384" min="1" type="number" style="flex:1">
+        <label data-page-node-id="4V6fZPygw2kVsB2bkCuY84" class="toggle" style="flex:none"><input data-page-node-id="euX3qjVBglhLyP7vuMj1Uu" checked id="lockRatio" type="checkbox"><!--pnid:FFaJUPDr9bg1QCPgVFjdGP--> 锁定比例</label>
+      </div>
+      <div data-page-node-id="4hgQ0xap2BVeutpezN7QnS" class="row">
+        <span data-page-node-id="w9qNyUizK1uuSSkXccbuV8" class="label"><!--pnid:ixFIBOQoh9MwAVH9iwzZ0z-->高度 (px)</span>
+        <input data-page-node-id="hMlecjKiI9bXH4a9Jr9QBc" disabled id="targetH" max="16384" min="1" type="number" style="flex:1">
+        <button data-page-node-id="DlHEGWKMjjZNT3eVUnVKSZ" class="btn sm" disabled id="btnResetSize"><!--pnid:16ZGtxiMAR6INR6xbwn5Gs-->还原原图</button>
+      </div>
+      <div data-page-node-id="6E6mMCu4NVVbgZ2NuoqJqg" class="presets" id="scalePresets">
+        <button data-page-node-id="2eJn8f8VFaAAYO246HGcp7" class="chip" data-p="25"><!--pnid:hIrbJVnUQdQLNE8VJ3MtVb-->25%</button>
+        <button data-page-node-id="6gqaPJIZRd75M6BwDJhbDB" class="chip" data-p="50"><!--pnid:2ZK7WlDTNYvKZF656cghwx-->50%</button>
+        <button data-page-node-id="CdzWXY4nuxgFmaEN99hcNp" class="chip" data-p="75"><!--pnid:4jRwqxVWAo8hMPQAW58ctL-->75%</button>
+        <button data-page-node-id="JQWDEdzX8YfCygC0QG5pnJ" class="chip active" data-p="100"><!--pnid:Yaw1rUu1bRLSzSjHNpwDLz-->100%</button>
+        <button data-page-node-id="LrQ8pKigJaBAStQKcl5Smt" class="chip" data-p="150"><!--pnid:tTIKJTCL9s060ReVWepZis-->150%</button>
+        <button data-page-node-id="y2zUViyG7LgslE1VtGSv2P" class="chip" data-p="200"><!--pnid:I0TmUtoBX7UZo5rE3CizFw-->200%</button>
+      </div>
+      <div data-page-node-id="uqzE8T5Lobte9mzxogbuOM" class="row" style="margin-top:9px">
+        <span data-page-node-id="B8Biti0VRoO8OzRAHt2Al0" class="label"><!--pnid:azwuAju8o9HKHukCrKOtWl-->缩放比例</span>
+        <input data-page-node-id="4rikAxLhYVUttyn52sXHTh" disabled id="scalePct" max="1000" min="1" type="number" value="100" style="width:72px">
+        <span data-page-node-id="O6wfWrMZ0jEMUCur04SxN2" style="color:var(--muted)"><!--pnid:zkcJTu1RpEBpKgtOsLOotB-->%</span>
+        <button data-page-node-id="8G0SbYHPN5OcYitJzI5lTB" class="btn sm" disabled id="btnApplySize" style="margin-left:auto"><!--pnid:YvXZrWHc8kYvRTJiEOKb2r-->应用尺寸</button>
+      </div>
+      <div data-page-node-id="5uqACcVuLKLkj0Q1nBiuLD" class="presets" id="sizePresets">
+        <button data-page-node-id="4gBYElC26eLCyvSNNFExiY" class="chip" data-h="1080" data-w="1920"><!--pnid:EH9ZHGMLHwo0mBwooNScN0-->1920×1080</button>
+        <button data-page-node-id="WfSlME5ypkMDpMvDOeQomZ" class="chip" data-h="1080" data-w="1080"><!--pnid:VbBV1obv80rLxwKsgDfmp1-->1080×1080</button>
+        <button data-page-node-id="xmQmltTMcywER5vePTyWpd" class="chip" data-h="1334" data-w="750"><!--pnid:2pvmKsg6CRy25OnWfIHUig-->750×1334</button>
+        <button data-page-node-id="hjSOCtbNM8AgQwTzvXmmF0" class="chip" data-h="512" data-w="512"><!--pnid:vNiU2Fw5xQn2FH4AleKb58-->512×512</button>
+      </div>
+      <p data-page-node-id="gozBEoNywFmO2lGNEj7AjW" class="hint" id="sizeHint"><!--pnid:SCUZwkFROiGYt3JK4HNeUe-->修改宽/高或缩放比例后即时生效，切图按调整后的像素尺寸计算。</p>
+    </section>
+
+    <section data-page-node-id="qwJWHahLHKmWBi7DdNj8dO" class="card">
+      <h2 data-page-node-id="uuQUSniIEYbNEJVXvVGaM0"><!--pnid:ztdM43ljsimnDuQ3DlIMZk-->③ 组合网格 <span data-page-node-id="8lf98WEQk0L73BQxBTNcv3" class="badge"><!--pnid:C3ddNWyfLIlBhV0EAjv8Pi-->最大 10×10</span></h2>
+      <div data-page-node-id="WQBVOTnWfOnEXN8d1Oq5Pe" class="row">
+        <span data-page-node-id="JdELgBA46BakLOCJRexJne" class="label"><!--pnid:Xuurl1oATdT2Ubcmj8QvNs-->列数（宽）</span>
+        <div data-page-node-id="pT4JACgdRlImLJawMLoCDN" class="stepper">
+          <button data-page-node-id="LF4c4us3eXz0Tbt06CubFh" data-delta="-1" data-step="cols" type="button"><!--pnid:xgAJ8vpNgois0iqI8B0SYI-->−</button>
+          <input data-page-node-id="L0Kzqtk6GbczWTOvldFWRe" id="colsInput" max="10" min="1" type="number" value="3">
+          <button data-page-node-id="wDbS536xrYyLPtKgu1I7rH" data-delta="1" data-step="cols" type="button"><!--pnid:gGUWb4KQD5RZYVofsP8gdN-->+</button>
+        </div>
+        <span data-page-node-id="Q9gqftWXJEI6DDwyGUA1TO" class="label" style="min-width:auto; margin-left:auto"><!--pnid:lwhMvIs9FTqY22EbztsXoV-->行数（高）</span>
+        <div data-page-node-id="0eXLsJ8yxq6TMIxbVFxfid" class="stepper">
+          <button data-page-node-id="YcpFRgHnbuku1HXJ3nfW8N" data-delta="-1" data-step="rows" type="button"><!--pnid:RKupq26duUcngSbgJCjZM2-->−</button>
+          <input data-page-node-id="EVYHtmKrvECIYrWlv8hI47" id="rowsInput" max="10" min="1" type="number" value="3">
+          <button data-page-node-id="kmfWjxb850jdPghArAxGKq" data-delta="1" data-step="rows" type="button"><!--pnid:gJOHGpgCD5vJaSO3bMHdg3-->+</button>
+        </div>
+      </div>
+      <div data-page-node-id="u7cV20zx8M2rGC36WOazCd" class="presets" id="presets">
+        <button data-page-node-id="V17y2aUh0kQRa01seJayqa" class="chip" data-c="2" data-r="1"><!--pnid:TbhtNvLGosDPh2ZL4i2P7G-->1×2</button>
+        <button data-page-node-id="9ph9fZQDobEibHisSDTGc2" class="chip" data-c="2" data-r="2"><!--pnid:sFf0AqQO6hkztBz6OIZOro-->2×2</button>
+        <button data-page-node-id="DalFEpB7dix77CRBfnQd6s" class="chip" data-c="3" data-r="2"><!--pnid:fqwaws3ZqADgmykaCKQYzh-->2×3</button>
+        <button data-page-node-id="ZKguyh0kcVERnr82de4R1w" class="chip active" data-c="3" data-r="3"><!--pnid:Wod7RqZhh2zn4a1BvpZAim-->3×3</button>
+        <button data-page-node-id="SMAASMKnz40RF7HYwiDmVh" class="chip" data-c="4" data-r="3"><!--pnid:wgsua1XOFqEWkv2jYdPRaH-->3×4</button>
+        <button data-page-node-id="EjE8Z7jAW18dlTviy9R42B" class="chip" data-c="4" data-r="4"><!--pnid:Z9sIM1DJopJuuKmhIoRnWd-->4×4</button>
+        <button data-page-node-id="WR3JtXDiv2iES4FRTBzVVC" class="chip" data-c="5" data-r="5"><!--pnid:2Sl232f11bFiASP8ituUhe-->5×5</button>
+        <button data-page-node-id="EkIa33ABqZp6Nhd4ejhQYr" class="chip" data-c="10" data-r="10"><!--pnid:l6B4IKl4dwmWuEsKEAjWwD-->10×10</button>
+      </div>
+      <div data-page-node-id="svR0nfP1NdJSttPnTjAu1G" class="row" style="margin-top:12px">
+        <button data-page-node-id="2s2RcprhfZdTjzeH6pYf82" class="btn sm" id="btnEven" style="flex:1"><!--pnid:MMuS4yeotrIu2ZkVU1zHNI-->恢复等分</button>
+        <button data-page-node-id="UuM2lySDvQbEAUWDxUM8d3" class="btn sm" id="btnAutoSize" style="flex:1"><!--pnid:rLpcsDwVVIFwbfVjMhHIZL-->按块尺寸推算</button>
+      </div>
+      <div data-page-node-id="yDM5OHOyDtdZdq7YSIZXw7" class="row" style="margin-top:7px; align-items:center">
+        <span data-page-node-id="6THSDFTzbBToKYd191ERb5" class="label" style="min-width:auto"><!--pnid:iTtGhNq61bPjGA9R9mAdIQ-->目标块</span>
+        <input data-page-node-id="kuCdu5XroBFpJ3zC4XQtDI" id="blockW" min="1" title="目标切片宽度" type="number" value="256" style="width:70px">
+        <span data-page-node-id="zKkZcgXlURL1M3IriDOst1" style="color:var(--muted)"><!--pnid:jNj3s5f7E9AuyRw3Nw4JRe-->×</span>
+        <input data-page-node-id="3Et7HDfY0ZdHXkhWxyxpVQ" id="blockH" min="1" title="目标切片高度" type="number" value="256" style="width:70px">
+        <span data-page-node-id="3qZgKXq6PtLXXyYvnf6tdZ" style="color:var(--muted)"><!--pnid:U4JkpsXITUYtPmJgu8aYVW-->px</span>
+      </div>
+    </section>
+
+    <section data-page-node-id="DcmfGgXo7cpJKJYqHsQ8t2" class="card">
+      <h2 data-page-node-id="5V9SqLBqmgv5Ch1J1ChG06"><!--pnid:ragVwieA8pv35l00ZacmDQ-->④ 自由比例（%）</h2>
+      <div data-page-node-id="0U2pRDN41QpB7YBQb6oYpX" class="ratio-group">
+        <div data-page-node-id="5hiNFvr1VGqqc0LUYyf64o" class="ratio-title"><span data-page-node-id="x814bc4vtqU140UdMFl2Jg"><!--pnid:3mZJxHVjBrOVtbqHnn7Ppi-->各列宽度占比</span><span data-page-node-id="wqbxqWJJLJCSvd6qcSkJ3N" id="colSum"><!--pnid:CVubB5yZSKXgCIH46nB7IC-->100%</span></div>
+        <div data-page-node-id="42qOapAmZQz5MlGRWhbMgr" class="ratio-grid" id="colRatios"></div>
+      </div>
+      <div data-page-node-id="S3Pgk0Bl2eLcAwVQye1oqL" class="ratio-group">
+        <div data-page-node-id="OTtbVQzTefS5bF4RdIIGRb" class="ratio-title"><span data-page-node-id="1XL9GmDYe6Y6CrJe1eZTtv"><!--pnid:wqaLnokb7xqVJHTwE8n5e3-->各行高度占比</span><span data-page-node-id="HE2M8ClgOs8OwXvcs84YVE" id="rowSum"><!--pnid:KUV2E27mGOrbSL4JwCMCia-->100%</span></div>
+        <div data-page-node-id="DLC6bsqiAprG1NBWRHK7Vf" class="ratio-grid" id="rowRatios"></div>
+      </div>
+      <p data-page-node-id="QWIQhzM3KervZJfgxGHnJw" class="hint"><!--pnid:F5eRFx3ll6yrZRjQUfhmsS-->也可在右侧预览图上直接拖动蓝绿色分割线，自由调整每一列/行的大小。</p>
+    </section>
+
+    <section data-page-node-id="zyJmBuzaTsg3p4n5hTWcOA" class="card">
+      <h2 data-page-node-id="T86QTrTaJp45xixDbHfMJe"><!--pnid:eVSkPVY4yzNTOw13guDzmh-->⑤ 导出设置</h2>
+      <div data-page-node-id="uXTWT5msonk0pXIAENjnsl" class="grid-2">
+        <div data-page-node-id="xlkEJiThN90DJD8LUz8MUi" class="field">
+          <label data-page-node-id="BjaNyhC3JVPFK7lxtSX9UV"><!--pnid:SfxEC7Z2sTSV63M9rvZbKF-->图片格式</label>
+          <select data-page-node-id="pePicZLovouSAlh763VaTS" id="format">
+            <option data-page-node-id="5IHJ6s5FCKeHBvIq8rqAjk" value="png"><!--pnid:vM6KcN24PQBa2G4NBtX9vc-->PNG（无损）</option>
+            <option data-page-node-id="XU8Hy9hDAsTxSeA2rvD7FV" value="jpeg"><!--pnid:etuLzN5llx1ms7JbdnIGtU-->JPG</option>
+            <option data-page-node-id="2w0A4wRElB9NfMlLTeJKLv" value="webp"><!--pnid:MyXTTDIJJKFhSk7J7dt3mJ-->WebP</option>
+          </select>
+        </div>
+        <div data-page-node-id="n4xExU6n0rc3H6ivbewueQ" class="field">
+          <label data-page-node-id="LyN1dxlMvgz5g2NIjDOvye"><!--pnid:zOGR7nrSvNzb4m1XCA9B2T-->命名方式</label>
+          <select data-page-node-id="46D7rzfVqm7xD9E5ZpTYMe" id="naming">
+            <option data-page-node-id="v9Y9mEAiyd1thxDgZKje48" value="rc"><!--pnid:vyqMz3ZV1a2sbPzEG9oYrb-->行列坐标</option>
+            <option data-page-node-id="4CJFWCzugnUWLJymYD5MMW" value="seq"><!--pnid:iOztsLl48kz0QiLhR4vjBq-->连续编号</option>
+          </select>
+        </div>
+        <div data-page-node-id="l7AGfFn58Oyz2Mxxrlbbav" class="field">
+          <label data-page-node-id="0FDwhZOtfYeKOSZNxekKVm"><!--pnid:b6HLXaV0l8HShGmJ7SMvGE-->文件前缀</label>
+          <input data-page-node-id="fSRyXKerkKsdJbSWyEw6eQ" id="prefix" maxlength="30" type="text" value="slice">
+        </div>
+        <div data-page-node-id="t0EE16bnWVAE2MqESvfdpa" class="field">
+          <label data-page-node-id="84T6akILXReptESQ6B2N9N"><!--pnid:4S8oifwWkJg3X51ZgeLZ17-->内缩边距 (px)</label>
+          <input data-page-node-id="RyrrhmwDb7axx1e0NcwgGZ" id="padding" max="200" min="0" type="number" value="0">
+        </div>
+        <div data-page-node-id="dFfaavtIlaTBxlNYltVDRA" class="field">
+          <label data-page-node-id="LejHU2GhObVgkzlqTQ29Ks"><!--pnid:p7e0KY7Bh7JpRip8wWsJf8-->切片输出倍率</label>
+          <select data-page-node-id="CWpu64QSk9NK53ZnbJxK5g" id="scale">
+            <option data-page-node-id="0kfl7S6P8N0SnKufCDxSsh" value="0.5"><!--pnid:CtaSyLHhu9ZIZTVWim77Fn-->0.5×</option>
+            <option data-page-node-id="HzYQ2yLYcH6UvlhwaH1b14" selected value="1"><!--pnid:ED3E9po3L3pzaM8DsTXNUa-->1×（按调整后尺寸）</option>
+            <option data-page-node-id="30dgwS9alpv7hGvnoXuxNQ" value="2"><!--pnid:TXu8xudaEtgOPwHNMWX10V-->2×</option>
+            <option data-page-node-id="GTPdLuUi1KidnAtjTQ7R5V" value="3"><!--pnid:1G5ezTNdxmIrjtdt09dV6x-->3×</option>
+          </select>
+        </div>
+        <div data-page-node-id="dJCbQqqtYGU7Fcmc9aYldv" class="field" id="qualityField" style="opacity:.45">
+          <label data-page-node-id="uJf5hXnos6HRTENL0UTQ1t"><!--pnid:vXPCrthghXrCJCwOb5TeNX-->JPG 质量 <span data-page-node-id="WrOhowAtRCXNudtxeiLdGI" id="qualityVal"><!--pnid:KUWdzgejkbq05BdIkJvICp-->92</span><!--pnid:1pkIRoQJUagfU5CvnWxuPz-->%</label>
+          <input data-page-node-id="lNWnUS8GLiwMjFqhj2hqPA" id="quality" max="100" min="10" type="range" value="92">
+        </div>
+      </div>
+    </section>
+
+    <section data-page-node-id="9tlYRpbhkA8PHtwrbYNqZC" class="card">
+      <h2 data-page-node-id="8Zn37skk9YjmG4U2gFZ9YI"><!--pnid:370qhLEXVnYodOWGqxfMIW-->⑥ 导出切片</h2>
+      <div data-page-node-id="BRoLh5NsJpKZTSnQJjCZnt" class="actions">
+        <button data-page-node-id="hYbg8cKoHYG8xYg9DIxTMM" class="btn primary" disabled id="btnZipSide"><!--pnid:oZ6dYufqh2Iwwh1JmjgZXy-->打包 ZIP</button>
+        <button data-page-node-id="x4KV6M530Mqw24lj36f93I" class="btn" disabled id="btnDownloadAll"><!--pnid:yTa5DnijujhLFqEgXcJ1C8-->逐张下载</button>
+        <button data-page-node-id="Zyd5lJGrMip1KCKd3vqt5R" class="btn" disabled id="btnJson"><!--pnid:mFxQjNXi5gkBj2LdHgK1G5-->坐标 JSON</button>
+        <button data-page-node-id="fNqCm8e3ven9aYznTrw8Zq" class="btn" disabled id="btnCss"><!--pnid:6THlxNH2zyQHNgtODhOUdv-->复制 CSS</button>
+      </div>
+      <p data-page-node-id="VVtNVb6FyKJ7cHlIFNeKVN" class="hint" id="exportHint"><!--pnid:KVVMo1M6MU3yRRqm2DQHKG-->勾选清单中的切片可控制导出范围，默认全部导出。</p>
+    </section>
+  </aside>
+
+  <section data-page-node-id="TIEFtdULez4N4pjVUnjxSK" class="stage">
+    <div data-page-node-id="k0sTivcwjFGTsY3AqHJFFO" class="stage-toolbar">
+      <label data-page-node-id="nnPt02fDjJVh3ev6DTYWxT" class="toggle"><input data-page-node-id="SHz3sQbs0h8bNAv5wyVlAA" checked id="showGrid" type="checkbox"><!--pnid:g5T1lOiRwskoSAjz5vwpEu--> 网格线</label>
+      <label data-page-node-id="BdhHEh6AL8CZWRDXnmLGg7" class="toggle"><input data-page-node-id="oIy8oD26NOWSdt3QOe5Hcs" checked id="showLabels" type="checkbox"><!--pnid:3BWfVkHXzKbJvvcrl9nx09--> 编号与尺寸</label>
+      <div data-page-node-id="wHX2QOyZFJEgQFttcezk28" class="sep"></div>
+      <button data-page-node-id="4WOILy0sB62ov90DmbmXRR" class="btn sm" id="btnSelectAll"><!--pnid:Eysp3IZIvMJ8Ms3OZ3Kbtw-->全选</button>
+      <button data-page-node-id="8kOzOnhNbe1eA6EnbqVdns" class="btn sm" id="btnInvert"><!--pnid:yKwD53D4zAqWFIiKndH2bm-->反选</button>
+      <button data-page-node-id="6sqNhd0vJBj2gbeyWnue1H" class="btn sm danger" id="btnClearSel"><!--pnid:h2HXJCNjdZfptDKuDo50d8-->清空勾选</button>
+      <div data-page-node-id="VQ3BuJLS6gdC1wRC0VOv5K" class="sep"></div>
+      <button data-page-node-id="tkPKHE92MoGz3EI6TMNDdh" class="btn sm" id="btnFit"><!--pnid:VXU3mU3dxw0WIgHftBPBcY-->适应窗口</button>
+      <span data-page-node-id="FPEEXNiTYJ0zgQuK5935tC" class="status" id="status"><!--pnid:3LaFIeSCrfFVNGdACMfATU-->等待导入图片</span>
+    </div>
+
+    <div data-page-node-id="NNSl1dW29S6W7imIz0azt3" class="canvas-wrap" id="canvasWrap">
+      <canvas data-page-node-id="pVeu7YQyPg9cfqpn3edGRG" id="preview"></canvas>
+      <div data-page-node-id="WaNQ00sm7ZQUfuNEJ59MXG" class="empty" id="emptyState">
+        <div data-page-node-id="60iGWbAesBqzDBQPc89Uof" class="big"><!--pnid:3RXSPVBcUpHhqY4GxyIJhG-->▦</div>
+        <h3 data-page-node-id="MDOMyBBgaeIraZJ8S5wl6F"><!--pnid:sB2IyR3FB7sywuhQwqd5QT-->开始自由切图</h3>
+        <p data-page-node-id="s1k8WMU6xRsNPVWoUpZNg1"><!--pnid:GMf7a29mAU6YqKHTtE2tKw-->选择或拖入一张图片，也可以点击右上角「载入示例图」立即体验。</p>
+      </div>
+    </div>
+
+    <div data-page-node-id="2zTakhz0pE6O20k9frP2Hm" class="slice-panel">
+      <div data-page-node-id="xVzTcOrqdOOJyyDrgvXn8I" class="slice-head">
+        <strong data-page-node-id="jX52qBlav4t15eCKipLrre"><!--pnid:wFLXtEShhRVUV9x1Olkgug-->切片清单</strong>
+        <span data-page-node-id="td1luNBm19muYFKTY0xTOW" class="status" id="sliceSummary"><!--pnid:1OVy7TfsTqVleMNQTIo4Xk-->—</span>
+        <span data-page-node-id="1ndyw2unvXl9y3CRpc6dd4" class="spacer"></span>
+        <span data-page-node-id="9BLg6KeHMMxwdfzh8rEtFa" style="font-size:11px; color:var(--muted)"><!--pnid:M2jpj2QknWwZOTRDPyjhF0-->点击画布或清单行可勾选 / 取消导出</span>
+      </div>
+      <div data-page-node-id="nmYfFAg2nS6PWfrWK8k7Aq" class="slice-table-wrap">
+        <table data-page-node-id="pPKCYzzKYkaadELrzRYMBv">
+          <thead data-page-node-id="rJqsiolWcRSEjI0jh8aQFo">
+            <tr data-page-node-id="Mdp7AbpjudIpRXXYxcr2K8"><th data-page-node-id="Iatl6Kpqmj2n82HGsQOlib" style="width:34px"></th><th data-page-node-id="nBcoaKbusAGLhnybhSuMeh"><!--pnid:Fd3L6h7DViZts4yQkW2LYb-->编号</th><th data-page-node-id="4AXrRkDui3FEp5cP4vQerY"><!--pnid:JGZlxcvt1dj4Nqftofuu5N-->X</th><th data-page-node-id="bpGBqGhN1gsMzVmVKfGDMR"><!--pnid:bP5o2pGqj0kjUYrrSYxf1f-->Y</th><th data-page-node-id="yUlpvqZeH9A6Dt8hL3DYGm"><!--pnid:67tfMMDgvuPbPJTce3K8i4-->宽</th><th data-page-node-id="t86PgbBS0bexioK7huCfRI"><!--pnid:OqBiNC7njLiI3yxqsqAcOP-->高</th><th data-page-node-id="kbAiz0UT24ma6RziCqjpHk"><!--pnid:yTnnuSuNWF49UdkooWmte7-->输出尺寸</th><th data-page-node-id="dUsVwZaaEGokDcbCNCnvJW"><!--pnid:fphNYMZnpJdWafR0zbJcZ5-->文件名</th><th data-page-node-id="iNlL9UXYzdPHcPQqyLlw5m"></th></tr>
+          </thead>
+          <tbody data-page-node-id="t8MFN7cMnHpMC1MdPRYZOd" id="sliceBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+<div data-page-node-id="Jxj1eD8bCILOgwpVTNRljW" class="toast" id="toast"></div>
+
+<script data-page-node-id="OjrXjZmWtcYuo2vhJ4dV1e" data-pnid-children="MPUW4bEEWKiBbh40rueuja">
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const state = {
+    img: null, fileName: 'image',
+    rows: 3, cols: 3,
+    rowWeights: [1, 1, 1], colWeights: [1, 1, 1],
+    selected: new Set(),
+    showGrid: true, showLabels: true,
+    format: 'png', naming: 'rc', prefix: 'slice', padding: 0, scale: 1, quality: 0.92,
+    displayScale: 1, hover: null, drag: null, pendingCell: null, pointerStart: null,
+    zoomBoost: 1, busy: false,
+    workCanvas: null, workW: 0, workH: 0, fileSize: '0', lockRatio: true
+  };
+
+  function activeSource() { return state.workCanvas || state.img; }
+  function srcW() { return state.workCanvas ? state.workW : (state.img ? state.img.naturalWidth : 0); }
+  function srcH() { return state.workCanvas ? state.workH : (state.img ? state.img.naturalHeight : 0); }
+
+  const canvas = $('preview');
+  const ctx = canvas.getContext('2d');
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  function sum(arr) { return arr.reduce((a, b) => a + b, 0) || 1; }
+
+  function bounds(weights, total) {
+    const s = sum(weights);
+    const out = [0];
+    let acc = 0;
+    for (let i = 0; i < weights.length - 1; i++) {
+      acc += weights[i];
+      out.push(Math.round(acc / s * total));
+    }
+    out.push(total);
+    for (let i = 1; i < out.length - 1; i++) {
+      if (out[i] <= out[i - 1]) out[i] = out[i - 1] + 1;
+    }
+    for (let i = out.length - 2; i >= 1; i--) {
+      if (out[i] >= out[i + 1]) out[i] = out[i + 1] - 1;
+    }
+    return out;
+  }
+
+  function selectAllCells() {
+    state.selected.clear();
+    for (let r = 0; r < state.rows; r++)
+      for (let c = 0; c < state.cols; c++)
+        state.selected.add(r + ',' + c);
+  }
+
+  function cellKey(r, c) { return r + ',' + c; }
+
+  function setDimensions(rows, cols, keepWeights = true) {
+    rows = clamp(Math.round(rows), 1, 10);
+    cols = clamp(Math.round(cols), 1, 10);
+    const adjust = (old, n) => {
+      const next = old.slice();
+      while (next.length < n) {
+        const last = next.length - 1;
+        const half = next[last] / 2;
+        next.splice(last, 1, half, half);
+      }
+      while (next.length > n) {
+        next.splice(n - 2, 2, next[n - 2] + next[n - 1]);
+      }
+      return next;
+    };
+    state.rowWeights = keepWeights ? adjust(state.rowWeights, rows) : Array(rows).fill(1);
+    state.colWeights = keepWeights ? adjust(state.colWeights, cols) : Array(cols).fill(1);
+    state.rows = rows;
+    state.cols = cols;
+    $('rowsInput').value = rows;
+    $('colsInput').value = cols;
+    selectAllCells();
+    syncPresetChips();
+    renderRatios();
+    renderAll();
+  }
+
+  function syncPresetChips() {
+    document.querySelectorAll('#presets .chip').forEach(btn => {
+      btn.classList.toggle('active', +btn.dataset.r === state.rows && +btn.dataset.c === state.cols);
+    });
+  }
+
+  function renderRatios() {
+    const make = (container, weights, kind) => {
+      const s = sum(weights);
+      container.innerHTML = weights.map((w, i) => {
+        const pct = (w / s * 100).toFixed(1);
+        return '<div class="ratio-item"><span>' + (kind === 'c' ? 'C' : 'R') + (i + 1) + '</span>' +
+          '<input type="number" min="1" max="99" step="0.1" value="' + pct + '" data-kind="' + kind + '" data-i="' + i + '">' +
+          '<em>%</em></div>';
+      }).join('');
+    };
+    make($('colRatios'), state.colWeights, 'c');
+    make($('rowRatios'), state.rowWeights, 'r');
+    $('colSum').textContent = '100%';
+    $('rowSum').textContent = '100%';
+  }
+
+  function syncRatioInputs() {
+    ['c', 'r'].forEach(kind => {
+      const weights = kind === 'c' ? state.colWeights : state.rowWeights;
+      const s = sum(weights);
+      const container = kind === 'c' ? $('colRatios') : $('rowRatios');
+      container.querySelectorAll('input').forEach(inp => {
+        if (document.activeElement === inp) return;
+        inp.value = (weights[+inp.dataset.i] / s * 100).toFixed(1);
+      });
+    });
+  }
+
+  // 修改单个占比：其余项按原比例自动补足到 100%
+  function setRatio(kind, index, pct) {
+    const weights = kind === 'c' ? state.colWeights : state.rowWeights;
+    const n = weights.length;
+    pct = clamp(pct, 1, 100 - (n - 1) * 1);
+    const s = sum(weights);
+    const rest = weights.reduce((a, w, i) => i === index ? a : a + w, 0);
+    const newVal = pct / (100 - pct) * rest;
+    const next = weights.slice();
+    next[index] = newVal;
+    if (kind === 'c') state.colWeights = next; else state.rowWeights = next;
+    syncRatioInputs();
+    renderAll();
+  }
+
+  function formatInfo() {
+    return {
+      png: { mime: 'image/png', ext: 'png' },
+      jpeg: { mime: 'image/jpeg', ext: 'jpg' },
+      webp: { mime: 'image/webp', ext: 'webp' }
+    }[state.format];
+  }
+
+  function buildName(r, c, seq) {
+    const pre = (state.prefix || 'slice').replace(/[\\/:*?"<>|]/g, '_');
+    const idx = state.naming === 'rc'
+      ? (r + 1) + '_' + (c + 1)
+      : String(seq).padStart(3, '0');
+    return pre + '_' + idx + '.' + formatInfo().ext;
+  }
+
+  function getSlices() {
+    if (!state.img) return [];
+    const xs = bounds(state.colWeights, srcW());
+    const ys = bounds(state.rowWeights, srcH());
+    const list = [];
+    let seq = 1;
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        const x = xs[c], y = ys[r], w = xs[c + 1] - xs[c], h = ys[r + 1] - ys[r];
+        const pad = Math.min(state.padding, Math.floor(Math.min(w, h) / 2) || 0);
+        const sx = x + pad, sy = y + pad;
+        const sw = Math.max(1, w - pad * 2), sh = Math.max(1, h - pad * 2);
+        list.push({
+          r, c, x, y, w, h, sx, sy, sw, sh,
+          outW: Math.max(1, Math.round(sw * state.scale)),
+          outH: Math.max(1, Math.round(sh * state.scale)),
+          name: buildName(r, c, seq++),
+          selected: state.selected.has(cellKey(r, c))
+        });
+      }
+    }
+    return list;
+  }
+
+  function renderAll() {
+    renderPreview();
+    renderList();
+  }
+
+  function renderPreview() {
+    if (!state.img) return;
+    const wrap = $('canvasWrap');
+    const availW = Math.max(120, wrap.clientWidth - 40);
+    const availH = Math.max(120, wrap.clientHeight - 40);
+    const iw = srcW(), ih = srcH();
+    const ds = Math.min(availW / iw, availH / ih) * state.zoomBoost;
+    state.displayScale = ds;
+    const dw = Math.max(1, Math.round(iw * ds));
+    const dh = Math.max(1, Math.round(ih * ds));
+    const dpr = window.devicePixelRatio || 1;
+    canvas.style.width = dw + 'px';
+    canvas.style.height = dh + 'px';
+    canvas.width = Math.round(dw * dpr);
+    canvas.height = Math.round(dh * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, dw, dh);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(activeSource(), 0, 0, dw, dh);
+
+    const xs = bounds(state.colWeights, iw).map(v => v * ds);
+    const ys = bounds(state.rowWeights, ih).map(v => v * ds);
+
+    // 未勾选切片覆盖暗色遮罩
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        if (!state.selected.has(cellKey(r, c))) {
+          ctx.fillStyle = 'rgba(15,23,42,.45)';
+          ctx.fillRect(xs[c], ys[r], xs[c + 1] - xs[c], ys[r + 1] - ys[r]);
+        }
+      }
+    }
+    // hover 高亮
+    if (state.hover && state.hover.type === 'cell') {
+      const { r, c } = state.hover;
+      ctx.fillStyle = 'rgba(79,70,229,.16)';
+      ctx.fillRect(xs[c], ys[r], xs[c + 1] - xs[c], ys[r + 1] - ys[r]);
+      ctx.strokeStyle = '#4f46e5';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(xs[c] + 1, ys[r] + 1, xs[c + 1] - xs[c] - 2, ys[r + 1] - ys[r] - 2);
+    }
+    // 网格线
+    if (state.showGrid) {
+      for (let i = 0; i <= state.cols; i++) {
+        const x = xs[i];
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, dh);
+        ctx.strokeStyle = 'rgba(15,23,42,.35)'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, dh);
+        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.4; ctx.stroke();
+      }
+      for (let i = 0; i <= state.rows; i++) {
+        const y = ys[i];
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(dw, y);
+        ctx.strokeStyle = 'rgba(15,23,42,.35)'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(dw, y);
+        ctx.strokeStyle = '#22d3ee'; ctx.lineWidth = 1.4; ctx.stroke();
+      }
+      // 内部线的拖动把手
+      for (let i = 1; i < state.cols; i++) drawHandle(xs[i], dh / 2, 'v', state.drag && state.drag.type === 'v' && state.drag.index === i);
+      for (let i = 1; i < state.rows; i++) drawHandle(dw / 2, ys[i], 'h', state.drag && state.drag.type === 'h' && state.drag.index === i);
+    }
+    // 每格标注
+    if (state.showLabels) {
+      const slices = getSlices();
+      const fontSize = clamp(Math.floor(Math.min(dw, dh) / 42), 10, 13);
+      ctx.font = '600 ' + fontSize + 'px sans-serif';
+      ctx.textBaseline = 'middle';
+      for (const s of slices) {
+        const x1 = s.x * ds, y1 = s.y * ds;
+        const cw = s.w * ds, ch = s.h * ds;
+        const line1 = (s.r + 1) + '-' + (s.c + 1);
+        const line2 = s.w + '×' + s.h;
+        const showDetail = ch > fontSize * 3.4 && cw > fontSize * 4;
+        const label = showDetail ? line1 + '  ' + line2 : line1;
+        const tw = ctx.measureText(label).width;
+        const padX = 5, boxH = showDetail ? fontSize * 2.1 : fontSize * 1.55;
+        const bx = x1 + cw / 2 - tw / 2 - padX;
+        const by = y1 + ch / 2 - boxH / 2;
+        if (cw > tw + 10 && ch > boxH + 6) {
+          ctx.fillStyle = 'rgba(15,23,42,.68)';
+          ctx.beginPath(); ctx.roundRect(bx, by, tw + padX * 2, boxH, 4); ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.textAlign = 'center';
+          if (showDetail) {
+            ctx.fillText(line1, x1 + cw / 2, y1 + ch / 2 - fontSize * 0.55);
+            ctx.font = '400 ' + (fontSize - 1) + 'px sans-serif';
+            ctx.fillStyle = '#a5f3fc';
+            ctx.fillText(line2, x1 + cw / 2, y1 + ch / 2 + fontSize * 0.6);
+            ctx.font = '600 ' + fontSize + 'px sans-serif';
+          } else {
+            ctx.fillText(label, x1 + cw / 2, y1 + ch / 2);
+          }
+        }
+      }
+    }
+  }
+
+  function drawHandle(x, y, dir, active) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(x, y, active ? 8 : 6, 0, Math.PI * 2);
+    ctx.fillStyle = active ? '#4f46e5' : '#0ea5e9';
+    ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (dir === 'v') {
+      ctx.moveTo(x - 2.5, y); ctx.lineTo(x + 2.5, y);
+    } else {
+      ctx.moveTo(x, y - 2.5); ctx.lineTo(x, y + 2.5);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function renderList() {
+    const slices = getSlices();
+    const body = $('sliceBody');
+    body.innerHTML = slices.map(s => {
+      const chk = s.selected ? 'checked' : '';
+      const active = state.hover && state.hover.type === 'cell' && state.hover.r === s.r && state.hover.c === s.c ? ' class="active"' : '';
+      return '<tr' + active + ' data-r="' + s.r + '" data-c="' + s.c + '">' +
+        '<td><input type="checkbox" class="row-chk" ' + chk + '></td>' +
+        '<td><b>R' + (s.r + 1) + 'C' + (s.c + 1) + '</b></td>' +
+        '<td class="mono">' + s.x + '</td><td class="mono">' + s.y + '</td>' +
+        '<td class="mono">' + s.w + '</td><td class="mono">' + s.h + '</td>' +
+        '<td class="mono">' + s.outW + '×' + s.outH + '</td>' +
+        '<td class="mono">' + s.name + '</td>' +
+        '<td><button class="btn sm one" title="下载此切片">下载</button></td>' +
+        '</tr>';
+    }).join('');
+    const n = slices.length, m = slices.filter(s => s.selected).length;
+    $('sliceSummary').textContent = '共 ' + n + ' 片 · 已勾选 ' + m + ' 片';
+    $('status').textContent = state.img
+      ? (state.workCanvas ? '原图 ' + state.img.naturalWidth + '×' + state.img.naturalHeight + ' → 切图 ' + srcW() + '×' + srcH() : '原图 ' + srcW() + '×' + srcH()) +
+        ' · ' + state.cols + '列×' + state.rows + '行 · 显示 ' + Math.round(state.displayScale * 100) + '%'
+      : '等待导入图片';
+    const ready = !!state.img && !state.busy;
+    ['btnZip', 'btnZipSide', 'btnDownloadAll', 'btnJson', 'btnCss'].forEach(id => $(id).disabled = !ready || m === 0);
+  }
+
+  function hitTest(x, y) {
+    if (!state.img) return null;
+    const iw = srcW(), ih = srcH();
+    const xs = bounds(state.colWeights, iw).map(v => v * state.displayScale);
+    const ys = bounds(state.rowWeights, ih).map(v => v * state.displayScale);
+    if (state.showGrid) {
+      for (let i = 1; i < xs.length - 1; i++) {
+        if (Math.abs(x - xs[i]) <= 7) return { type: 'v', index: i };
+      }
+      for (let i = 1; i < ys.length - 1; i++) {
+        if (Math.abs(y - ys[i]) <= 7) return { type: 'h', index: i };
+      }
+    }
+    for (let r = 0; r < state.rows; r++) {
+      for (let c = 0; c < state.cols; c++) {
+        if (x >= xs[c] && x < xs[c + 1] && y >= ys[r] && y < ys[r + 1]) {
+          return { type: 'cell', r, c };
+        }
+      }
+    }
+    return null;
+  }
+
+  function pointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function updateDrag(p) {
+    const d = state.drag;
+    if (!d) return;
+    const iw = srcW(), ih = srcH();
+    const ds = state.displayScale;
+    const minPct = 0.01;
+    if (d.type === 'v') {
+      const xs = bounds(state.colWeights, iw);
+      const j = d.index;
+      const left = xs[j - 1], right = xs[j + 1];
+      const target = clamp(p.x / ds, left + Math.max(2, iw * minPct), right - Math.max(2, iw * minPct));
+      const w = state.colWeights;
+      const total = w[j - 1] + w[j];
+      const a = target - left, b = right - target;
+      w[j - 1] = total * (a / (a + b));
+      w[j] = total - w[j - 1];
+    } else {
+      const ys = bounds(state.rowWeights, ih);
+      const j = d.index;
+      const top = ys[j - 1], bottom = ys[j + 1];
+      const target = clamp(p.y / ds, top + Math.max(2, ih * minPct), bottom - Math.max(2, ih * minPct));
+      const w = state.rowWeights;
+      const total = w[j - 1] + w[j];
+      const a = target - top, b = bottom - target;
+      w[j - 1] = total * (a / (a + b));
+      w[j] = total - w[j - 1];
+    }
+    syncRatioInputs();
+    renderAll();
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (!state.img) return;
+    const p = pointerPos(e);
+    const hit = hitTest(p.x, p.y);
+    state.pointerStart = p;
+    if (hit && (hit.type === 'v' || hit.type === 'h')) {
+      state.drag = hit;
+      canvas.setPointerCapture(e.pointerId);
+      canvas.style.cursor = hit.type === 'v' ? 'col-resize' : 'row-resize';
+      renderPreview();
+    } else if (hit && hit.type === 'cell') {
+      state.pendingCell = hit;
+    }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!state.img) return;
+    const p = pointerPos(e);
+    if (state.drag) {
+      updateDrag(p);
+      return;
+    }
+    const hit = hitTest(p.x, p.y);
+    const changed = JSON.stringify(hit) !== JSON.stringify(state.hover);
+    state.hover = hit;
+    if (hit && (hit.type === 'v' || hit.type === 'h'))
+      canvas.style.cursor = hit.type === 'v' ? 'col-resize' : 'row-resize';
+    else if (hit && hit.type === 'cell')
+      canvas.style.cursor = 'pointer';
+    else canvas.style.cursor = 'default';
+    if (changed) { renderPreview(); renderList(); }
+  });
+  canvas.addEventListener('pointerup', e => {
+    if (state.drag) {
+      state.drag = null;
+      canvas.style.cursor = 'default';
+      renderPreview();
+    } else if (state.pendingCell && state.pointerStart) {
+      const p = pointerPos(e);
+      const moved = Math.hypot(p.x - state.pointerStart.x, p.y - state.pointerStart.y) > 5;
+      if (!moved) {
+        const k = cellKey(state.pendingCell.r, state.pendingCell.c);
+        if (state.selected.has(k)) state.selected.delete(k); else state.selected.add(k);
+        renderAll();
+      }
+    }
+    state.pendingCell = null;
+    state.pointerStart = null;
+  });
+  canvas.addEventListener('pointerleave', () => {
+    if (!state.drag) {
+      state.hover = null;
+      renderPreview();
+      renderList();
+    }
+  });
+
+  $('sliceBody').addEventListener('change', e => {
+    if (!e.target.classList.contains('row-chk')) return;
+    const tr = e.target.closest('tr');
+    const k = cellKey(+tr.dataset.r, +tr.dataset.c);
+    if (e.target.checked) state.selected.add(k); else state.selected.delete(k);
+    renderAll();
+  });
+  $('sliceBody').addEventListener('click', e => {
+    const tr = e.target.closest('tr');
+    if (!tr) return;
+    const r = +tr.dataset.r, c = +tr.dataset.c;
+    if (e.target.classList.contains('one')) {
+      const slice = getSlices().find(s => s.r === r && s.c === c);
+      if (slice) downloadSlice(slice);
+      return;
+    }
+    if (e.target.classList.contains('row-chk')) return;
+    state.hover = { type: 'cell', r, c };
+    const k = cellKey(r, c);
+    if (state.selected.has(k)) state.selected.delete(k); else state.selected.add(k);
+    renderAll();
+  });
+  $('sliceBody').addEventListener('mouseover', e => {
+    const tr = e.target.closest('tr');
+    if (!tr) return;
+    const r = +tr.dataset.r, c = +tr.dataset.c;
+    if (!state.hover || state.hover.r !== r || state.hover.c !== c || state.hover.type !== 'cell') {
+      state.hover = { type: 'cell', r, c };
+      renderPreview();
+      document.querySelectorAll('#sliceBody tr').forEach(row => row.classList.toggle('active', +row.dataset.r === r && +row.dataset.c === c));
+    }
+  });
+
+  // 载入图片
+  function loadImage(file) {
+    if (!file || !file.type.startsWith('image/')) { toast('请选择图片文件'); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        state.img = img;
+        state.fileName = file.name || 'image';
+        state.fileSize = (file.size / 1024).toFixed(1);
+        state.workCanvas = null;
+        state.workW = img.naturalWidth;
+        state.workH = img.naturalHeight;
+        state.zoomBoost = 1;
+        $('emptyState').style.display = 'none';
+        canvas.style.display = 'block';
+        $('fileInfo').style.display = 'block';
+        syncSizeUI();
+        setDimensions(state.rows, state.cols, false);
+        toast('图片已载入：' + img.naturalWidth + '×' + img.naturalHeight);
+      };
+      img.onerror = () => toast('图片解析失败');
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[ch]));
+  }
+
+  // 图片像素尺寸调整：先缩放工作画布，再基于新尺寸切图
+  function syncSizeUI() {
+    const ids = ['targetW', 'targetH', 'scalePct', 'btnResetSize', 'btnApplySize'];
+    if (!state.img) {
+      ids.forEach(id => $(id).disabled = true);
+      $('sizeBadge').textContent = '等待图片';
+      return;
+    }
+    ids.forEach(id => $(id).disabled = false);
+    const ow = state.img.naturalWidth, oh = state.img.naturalHeight;
+    const w = srcW(), h = srcH();
+    if (document.activeElement !== $('targetW')) $('targetW').value = w;
+    if (document.activeElement !== $('targetH')) $('targetH').value = h;
+    if (document.activeElement !== $('scalePct')) $('scalePct').value = String(+(w / ow * 100).toFixed(1));
+    const changed = w !== ow || h !== oh;
+    $('sizeBadge').textContent = changed ? '已调整 ' + w + '×' + h : '原始 ' + ow + '×' + oh;
+    $('sizeBadge').style.color = changed ? '#4f46e5' : '';
+    $('fileInfo').innerHTML = '<b>' + escapeHtml(state.fileName) + '</b><br>原图 ' + ow + '×' + oh + ' px' +
+      (changed ? ' → 调整后 <b>' + w + '×' + h + ' px</b>' : '') + ' · ' + state.fileSize + ' KB';
+    document.querySelectorAll('#scalePresets .chip').forEach(chip => {
+      chip.classList.toggle('active', Math.abs(+chip.dataset.p - w / ow * 100) < 0.5);
+    });
+    document.querySelectorAll('#sizePresets .chip').forEach(chip => {
+      chip.classList.toggle('active', +chip.dataset.w === w && +chip.dataset.h === h);
+    });
+  }
+
+  function applySize(w, h, silent) {
+    if (!state.img) return;
+    const ow = state.img.naturalWidth, oh = state.img.naturalHeight;
+    w = clamp(Math.round(w), 1, 16384);
+    h = clamp(Math.round(h), 1, 16384);
+    if (w !== srcW() || h !== srcH()) {
+      if (w === ow && h === oh) {
+        state.workCanvas = null;
+        state.workW = ow; state.workH = oh;
+      } else {
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const g = c.getContext('2d');
+        g.imageSmoothingEnabled = true;
+        g.imageSmoothingQuality = 'high';
+        g.drawImage(state.img, 0, 0, w, h);
+        state.workCanvas = c; state.workW = w; state.workH = h;
+      }
+      renderAll();
+    }
+    syncSizeUI();
+    if (!silent) toast('图片已调整为 ' + w + '×' + h + ' px');
+  }
+
+  function applyScalePct(pct, silent) {
+    if (!state.img) return;
+    const p = clamp(+pct || 100, 1, 1000) / 100;
+    applySize(state.img.naturalWidth * p, state.img.naturalHeight * p, silent);
+  }
+
+  $('lockRatio').addEventListener('change', e => { state.lockRatio = e.target.checked; });
+  $('targetW').addEventListener('change', e => {
+    if (!state.img) return;
+    const w = +e.target.value || srcW();
+    const h = state.lockRatio ? w * state.img.naturalHeight / state.img.naturalWidth : srcH();
+    applySize(w, h);
+  });
+  $('targetH').addEventListener('change', e => {
+    if (!state.img) return;
+    const h = +e.target.value || srcH();
+    const w = state.lockRatio ? h * state.img.naturalWidth / state.img.naturalHeight : srcW();
+    applySize(w, h);
+  });
+  $('scalePct').addEventListener('change', e => applyScalePct(e.target.value));
+  $('btnApplySize').addEventListener('click', () => applyScalePct($('scalePct').value));
+  $('btnResetSize').addEventListener('click', () => applySize(state.img.naturalWidth, state.img.naturalHeight));
+  $('scalePresets').addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (chip && state.img) applyScalePct(chip.dataset.p);
+  });
+  $('sizePresets').addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip || !state.img) return;
+    const w = +chip.dataset.w, h = +chip.dataset.h;
+    const ratioDiff = Math.abs(w / h - state.img.naturalWidth / state.img.naturalHeight) > 0.01;
+    applySize(w, h, ratioDiff);
+    if (ratioDiff) toast('已按 ' + w + '×' + h + ' 调整（宽高比已改变）');
+  });
+  syncSizeUI();
+
+  $('dropzone').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', e => { if (e.target.files[0]) loadImage(e.target.files[0]); e.target.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => {
+    document.addEventListener(ev, e => { e.preventDefault(); $('dropzone').classList.add('over'); });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    document.addEventListener(ev, e => { e.preventDefault(); $('dropzone').classList.remove('over'); });
+  });
+  document.addEventListener('drop', e => {
+    const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) loadImage(f);
+  });
+  document.addEventListener('paste', e => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) { loadImage(it.getAsFile()); break; }
+    }
+  });
+
+  // 生成示例图，便于立即体验
+  function loadSample() {
+    const c = document.createElement('canvas');
+    c.width = 1200; c.height = 800;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 1200, 800);
+    grad.addColorStop(0, '#1e1b4b'); grad.addColorStop(.45, '#4338ca'); grad.addColorStop(1, '#0891b2');
+    g.fillStyle = grad; g.fillRect(0, 0, 1200, 800);
+    g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 1;
+    for (let x = 0; x < 1200; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 800); g.stroke(); }
+    for (let y = 0; y < 800; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(1200, y); g.stroke(); }
+    const blobs = [
+      [240, 220, 130, '#f472b6'], [600, 400, 190, '#22d3ee'], [980, 250, 120, '#fbbf24'],
+      [340, 620, 100, '#a78bfa'], [920, 610, 150, '#34d399'], [140, 430, 70, '#fb7185']
+    ];
+    blobs.forEach(([x, y, r, col]) => {
+      const rg = g.createRadialGradient(x - r * .3, y - r * .3, 5, x, y, r);
+      rg.addColorStop(0, '#fff'); rg.addColorStop(.25, col); rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    });
+    g.fillStyle = 'rgba(255,255,255,.95)';
+    g.font = 'bold 74px sans-serif'; g.textAlign = 'center';
+    g.fillText('FREE SLICE DEMO', 600, 390);
+    g.font = '32px sans-serif'; g.fillStyle = 'rgba(255,255,255,.75)';
+    g.fillText('1200 × 800  ·  拖动蓝色线条自由组合切图', 600, 450);
+    c.toBlob(blob => loadImage(new File([blob], 'demo-image.png', { type: 'image/png' })), 'image/png');
+  }
+  $('btnSample').addEventListener('click', loadSample);
+
+  // 网格设置
+  document.querySelectorAll('[data-step]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.step, delta = +btn.dataset.delta;
+      setDimensions(key === 'rows' ? state.rows + delta : state.rows,
+                    key === 'cols' ? state.cols + delta : state.cols);
+    });
+  });
+  $('rowsInput').addEventListener('change', e => setDimensions(+e.target.value, state.cols));
+  $('colsInput').addEventListener('change', e => setDimensions(state.rows, +e.target.value));
+  $('presets').addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (chip) setDimensions(+chip.dataset.r, +chip.dataset.c, false);
+  });
+  $('btnEven').addEventListener('click', () => {
+    state.rowWeights = Array(state.rows).fill(1);
+    state.colWeights = Array(state.cols).fill(1);
+    renderRatios(); renderAll(); toast('已恢复等分');
+  });
+  $('btnAutoSize').addEventListener('click', () => {
+    if (!state.img) { toast('请先导入图片'); return; }
+    const bw = Math.max(1, +$('blockW').value || 256);
+    const bh = Math.max(1, +$('blockH').value || 256);
+    const cols = clamp(Math.round(srcW() / bw), 1, 10);
+    const rows = clamp(Math.round(srcH() / bh), 1, 10);
+    setDimensions(rows, cols, false);
+    toast('按 ' + bw + '×' + bh + ' 推算为 ' + cols + ' 列 × ' + rows + ' 行');
+  });
+  $('colRatios').addEventListener('change', e => {
+    if (e.target.tagName === 'INPUT') setRatio('c', +e.target.dataset.i, +e.target.value);
+  });
+  $('rowRatios').addEventListener('change', e => {
+    if (e.target.tagName === 'INPUT') setRatio('r', +e.target.dataset.i, +e.target.value);
+  });
+
+  // 导出选项
+  $('format').addEventListener('change', e => {
+    state.format = e.target.value;
+    $('qualityField').style.opacity = state.format === 'jpeg' ? '1' : '.45';
+    renderList();
+  });
+  $('naming').addEventListener('change', e => { state.naming = e.target.value; renderList(); });
+  $('prefix').addEventListener('input', e => { state.prefix = e.target.value; renderList(); });
+  $('padding').addEventListener('input', e => { state.padding = clamp(+e.target.value || 0, 0, 200); renderList(); });
+  $('scale').addEventListener('change', e => { state.scale = +e.target.value; renderList(); });
+  $('quality').addEventListener('input', e => { state.quality = +e.target.value / 100; $('qualityVal').textContent = e.target.value; });
+  $('showGrid').addEventListener('change', e => { state.showGrid = e.target.checked; renderPreview(); });
+  $('showLabels').addEventListener('change', e => { state.showLabels = e.target.checked; renderPreview(); });
+  $('btnFit').addEventListener('click', () => { state.zoomBoost = 1; renderPreview(); });
+  $('btnSelectAll').addEventListener('click', () => { selectAllCells(); renderAll(); });
+  $('btnInvert').addEventListener('click', () => {
+    const next = new Set();
+    for (let r = 0; r < state.rows; r++) for (let c = 0; c < state.cols; c++) {
+      const k = cellKey(r, c); if (!state.selected.has(k)) next.add(k);
+    }
+    state.selected = next; renderAll();
+  });
+  $('btnClearSel').addEventListener('click', () => { state.selected.clear(); renderAll(); });
+
+  // 单张切片转 Blob
+  function sliceBlob(s) {
+    return new Promise(resolve => {
+      const c = document.createElement('canvas');
+      c.width = s.outW; c.height = s.outH;
+      const g = c.getContext('2d');
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(activeSource(), s.sx, s.sy, s.sw, s.sh, 0, 0, s.outW, s.outH);
+      c.toBlob(resolve, formatInfo().mime, state.format === 'jpeg' ? state.quality : undefined);
+    });
+  }
+
+  function saveBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  async function downloadSlice(s) {
+    const blob = await sliceBlob(s);
+    if (!blob) { toast('生成失败'); return; }
+    saveBlob(blob, s.name);
+    toast('已下载 ' + s.name);
+  }
+
+  function selectedSlices() { return getSlices().filter(s => s.selected); }
+
+  async function withBusy(fn) {
+    if (state.busy || !state.img) return;
+    state.busy = true;
+    renderList();
+    try { await fn(); } catch (err) { console.error(err); toast('导出失败：' + err.message); }
+    finally { state.busy = false; renderList(); }
+  }
+
+  // 纯前端无压缩 ZIP 打包器（支持 UTF-8 文件名）
+  const crcTable = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function makeZip(entries) {
+    const enc = new TextEncoder();
+    const d = new Date();
+    const date = ((Math.max(1980, d.getFullYear()) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+    const parts = [], central = [];
+    let offset = 0;
+    for (const e of entries) {
+      const nameBytes = enc.encode(e.name);
+      const data = e.data;
+      const crc = crc32(data);
+      const lh = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(lh.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true); lv.setUint16(10, time, true); lv.setUint16(12, date, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+      lv.setUint16(26, nameBytes.length, true); lv.setUint16(28, 0, true);
+      lh.set(nameBytes, 30);
+      parts.push(lh, data);
+      const ch = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(ch.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, time, true);
+      cv.setUint16(14, date, true); cv.setUint32(16, crc, true);
+      cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+      cv.setUint16(28, nameBytes.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      ch.set(nameBytes, 46);
+      central.push(ch);
+      offset += lh.length + data.length;
+    }
+    let centralSize = 0;
+    for (const c of central) centralSize += c.length;
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
+    return new Blob([...parts, ...central, eocd], { type: 'application/zip' });
+  }
+
+  function packZip() {
+    withBusy(async () => {
+      const slices = selectedSlices();
+      if (!slices.length) { toast('没有勾选切片'); return; }
+      const entries = [];
+      for (let i = 0; i < slices.length; i++) {
+        $('btnZip').textContent = '生成中 ' + (i + 1) + '/' + slices.length;
+        await new Promise(r => setTimeout(r, 0));
+        const blob = await sliceBlob(slices[i]);
+        if (blob) entries.push({ name: slices[i].name, data: new Uint8Array(await blob.arrayBuffer()) });
+      }
+      $('btnZip').textContent = '打包下载 ZIP';
+      const zip = makeZip(entries);
+      const base = state.fileName.replace(/\.[^.]+$/, '');
+      saveBlob(zip, base + '_slices_' + state.cols + 'x' + state.rows + '.zip');
+      toast('已打包 ' + entries.length + ' 张切片（' + (zip.size / 1024).toFixed(1) + ' KB）');
+    });
+  }
+  $('btnZip').addEventListener('click', packZip);
+  $('btnZipSide').addEventListener('click', packZip);
+
+  $('btnDownloadAll').addEventListener('click', () => withBusy(async () => {
+    const slices = selectedSlices();
+    for (let i = 0; i < slices.length; i++) {
+      const blob = await sliceBlob(slices[i]);
+      if (blob) saveBlob(blob, slices[i].name);
+      await new Promise(r => setTimeout(r, 220));
+    }
+    toast('已触发 ' + slices.length + ' 张切片下载（请允许浏览器多文件下载）');
+  }));
+
+  $('btnJson').addEventListener('click', () => {
+    const slices = selectedSlices();
+    const data = {
+      image: {
+        name: state.fileName,
+        original: { width: state.img.naturalWidth, height: state.img.naturalHeight },
+        width: srcW(), height: srcH()
+      },
+      grid: { cols: state.cols, rows: state.rows },
+      export: { format: formatInfo().ext, scale: state.scale, padding: state.padding },
+      slices: slices.map(s => ({
+        name: s.name, row: s.r + 1, col: s.c + 1,
+        x: s.sx, y: s.sy, width: s.sw, height: s.sh,
+        cell: { x: s.x, y: s.y, width: s.w, height: s.h },
+        output: { width: s.outW, height: s.outH }
+      }))
+    };
+    saveBlob(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'slices_coords.json');
+    toast('已导出坐标 JSON');
+  });
+
+  $('btnCss').addEventListener('click', async () => {
+    const slices = selectedSlices();
+    const text = slices.map(s =>
+      '.' + s.name.replace(/\.[^.]+$/, '') + '{background-position:-' + s.sx + 'px -' + s.sy + 'px;width:' + s.outW + 'px;height:' + s.outH + 'px;}'
+    ).join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('已复制 ' + slices.length + ' 条 CSS 背景定位');
+    } catch {
+      saveBlob(new Blob([text], { type: 'text/plain' }), 'slices.css');
+      toast('剪贴板不可用，已导出 slices.css');
+    }
+  });
+
+  // 自适应窗口
+  let resizeTimer;
+  const onResize = () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => renderPreview(), 60);
+  };
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe($('canvasWrap'));
+
+  renderRatios();
+  renderAll();
+})();
+</script>
+</body>
+</html>
