@@ -247,11 +247,13 @@ input.num,td input{text-align:right}
       <button class="btn sm" onclick="UI.boqDlg()">＋ 新增清单项</button>
       <button class="btn sm gh" onclick="CSV.t('boq')">⤓ 导出CSV</button>
       <button class="btn sm gray" onclick="window.print()">🖨 打印</button>
+      <label>质保金比例(%)</label><input id="bRetRate" class="num" type="number" step="0.1" style="width:72px" onchange="UI.setBarRet('rate')" title="按所选工程设置；未选工程时应用到全部清单工程">
+      <label>固定金额(元)</label><input id="bRetAmt" class="num" type="number" step="0.01" style="width:86px" onchange="UI.setBarRet('amount')" title="固定金额优先于比例">
       <span class="spacer"></span>
       <label>工程</label><select id="bProj" style="width:150px" onchange="UI.renderBoq()"></select>
     </div>
     <div class="wrap"><table id="tbBoq"></table></div>
-    <p class="mini" style="margin-top:7px">清单合价 = 数量 × 单价；某工程清单合计大于 0 时，工程分析里该工程的订单价自动取此合计（不再用手录订单价）。删除清单项需密码验证。</p>
+    <p class="mini" style="margin-top:7px">清单合价 = 数量 × 单价；某工程清单合计大于 0 时，工程分析里该工程的订单价自动取此合计（不再用手录订单价）。质保金直接在下方「工程小计」里按工程填写比例或固定金额，自动分摊到清单各行，暂扣不改变清单总价与订单价。删除清单项需密码验证。</p>
   </div>
   <div class="card">
     <h2>动态施工进度完成情况 <span class="tag">按工程逐条录入已完成产值，动态分析工程盈亏</span></h2>
@@ -315,7 +317,11 @@ input.num,td input{text-align:right}
     <p class="mini" style="margin-top:7px">每月一行：出勤人数 = 当月有记工或加班的工人数；应发工资已含加班工资（加班列仅作拆分展示）；借支取当月登记，还应发 = 当月应发工资 − 当月借支。该表不受上方月份/工程筛选影响，统计所有月份。</p>
   </div>
   <div class="card">
-    <h2>借支 / 付款流水</h2>
+    <h2>借支 / 付款流水 <span class="tag">可指定归属工程，按工程统计借支</span></h2>
+    <div class="bar noprint">
+      <button class="btn sm gh" onclick="CSV.t('loan')">⤓ 导出CSV</button>
+      <button class="btn sm gray" onclick="window.print()">🖨 打印</button>
+    </div>
     <div class="wrap"><table id="tbLoan"></table></div>
   </div>
 </section>
@@ -360,6 +366,7 @@ input.num,td input{text-align:right}
     </div>
     <div class="wrap"><div class="projWins" id="cashProjWins"></div></div>
   </div>
+  <div class="kpis" id="kpiCashType"></div>
   <div class="card">
     <h2>类型汇总 <span class="tag">按当前筛选条件统计各类型的笔数与金额</span></h2>
     <div class="bar noprint">
@@ -383,17 +390,42 @@ input.num,td input{text-align:right}
     <div class="wrap"><table id="tbProjSum"></table></div>
   </div>
   <div class="card">
-    <h2>赊欠款项汇总 <span class="tag">欠别人的钱：已计入工程成本，但未付现金</span></h2>
+    <h2>各工程资金流入 · 支出 · 剩余资金 <span class="tag">以工程项目为分类，统计每个项目的资金流入、支出与剩余资金</span></h2>
+    <div class="bar noprint">
+      <button class="btn sm gh" onclick="CSV.t('pflow')">⤓ 导出CSV</button>
+      <button class="btn sm gray" onclick="window.print()">🖨 打印</button>
+    </div>
+    <div class="kpis" id="kpiProjCash"></div>
+    <div class="wrap"><table id="tbProjCash"></table></div>
+    <p class="mini" style="margin-top:7px">资金流入 = 甲方拨款；资金支出 = 该工程已付资金流水 + 明确归属该工程的借支/付款给工人；剩余资金 = 流入 − 支出。仅统计明确归属该工程的款项，不含期初资金、全部工程（公摊）及未指定工程的借支；赊欠未付已计入成本但未付现金，单列为负债、不减少剩余资金。</p>
+  </div>
+  <div class="card">
+    <h2>赊欠款项汇总 <span class="tag">区分欠供应商与欠代买人：已计入工程成本，但未付现金</span></h2>
     <div class="bar noprint">
       <button class="btn sm gh" onclick="CSV.t('credit')">⤓ 导出CSV</button>
       <button class="btn sm gray" onclick="window.print()">🖨 打印</button>
     </div>
     <div class="wrap"><table id="tbCredit"></table></div>
-    <p class="mini" style="margin-top:7px">赊欠金额已计入工程动态总金额（东西已用于工程），但不计入现金流出；付款后在流水里点「已付」即可转为现金支出、从赊欠中移除。</p>
+    <p class="mini" style="margin-top:7px">赊欠金额已计入工程动态总金额（东西已用于工程），但不计入现金流出；「其他人代买」且赊欠的记录属于欠代买人的钱，欠款对象记为代买人，与欠供应商分开统计。付款后在流水里点「已付」即可转为现金支出、从赊欠中移除。</p>
   </div>
   <div class="card">
     <h2>材料款按工程汇总 <span class="tag">材料单价 × 数量，自动归到各工程</span></h2>
     <div class="wrap"><table id="tbMat"></table></div>
+  </div>
+  <div class="card">
+    <h2>甲方代付统计 <span class="tag">甲方代买/代付专款：支出流水与甲方拨款需同时记录</span></h2>
+    <div class="bar noprint">
+      <button class="btn sm gh" onclick="CSV.t('agent')">⤓ 导出CSV</button>
+      <button class="btn sm gray" onclick="window.print()">🖨 打印</button>
+    </div>
+    <div class="kpis" id="kpiAgent"></div>
+    <div class="subh">按工程汇总 <span class="mini">跟随当前筛选条件</span></div>
+    <div class="wrap"><table id="tbAgentProj"></table></div>
+    <div class="subh">按类型汇总 <span class="mini">跟随当前筛选条件</span></div>
+    <div class="wrap"><table id="tbAgentType"></table></div>
+    <div class="subh">甲方代发工资统计 <span class="mini">工人借支说明选「甲方代发工资」，自动联动甲方拨款</span></div>
+    <div class="wrap"><table id="tbAgentWage"></table></div>
+    <p class="mini" style="margin-top:7px">勾选「甲方代付」保存后会自动联动登记一条同金额、同日期、同工程的<b>甲方拨款</b>（在「工程分析 · 录入明细」中标注「代付联动」），修改或删除该流水会同步更新/移除联动拨款，无需再手工重复登记；金额仍按原口径计入材料款 / 机械费 / 其他资金流水与支出合计，不重复计入支出。工人借支说明选「甲方代发工资」时同样联动甲方拨款，并计入下方代发工资统计。单据照片自动压缩后保存在本机浏览器，请定期备份 JSON。</p>
   </div>
 </section>
 
@@ -560,9 +592,9 @@ input.num,td input{text-align:right}
 <script>
 /* ==================== 数据层 ==================== */
 const KEY='gongdi_jigong_v2';
-const DEFAULT={projects:[],workers:[],dates:[],cells:{},loans:[],cash:[],orders:[],pays:[],starts:[],boqs:[],diaries:[],todos:[],progress:[],
+const DEFAULT={projects:[],workers:[],dates:[],cells:{},loans:[],cash:[],orders:[],pays:[],starts:[],boqs:[],retentions:[],diaries:[],todos:[],progress:[],
   trades:[],overtime:[],cashTypes:['材料','机械','杂支','其他'],
-  loanNotes:['借支','生活费','预付工资','结清尾款','其他'],cfg:{otW:1.5,otE:2,otH:3,stdHours:8}};
+  loanNotes:['借支','生活费','预付工资','结清尾款','甲方代发工资','其他'],cfg:{otW:1.5,otE:2,otH:3,stdHours:8}};
 let D=JSON.parse(JSON.stringify(DEFAULT));
 const ALLPID='__ALL__'; // 全部工程（公摊）专用标记，不会与自动生成的工程ID冲突
 /* 每日记工：按工人顺序循环取色 [行底色, 标识色, 文字色]，用于区分不同工人的行组 */
@@ -734,8 +766,36 @@ const C={
   cashSum(pid,type){return D.cash.filter(c=>(!pid||c.pid===pid)&&(!type||c.type===type)).reduce((s,c)=>s+this.cashAmt(c),0);},
   /* 赊欠口径：credit=true 的流水，欠别人的钱 */
   creditSum(pid){return D.cash.filter(c=>c.credit&&(!pid||c.pid===pid)).reduce((s,c)=>s+this.cashAmt(c),0);},
+  /* 代买赊欠：代买且赊欠时，欠的是代买人的钱，与欠供应商分开记录 */
+  isProxyCredit(c){return !!(c&&c.credit&&c.proxyBuy);},
+  creditOwner(c){return this.isProxyCredit(c)?((c.buyer||'').trim()||'未填代买人'):((c.vendor||'').trim()||'未指定供应商');},
+  proxyCreditSum(pid){return D.cash.filter(c=>this.isProxyCredit(c)&&(!pid||c.pid===pid)).reduce((s,c)=>s+this.cashAmt(c),0);},
+  supCreditSum(pid){return D.cash.filter(c=>c.credit&&!c.proxyBuy&&(!pid||c.pid===pid)).reduce((s,c)=>s+this.cashAmt(c),0);},
   boqSum(pid){return (D.boqs||[]).filter(b=>b.pid===pid).reduce((s,b)=>s+(parseFloat(b.qty)||0)*(parseFloat(b.price)||0),0);},
   orderAmt(pid){const b=this.boqSum(pid);if(b>0)return b;const o=D.orders.filter(o=>o.pid===pid).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];return o?parseFloat(o.amt)||0:0;},
+  /* 质保金（融入工程量清单）：按清单项录比例或金额，不改变订单价口径 */
+  itemRetention(b){const amt=parseFloat(b.retAmt)||0;
+    return amt>0?Math.round(amt):Math.round((parseFloat(b.qty)||0)*(parseFloat(b.price)||0)*(parseFloat(b.retRate)||0)/100);},
+  retentionCfg(pid){return (D.retentions||[]).find(r=>r.pid===pid)||null;},
+  retentionOf(pid){
+    const c=this.retentionCfg(pid),base=this.orderAmt(pid);
+    const items=(D.boqs||[]).filter(b=>b.pid===pid);
+    if(items.length){
+      const u=a=>a.every(x=>x===a[0])?a[0]:0;
+      const rates=items.map(b=>parseFloat(b.retRate)||0),amts=items.map(b=>parseFloat(b.retAmt)||0);
+      return {rate:u(rates),amount:u(amts),held:items.reduce((s,b)=>s+this.itemRetention(b),0),base,returned:!!(c&&c.returned)};
+    }
+    const rate=parseFloat(c&&c.rate)||0,amount=parseFloat(c&&c.amount)||0;
+    const held=amount>0?Math.round(amount):Math.round(base*rate/100);
+    return {rate,amount,held,base,returned:!!(c&&c.returned)};
+  },
+  retentionSummary(pid){
+    const ids=new Set([...(D.boqs||[]).map(b=>b.pid),...(D.retentions||[]).map(r=>r.pid)]);
+    const rows=[...ids].filter(x=>!pid||x===pid);
+    const total=rows.reduce((s,p)=>s+this.retentionOf(p).held,0);
+    const paid=rows.filter(p=>{const c=this.retentionCfg(p);return c&&c.returned;}).reduce((s,p)=>s+this.retentionOf(p).held,0);
+    return {rows,total,paid,unpaid:total-paid};
+  },
   payAmt(pid){return D.pays.filter(p=>p.pid===pid).reduce((s,p)=>s+(parseFloat(p.amt)||0),0);},
   startAmt(pid){const o=(D.starts||[]).filter(o=>o.pid===pid).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0];return o?parseFloat(o.amt)||0:0;},
   /* 工程分析 */
@@ -776,6 +836,19 @@ const C={
     const loan=D.loans.reduce((s,l)=>s+(parseFloat(l.amt)||0),0);
     const inSum=start+paid,outSum=cashOut+loan;
     return {start:Math.round(start),startProj:Math.round(startProj),startPub:Math.round(startPub),paid:Math.round(paid),inSum:Math.round(inSum),cashOut:Math.round(cashOut),credit:Math.round(credit),loan:Math.round(loan),outSum:Math.round(outSum),bal:Math.round(inSum-outSum)};
+  },
+  /* 各工程资金流入/支出/剩余：只统计明确归属该工程的款项，不含期初资金与公摊 */
+  projCashFlow(){
+    return D.projects.map(p=>{
+      const paid=this.payAmt(p.id);
+      const cashOut=D.cash.filter(c=>!c.credit&&c.pid===p.id).reduce((s,c)=>s+this.cashAmt(c),0);
+      const loan=(D.loans||[]).filter(l=>l.pid===p.id).reduce((s,l)=>s+(parseFloat(l.amt)||0),0);
+      const credit=D.cash.filter(c=>c.credit&&c.pid===p.id).reduce((s,c)=>s+this.cashAmt(c),0);
+      const inSum=paid,outSum=cashOut+loan;
+      return {pid:p.id,name:p.name,paid:Math.round(paid),inSum:Math.round(inSum),
+        cashOut:Math.round(cashOut),loan:Math.round(loan),outSum:Math.round(outSum),
+        bal:Math.round(inSum-outSum),credit:Math.round(credit)};
+    });
   }
 };
 const n0=v=>Math.round(v||0).toLocaleString();
@@ -787,7 +860,7 @@ const PAGES=[['work','📝 记工录入','记工'],['boq','📑 工程项目清�
 const TYPES=()=>D.cashTypes&&D.cashTypes.length?D.cashTypes:['材料','机械','杂支','其他'];
 /* 工程分析页“录入明细”三类记录：订单价 / 甲方拨款 / 期初资金 */
 const ANDET={order:{name:'订单价',arr:()=>D.orders},pay:{name:'甲方拨款',arr:()=>D.pays},start:{name:'期初资金',arr:()=>D.starts||[]}};
-let cur='work',hidProjs={},workFit=true,diaryDraft=[],lightboxImgs=[];
+let cur='work',hidProjs={},workFit=true,diaryDraft=[],cashDraft=[],lightboxImgs=[];
 
 /* ==================== 删除密码（防误删） ==================== */
 const PWD_KEY='gongdi_del_pwd_v1';
@@ -830,7 +903,7 @@ const Sec={
 };
 
 const UI={
-  init(){Store.load();
+  init(){Store.load();this.ensureAgentLinks();
     document.getElementById('tabs').innerHTML=PAGES.map(p=>`<div class="tab${p[0]===cur?' on':''}" data-p="${p[0]}" onclick="UI.go('${p[0]}')"><span class="tab-full">${p[1]}</span><span class="tab-short">${p[2]}</span></div>`).join('');
     this.render();
   },
@@ -859,21 +932,21 @@ const UI={
     const cpw=document.getElementById('cProjWin');if(cpw){const v=cpw.value;const pub=D.cash.some(c=>c.pid===ALLPID)?`<option value="${ALLPID}">全部工程（公摊）</option>`:'';cpw.innerHTML='<option value="">选择工程</option>'+pOpts+pub;cpw.value=v;if(!cpw.value&&D.projects.length)cpw.value=D.projects[0].id;}
     /* --- 基础档案 --- */
     document.getElementById('baseInfo').textContent=`${D.projects.length} 个工程 · ${D.workers.length} 名工人 · ${D.dates.length} 个出工日`;
-    let b='<thead><tr><th style="width:50px">序</th><th class="l">工程名称（编号）</th><th class="l">备注</th><th style="width:70px">操作</th></tr></thead><tbody>';
+    let b='<thead><tr><th style="width:50px">序</th><th class="l">工程名称（编号）</th><th class="l">备注</th><th style="width:110px">操作</th></tr></thead><tbody>';
     D.projects.forEach((p,i)=>{b+=`<tr><td>${i+1}</td><td class="l"><b>${this.esc(p.name)}</b></td><td class="l mini">${this.esc(p.note||'')}</td>
-      <td><button class="btn sm dn" onclick="UI.delProj('${p.id}')">删</button></td></tr>`;});
+      <td><button class="btn sm" onclick="UI.editProjDlg('${p.id}')">改</button> <button class="btn sm dn" onclick="UI.delProj('${p.id}')">删</button></td></tr>`;});
     b+='</tbody>';document.getElementById('tbBase').innerHTML=b;
-    let b2='<thead><tr><th style="width:50px">序</th><th class="l">姓名</th><th class="l">工种</th><th>计薪</th><th>单价(元)</th><th>日标准工时</th><th class="l">电话/备注</th><th style="width:70px">操作</th></tr></thead><tbody>';
+    let b2='<thead><tr><th style="width:50px">序</th><th class="l">姓名</th><th class="l">工种</th><th>计薪</th><th>单价(元)</th><th>日标准工时</th><th class="l">电话/备注</th><th style="width:110px">操作</th></tr></thead><tbody>';
     D.workers.forEach((w,i)=>{const t=C.tradeOf(w);b2+=`<tr><td>${i+1}</td><td class="l"><b>${this.esc(w.name)}</b></td>
       <td><select onchange="UI.setWorkerTrade('${w.id}',this.value)">${D.trades.map(tr=>`<option value="${tr.id}"${w.tradeId===tr.id?' selected':''}>${this.esc(tr.name)}</option>`).join('')}<option value=""${!w.tradeId?' selected':''}>不指定</option><option value="__custom__">＋ 自定义工种…</option></select></td>
       <td><select onchange="UI.setPayMode('${w.id}',this.value)"><option value="day"${C.payMode(w)==='day'?' selected':''}>按天</option><option value="hour"${C.payMode(w)==='hour'?' selected':''}>按小时</option></select></td>
       <td><input class="num" type="number" step="10" value="${w.wage||''}" placeholder="${t?n0(t.wage):'工种价'}" onchange="UI.setWage('${w.id}',this.value)"></td>
       <td><input class="num" type="number" step="0.5" value="${w.stdHours||''}" placeholder="8" onchange="UI.setStdHours('${w.id}',this.value)"></td>
-      <td class="l mini">${this.esc(w.phone||'')}</td><td><button class="btn sm dn" onclick="UI.delWorker('${w.id}')">删</button></td></tr>`;});
+      <td class="l mini">${this.esc(w.phone||'')}</td><td><button class="btn sm" onclick="UI.editWorkerDlg('${w.id}')">改</button> <button class="btn sm dn" onclick="UI.delWorker('${w.id}')">删</button></td></tr>`;});
     b2+='</tbody>';document.getElementById('tbWork0')||0;document.getElementById('tbBase').insertAdjacentHTML('afterend','');
     this.renderWorkers(b2);
     const ps=document.getElementById('pwdState');if(ps)ps.textContent=Sec.stateText();
-    this.renderBoq();this.renderProgress();this.renderTypes();this.renderTrades();this.renderOt();this.renderWork();this.renderProj();this.renderWorker();this.renderCash();this.renderAn();this.renderDiary();this.renderTodos();
+    this.renderBoq();this.renderProgress();this.renderTypes();this.renderTrades();this.renderOt();this.renderWork();this.renderProj();this.renderWorker();this.renderCash();this.renderProjCash();this.renderAn();this.renderDiary();this.renderTodos();
     this.foldTables();
   },
   renderWorkers(b2){
@@ -915,22 +988,34 @@ const UI={
     const subtotal={};rows.forEach(b=>{subtotal[b.pid]=(subtotal[b.pid]||0)+amt(b);});
     const projCards=Object.keys(subtotal).sort((a,b)=>subtotal[b]-subtotal[a])
       .map(pid=>k(esc(C.pName(pid)),n0(subtotal[pid]),'元','b')).join('');
+    const retAll=C.retentionSummary();
+    this.syncBarRet();
     document.getElementById('kpiBoq').innerHTML=
       k('清单项数',rows.length,'项')+k('清单总价',n0(allSum),'元','b')+
+      k('质保金合计',n0(retAll.total),'元','w')+k('未退质保金',n0(retAll.unpaid),'元',retAll.unpaid>0?'r':'')+
+      k('扣后应收',n0(allSum-retAll.total),'元')+
       k('涉及工程',Object.keys(subtotal).length,'个')+k('已录清单工程',D.projects.filter(p=>(D.boqs||[]).some(b=>b.pid===p.id)).length,'/'+D.projects.length,'个','w')+
       projCards;
-    let h='<thead><tr><th class="l">工程</th><th class="l">分项名称</th><th>单位</th><th>数量</th><th>单价(元)</th><th>合价(元)</th><th class="l">备注</th><th style="width:100px">操作</th></tr></thead><tbody>';
-    rows.forEach(b=>{h+=`<tr><td class="l">${esc(C.pName(b.pid))}</td><td class="l"><b>${esc(b.name)}</b></td>
-      <td>${esc(b.unit||'')}</td><td>${n2(b.qty)}</td><td>${n0(b.price)}</td><td class="pos"><b>${n0(amt(b))}</b></td>
+    const rowRet=b=>C.itemRetention(b);
+    let h='<thead><tr><th class="l">工程</th><th class="l">分项名称</th><th>单位</th><th>数量</th><th>单价(元)</th><th>合价(元)</th><th>质保金(元)</th><th>扣后应收(元)</th><th class="l">备注</th><th style="width:100px">操作</th></tr></thead><tbody>';
+    rows.forEach(b=>{const a=amt(b),r=rowRet(b);h+=`<tr><td class="l">${esc(C.pName(b.pid))}</td><td class="l"><b>${esc(b.name)}</b></td>
+      <td>${esc(b.unit||'')}</td><td>${n2(b.qty)}</td><td>${n0(b.price)}</td><td class="pos"><b>${n0(a)}</b></td>
+      <td class="neg">${r?n0(r):'—'}</td><td>${n0(a-r)}</td>
       <td class="l mini">${esc(b.note||'')}</td><td><button class="btn sm" onclick="UI.editBoqDlg('${b.id}')">改</button> <button class="btn sm dn" onclick="UI.delBoq('${b.id}')">删</button></td></tr>`;});
-    h+=`<tr class="sum"><td class="l" colspan="5">合计</td><td>${n0(allSum)}</td><td colspan="2"></td></tr></tbody></table>`;
-    /* 工程小计表 */
-    h+='<table style="margin-top:12px"><thead><tr><th class="l">工程小计</th><th>清单合价(元)</th><th class="l">说明</th></tr></thead><tbody>';
+    h+=`<tr class="sum"><td class="l" colspan="5">合计</td><td>${n0(allSum)}</td><td>${n0(retAll.total)}</td><td>${n0(allSum-retAll.total)}</td><td colspan="2"></td></tr></tbody></table>`;
+    /* 工程小计表（质保金按工程内嵌录入，融合在清单内） */
+    h+='<table style="margin-top:12px"><thead><tr><th class="l">工程小计</th><th>清单合价(元)</th><th>质保金比例(%)</th><th>固定金额(元)</th><th>质保金扣留(元)</th><th>扣后应收(元)</th><th>状态</th><th class="l">说明</th></tr></thead><tbody>';
     const pids=Object.keys(subtotal);
-    pids.forEach(pid=>{h+=`<tr><td class="l"><b>${esc(C.pName(pid))}</b></td><td class="pos"><b>${n0(subtotal[pid])}</b></td>
-      <td class="l mini">已作为该工程订单价计入工程分析</td></tr>`;});
-    if(!pids.length)h+='<tr><td colspan="3" class="empty">暂无清单数据，点上方「新增清单项」开始录入</td></tr>';
-    h+=`<tr class="sum"><td class="l">合计</td><td>${n0(allSum)}</td><td></td></tr></tbody>`;
+    pids.forEach(pid=>{const c=C.retentionOf(pid),sub=subtotal[pid];
+      h+=`<tr><td class="l"><b>${esc(C.pName(pid))}</b></td><td class="pos"><b>${n0(sub)}</b></td>
+        <td><input class="num" type="number" step="0.1" value="${c.rate||''}" placeholder="0" style="width:62px" title="按清单合价扣留比例" onchange="UI.setBoqRet('${pid}','rate',this.value)"></td>
+        <td><input class="num" type="number" step="0.01" value="${c.amount||''}" placeholder="—" style="width:80px" title="填固定金额则优先按此扣留" onchange="UI.setBoqRet('${pid}','amount',this.value)"></td>
+        <td class="neg"><b>${n0(c.held)}</b></td><td>${n0(sub-c.held)}</td>
+        <td><button class="btn sm gh" onclick="UI.toggleBoqRetReturned('${pid}')">${c.returned?'已退':'待退'}</button></td>
+        <td class="l mini">已作为工程订单价；质保金暂扣不改变订单价</td></tr>`;});
+    if(!pids.length)h+='<tr><td colspan="8" class="empty">暂无清单数据，点上方「新增清单项」开始录入</td></tr>';
+    h+=`<tr class="sum"><td class="l" colspan="4">合计</td><td>${n0(retAll.total)}</td><td>${n0(allSum-retAll.total)}</td><td colspan="2"></td></tr>`;
+    h+=`<tr><td class="l" colspan="4">其中未退还（待收质保金）</td><td class="neg">${n0(retAll.unpaid)}</td><td colspan="3"></td></tr></tbody>`;
     tb.innerHTML=h;
   },
   boqDlg(){if(!D.projects.length)return alert('先建工程');
@@ -941,13 +1026,17 @@ const UI={
     <div class="row3"><div class="fld"><label>单位</label><input id="i2" placeholder="m³/吨/㎡/项"></div>
     <div class="fld"><label>数量</label><input id="i3" type="number" step="0.01" value="1"></div>
     <div class="fld"><label>单价(元)</label><input id="i4" type="number" step="0.01"></div></div>
+    <div class="row2"><div class="fld"><label>质保金比例(%)</label><input id="i6" type="number" step="0.1" placeholder="0（按本项合价扣留）"></div>
+    <div class="fld"><label>质保金金额(元)</label><input id="i7" type="number" step="0.01" placeholder="—（填则优先于比例）"></div></div>
     <div class="fld"><label>备注</label><input id="i5"></div>
-    <p class="mini">合价 = 数量 × 单价。该工程清单合计大于 0 时，将自动作为工程分析里的订单价。</p>
+    <p class="mini">合价 = 数量 × 单价；质保金可按本项比例或固定金额扣留，暂扣不改变清单总价与订单价。该工程清单合计大于 0 时，将自动作为工程分析里的订单价。</p>
     <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.doBoq()">保存</button></div>`);},
   doBoq(){const n=document.getElementById('i1').value.trim();if(!n)return alert('填分项名称');
     D.boqs=D.boqs||[];
     D.boqs.push({id:Store.uid(),pid:document.getElementById('s1').value,name:n,unit:document.getElementById('i2').value.trim(),
-      qty:parseFloat(document.getElementById('i3').value)||0,price:parseFloat(document.getElementById('i4').value)||0,note:document.getElementById('i5').value.trim()});
+      qty:parseFloat(document.getElementById('i3').value)||0,price:parseFloat(document.getElementById('i4').value)||0,
+      retRate:parseFloat(document.getElementById('i6').value)||0,retAmt:parseFloat(document.getElementById('i7').value)||0,
+      note:document.getElementById('i5').value.trim()});
     Store.save();this.close();this.render();UI.flash('清单项已添加');},
   /* --- 清单项：修改 --- */
   editBoqDlg(id){const b=(D.boqs||[]).find(x=>x.id===id);if(!b)return alert('记录不存在');
@@ -957,16 +1046,40 @@ const UI={
       <div class="row3"><div class="fld"><label>单位</label><input id="i2" value="${esc(b.unit||'')}"></div>
       <div class="fld"><label>数量</label><input id="i3" type="number" step="0.01" value="${b.qty||0}"></div>
       <div class="fld"><label>单价(元)</label><input id="i4" type="number" step="0.01" value="${b.price||0}"></div></div>
+      <div class="row2"><div class="fld"><label>质保金比例(%)</label><input id="i6" type="number" step="0.1" value="${b.retRate||''}" placeholder="0（按本项合价扣留）"></div>
+      <div class="fld"><label>质保金金额(元)</label><input id="i7" type="number" step="0.01" value="${b.retAmt||''}" placeholder="—（填则优先于比例）"></div></div>
       <div class="fld"><label>备注</label><input id="i5" value="${esc(b.note||'')}"></div>
-      <p class="mini">合价 = 数量 × 单价；修改后该工程的清单合计会自动重算，并更新工程分析里的订单价。</p>
+      <p class="mini">合价 = 数量 × 单价；质保金按本项比例或固定金额扣留。修改后该工程的清单合计与质保金会自动重算，并更新工程分析里的订单价。</p>
       <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.saveBoqEdit('${id}')">保存修改</button></div>`);},
   saveBoqEdit(id){const b=(D.boqs||[]).find(x=>x.id===id);if(!b)return alert('记录不存在');
     const n=document.getElementById('i1').value.trim();if(!n)return alert('填分项名称');
     b.pid=document.getElementById('s1').value;b.name=n;b.unit=document.getElementById('i2').value.trim();
     b.qty=parseFloat(document.getElementById('i3').value)||0;b.price=parseFloat(document.getElementById('i4').value)||0;
+    b.retRate=parseFloat(document.getElementById('i6').value)||0;b.retAmt=parseFloat(document.getElementById('i7').value)||0;
     b.note=document.getElementById('i5').value.trim();
     Store.save();this.close();this.render();UI.flash('清单项已修改');},
   delBoq(id){Sec.guard('删除这条清单项？工程订单价会随之重新计算',()=>{D.boqs=D.boqs.filter(b=>b.id!==id);Store.save();this.render();});},
+  /* --- 质保金：融入工程量清单的工具栏与小计行内录入 --- */
+  syncBarRet(){const bp=document.getElementById('bProj'),pid=bp?bp.value:'',c=C.retentionOf(pid),
+    r=document.getElementById('bRetRate'),a=document.getElementById('bRetAmt');
+    if(r){r.value=c.rate||'';r.title=pid?'按所选工程设置质保金比例':'统一设置全部清单工程的质保金比例';}
+    if(a){a.value=c.amount||'';a.title=pid?'按所选工程设置质保金固定金额':'统一设置全部清单工程的质保金固定金额（优先于比例）';}},
+  setBarRet(field){const e=document.getElementById(field==='rate'?'bRetRate':'bRetAmt');if(!e)return;
+    const v=parseFloat(e.value)||0,bp=document.getElementById('bProj'),pid=bp?bp.value:'';
+    const pids=pid?[pid]:[...new Set((D.boqs||[]).map(b=>b.pid))];
+    if(!pids.length)return alert('先录入清单项');
+    pids.forEach(x=>{this.setBoqRet(x,field,v,true);if(field==='rate')this.setBoqRet(x,'amount',0,true);});
+    Store.save();this.render();UI.flash(field==='rate'?'质保金比例已更新':'质保金固定金额已更新');},
+  setBoqRet(pid,field,val,silent){D.retentions=D.retentions||[];
+    let c=D.retentions.find(r=>r.pid===pid);
+    if(!c){c={id:Store.uid(),pid,rate:0,amount:0,returned:false};D.retentions.push(c);}
+    if(field==='returned'){c.returned=!!val;}
+    else{const v=parseFloat(val)||0;c[field]=v;
+      (D.boqs||[]).filter(b=>b.pid===pid).forEach(b=>{
+        b[field==='rate'?'retRate':'retAmt']=v;if(field==='rate')b.retAmt=0;});}
+    if(!silent){Store.save();this.render();}},
+  toggleBoqRetReturned(pid){const r=(D.retentions||[]).find(x=>x.pid===pid);
+    this.setBoqRet(pid,'returned',!(r&&r.returned));UI.flash(r&&!r.returned?'质保金已标记退还':'质保金已设为待退');},
   /* --- 动态施工进度完成情况 --- */
   renderProgress(){
     const tb=document.getElementById('tbProg');if(!tb)return;
@@ -1109,7 +1222,10 @@ const UI={
     if(!name){sel.value=(D.loanNotes||DEFAULT.loanNotes)[0];return;}
     D.loanNotes=D.loanNotes||[];if(!D.loanNotes.includes(name)){D.loanNotes.push(name);Store.save();}
     sel.innerHTML=D.loanNotes.map(n=>`<option${n===name?' selected':''}>${this.esc(n)}</option>`).join('')+'<option value="__custom__">＋ 自定义…</option>';
-    sel.value=name;},
+    sel.value=name;this.toggleAgentLoanRow();},
+  toggleAgentLoanRow(){const s2=document.getElementById('s2'),s3=document.getElementById('s3'),row=document.getElementById('agentLoanRow');
+    const on=(s3&&s3.value==='1')||(s2&&s2.value==='甲方代发工资');
+    if(row)row.style.display=on?'':'none';},
 
   /* --- 每日记工：缩放至全部显示列 --- */
   toggleWorkFit(){workFit=!workFit;this.fitWorkCols();UI.flash(workFit?'已缩放至显示全部列':'已还原 100%');},
@@ -1207,9 +1323,12 @@ const UI={
     if(fp)rows=rows.map(w=>{const x=w.per[fp]||{days:0,wage:0};const pay=Math.round(C.payWP(w.wid,fp));
       return Object.assign({},w,{days:x.days,wage:pay,otPay:Math.round(C.otPayWP(w.wid,fp)),left:pay-w.loan});});
     const tw=rows.reduce((s,r)=>s+r.wage,0),tl=rows.reduce((s,r)=>s+r.loan,0),tr=rows.reduce((s,r)=>s+r.left,0);
+    const loanByPid={};D.loans.forEach(x=>{const kk=x.pid||'';const e=loanByPid[kk]=loanByPid[kk]||{n:0,amt:0};e.n++;e.amt+=(+x.amt||0);});
+    const loanCards=Object.keys(loanByPid).sort((a,b)=>loanByPid[b].amt-loanByPid[a].amt)
+      .map(pid=>k(`${pid?esc(pName(pid)):'未指定工程'}·${loanByPid[pid].n}笔`,n0(loanByPid[pid].amt),'元','w')).join('');
     document.getElementById('kpiWorker').innerHTML=
       k('应发工资合计',n0(tw),'元','b')+k('已借支/已付',n0(tl),'元','w')+k('还应发放',n0(tr),'元','r')+
-      k('累计工日/工时',n2(rows.reduce((s,r)=>s+r.days,0)),'工日');
+      k('累计工日/工时',n2(rows.reduce((s,r)=>s+r.days,0)),'工日')+loanCards;
     let h='<thead><tr><th class="l">姓名</th><th>计薪方式</th><th>单价</th><th>工日/工时</th><th>加班工资</th><th>应得工资</th><th>借支/已付</th><th>还应发</th><th class="l">分布在</th></tr></thead><tbody>';
     rows.forEach(w=>{
       h+=`<tr><td class="l"><b>${esc(w.name)}</b></td><td>${w.mode==='hour'?'按小时':'按天'}</td><td>${n0(w.wage0)}</td><td><b>${n2(w.days)}</b></td>
@@ -1230,10 +1349,14 @@ const UI={
     document.getElementById('tbMonthBill').innerHTML=bills.length?mb:'<tbody><tr><td colspan="7" class="empty">还没有可统计的月份，先记工或登记借支</td></tr></tbody>';
     /* 借支流水 */
     const ls=[...D.loans].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
-    let l='<thead><tr><th class="l">日期</th><th class="l">姓名</th><th>金额(元)</th><th class="l">说明</th><th style="width:60px">操作</th></tr></thead><tbody>';
-    ls.forEach(x=>{l+=`<tr><td class="l">${x.date||'—'}</td><td class="l">${esc(wName(x.wid))}</td><td class="neg">${n0(x.amt)}</td><td class="l mini">${esc(x.note||'')}</td>
-      <td><button class="btn sm dn" onclick="UI.delLoan('${x.id}')">删</button></td></tr>`;});
-    l+=`<tr class="sum"><td class="l" colspan="2">合计</td><td>${n0(ls.reduce((s,x)=>s+(+x.amt||0),0))}</td><td colspan="2"></td></tr></tbody>`;
+    const agL=ls.filter(x=>x.agentPay),agLSum=agL.reduce((s,x)=>s+(+x.amt||0),0);
+    let l='<thead><tr><th class="l">日期</th><th class="l">姓名</th><th class="l">归属工程</th><th>金额(元)</th><th class="l">说明</th><th>甲方代付</th><th style="width:100px">操作</th></tr></thead><tbody>';
+    ls.forEach(x=>{l+=`<tr><td class="l">${x.date||'—'}</td><td class="l">${esc(wName(x.wid))}</td>
+      <td class="l">${x.pid?`<span class="chip">${esc(pName(x.pid))}</span>`:'<span class="mini">未指定</span>'}</td>
+      <td class="neg">${n0(x.amt)}</td><td class="l mini">${esc(x.note||'')}</td>
+      <td>${x.agentPay?'<span class="chip b">甲方代付</span>':'<span class="mini">—</span>'}</td>
+      <td><button class="btn sm gh" onclick="UI.loanDlg('${x.id}')">改</button> <button class="btn sm dn" onclick="UI.delLoan('${x.id}')">删</button></td></tr>`;});
+    l+=`<tr class="sum"><td class="l" colspan="3">合计</td><td>${n0(ls.reduce((s,x)=>s+(+x.amt||0),0))}</td><td colspan="3">其中甲方代发 ${agL.length} 笔 / ${n0(agLSum)} 元（已联动甲方拨款）</td></tr></tbody>`;
     document.getElementById('tbLoan').innerHTML=l;
   },
 
@@ -1247,29 +1370,42 @@ const UI={
     const sum=rows.reduce((s,c)=>s+amt(c),0);
     const matSum=rows.filter(c=>c.type==='材料').reduce((s,c)=>s+amt(c),0);
     const machSum=rows.filter(c=>c.type==='机械').reduce((s,c)=>s+amt(c),0);
-    const creditSum=rows.filter(c=>c.credit).reduce((s,c)=>s+amt(c),0);
+    const creditSupSum=rows.filter(c=>c.credit&&!c.proxyBuy).reduce((s,c)=>s+amt(c),0);
+    const creditBuyerSum=rows.filter(c=>C.isProxyCredit(c)).reduce((s,c)=>s+amt(c),0);
+    const creditSum=creditSupSum+creditBuyerSum;
     const typeAgg={};rows.forEach(c=>{const t=c.type||'未分类';const x=typeAgg[t]=typeAgg[t]||{n:0,amt:0};x.n++;x.amt+=amt(c);});
     const typeCards=Object.keys(typeAgg).sort((a,b)=>typeAgg[b].amt-typeAgg[a].amt)
       .map(t=>k(`${esc(t)}·${typeAgg[t].n}笔`,n0(typeAgg[t].amt),'元',t==='材料'?'b':t==='机械'?'w':(typeAgg[t].amt>0?'':'r'))).join('');
+    const proxyRows=rows.filter(c=>c.proxyBuy),proxySum=proxyRows.reduce((s,c)=>s+amt(c),0);
+    const buyerAgg={};proxyRows.forEach(c=>{const b=(c.buyer||'').trim()||'未填代买人';const x=buyerAgg[b]=buyerAgg[b]||{n:0,amt:0,cred:0,credN:0};x.n++;x.amt+=amt(c);if(C.isProxyCredit(c)){x.cred+=amt(c);x.credN++;}});
+    const buyerKeys=Object.keys(buyerAgg).sort((a,b)=>buyerAgg[b].amt-buyerAgg[a].amt);
+    const proxyCards=(proxyRows.length?k('其他人代买',n0(proxySum),'元','w'):'')+
+      buyerKeys.map(b=>k(`${esc(b)}·${buyerAgg[b].n}笔`,n0(buyerAgg[b].amt),'元','w')).join('')+
+      buyerKeys.filter(b=>buyerAgg[b].cred>0)
+        .map(b=>k(`欠${esc(b)}·${buyerAgg[b].credN}笔`,n0(buyerAgg[b].cred),'元','r')).join('');
     document.getElementById('kpiCash').innerHTML=
       k('筛选笔数',rows.length,'笔')+k('支出合计',n0(sum),'元','r')+
       k('材料款',n0(matSum),'元','b')+k('机械费',n0(machSum),'元','w')+
       k('扣材料/机械后支出',n0(sum-matSum-machSum),'元')+
-      k('赊欠未付',n0(creditSum),'元',creditSum>0?'r':'')+typeCards;
+      k('赊欠未付',n0(creditSum),'元',creditSum>0?'r':'')+
+      k('欠供应商',n0(creditSupSum),'元',creditSupSum>0?'r':'')+
+      k('欠代买人',n0(creditBuyerSum),'元',creditBuyerSum>0?'r':'')+proxyCards;
+    const kt=document.getElementById('kpiCashType');if(kt)kt.innerHTML=typeCards;
     const cashTable=list=>{
-      let s='<thead><tr><th class="l">日期</th><th class="l">工程</th><th>类型</th><th class="l">材料/费用名称</th><th class="l">供应商</th><th>单位</th><th>数量</th><th>单价</th><th>金额</th><th>付款状态</th><th class="l">备注</th><th style="width:120px">操作</th></tr></thead><tbody>';
+      let s='<thead><tr><th class="l">日期</th><th class="l">工程</th><th>类型</th><th class="l">材料/费用名称</th><th class="l">供应商</th><th>单位</th><th>数量</th><th>单价</th><th>金额</th><th>付款状态</th><th class="l">备注</th><th>单据</th><th style="width:120px">操作</th></tr></thead><tbody>';
       list.forEach(c=>{s+=`<tr${c.credit?' style="background:#fffaf5"':''}><td class="l">${c.date||'—'}</td><td class="l">${c.pid===ALLPID?`<span class="chip b">全部工程（公摊）</span>`:esc(pName(c.pid))}</td>
         <td><span class="chip ${c.type==='材料'?'b':c.type==='机械'?'w':''}">${c.type}</span></td>
-        <td class="l"><b>${esc(c.item)}</b></td><td class="l mini">${esc(c.vendor||'—')}</td><td>${esc(c.unit||'')}</td><td>${n2(c.qty)}</td><td>${n0(c.price)}</td>
+        <td class="l"><b>${esc(c.item)}</b>${c.agentPay?'<span class="chip b" style="margin-left:5px">甲方代付</span>':''}${c.proxyBuy?`<span class="chip w" style="margin-left:5px">代买：${esc(c.buyer||'未填')}</span>`:''}</td><td class="l mini">${C.isProxyCredit(c)?`欠代买人：${esc(C.creditOwner(c))}`:esc(c.vendor||'—')}</td><td>${esc(c.unit||'')}</td><td>${n2(c.qty)}</td><td>${n0(c.price)}</td>
         <td class="neg"><b>${n0(amt(c))}</b></td>
-        <td>${c.credit?'<span class="chip r">赊欠</span>':'<span class="chip">已付</span>'}</td>
-        <td class="l mini">${esc(c.note||'')}</td>
+        <td>${c.credit?`<span class="chip r">${C.isProxyCredit(c)?'欠代买人':'欠供应商'}</span>`:'<span class="chip">已付</span>'}</td>
+        <td class="l mini">${esc((c.note||'')+(c.agentNote?'；代付：'+c.agentNote:''))}</td>
+        <td>${(c.images||[]).length?`<button class="btn sm gh" onclick="UI.viewCashImgs('${c.id}')">📷 ${(c.images||[]).length}</button>`:'<span class="mini">—</span>'}</td>
         <td><button class="btn sm" onclick="UI.editCashDlg('${c.id}')">改</button>${c.credit?`<button class="btn sm gh" onclick="UI.toggleCashPaid('${c.id}')">已付</button> `:''}<button class="btn sm dn" onclick="UI.delCash('${c.id}')">删</button></td></tr>`;});
       const ss=list.reduce((a,c)=>a+amt(c),0);
-      s+=`<tr class="sum"><td class="l" colspan="8">合计</td><td>${n0(ss)}</td><td colspan="3"></td></tr></tbody>`;
+      s+=`<tr class="sum"><td class="l" colspan="8">合计</td><td>${n0(ss)}</td><td colspan="4"></td></tr></tbody>`;
       return s;
     };
-    const emptyCash=msg=>`<tbody><tr><td colspan="12" class="empty">${msg}</td></tr></tbody>`;
+    const emptyCash=msg=>`<tbody><tr><td colspan="13" class="empty">${msg}</td></tr></tbody>`;
     const matRows=rows.filter(c=>c.type==='材料'),machRows=rows.filter(c=>c.type==='机械'),
           othRows=rows.filter(c=>c.type!=='材料'&&c.type!=='机械');
     document.getElementById('tbCashMat').innerHTML=matRows.length?cashTable(matRows):emptyCash('当前筛选条件下没有材料款记录');
@@ -1285,7 +1421,7 @@ const UI={
       const pch=winRows.filter(c=>c.type==='机械').reduce((s,c)=>s+amt(c),0);
       const po=winRows.reduce((s,c)=>s+amt(c),0)-pm-pch;
       let fl='';
-      winRows.forEach(c=>{fl+=`<div class="fl"><span class="fl-l">${esc(c.date||'—')} · <span class="chip ${c.type==='材料'?'b':c.type==='机械'?'w':''}">${esc(c.type)}</span> ${esc(c.item)}${c.credit?'（赊欠）':''}</span><span class="fl-a${c.credit?' cr':''}">${n0(amt(c))}</span></div>`;});
+      winRows.forEach(c=>{fl+=`<div class="fl"><span class="fl-l">${esc(c.date||'—')} · <span class="chip ${c.type==='材料'?'b':c.type==='机械'?'w':''}">${esc(c.type)}</span> ${esc(c.item)}${C.isProxyCredit(c)?`（欠代买人：${esc(C.creditOwner(c))}）`:c.credit?'（欠供应商）':''}</span><span class="fl-a${c.credit?' cr':''}">${n0(amt(c))}</span></div>`;});
       pb=`<div class="projWin"><h4>${selPid===ALLPID?'<span class="chip b">全部工程（公摊）</span>':esc(pName(selPid))}<span class="mini">${winRows.length} 笔</span></h4>
         <div class="kpis">${k('材料款',n0(pm),'元','b')}${k('机械费',n0(pch),'元','w')}${k('其他资金流水',n0(po),'元')}${k('合计',n0(pm+pch+po),'元','r')}</div>
         <div class="pFlows">${fl||'<div class="none">当前筛选下该工程无流水</div>'}</div></div>`;
@@ -1313,7 +1449,7 @@ const UI={
     if(selType){
       const tAmt=typeRows.reduce((s,c)=>s+amt(c),0),tCredit=typeRows.filter(c=>c.credit).reduce((s,c)=>s+amt(c),0);
       let fl='';
-      typeRows.forEach(c=>{fl+=`<div class="fl"><span class="fl-l">${esc(c.date||'—')} · ${esc(pName(c.pid))} · ${esc(c.item)}${c.credit?'（赊欠）':''}</span><span class="fl-a${c.credit?' cr':''}">${n0(amt(c))}</span></div>`;});
+      typeRows.forEach(c=>{fl+=`<div class="fl"><span class="fl-l">${esc(c.date||'—')} · ${esc(pName(c.pid))} · ${esc(c.item)}${C.isProxyCredit(c)?`（欠代买人：${esc(C.creditOwner(c))}）`:c.credit?'（欠供应商）':''}</span><span class="fl-a${c.credit?' cr':''}">${n0(amt(c))}</span></div>`;});
       tp2=`<div class="projWin"><h4><span class="chip ${selType==='材料'?'b':selType==='机械'?'w':''}">${esc(selType)}</span><span class="mini">${typeRows.length} 笔 · 赊欠 ${n0(tCredit)} 元 · 均 ${n0(typeRows.length?tAmt/typeRows.length:0)} 元</span></h4>
         <div class="kpis">${k('金额合计',n0(tAmt),'元',tCredit>0?'r':'b')}</div>
         <div class="pFlows">${fl||'<div class="none">当前筛选下该类型无流水</div>'}</div></div>`;
@@ -1343,15 +1479,66 @@ const UI={
       <td>${n2(x.qty)}</td><td class="neg">${n0(x.amt)}</td><td>${x.qty?n0(x.amt/x.qty):'—'}</td></tr>`;});
     m+=`<tr class="sum"><td class="l" colspan="4">合计</td><td>${n0(mv.reduce((s,x)=>s+x.amt,0))}</td><td></td></tr></tbody>`;
     document.getElementById('tbMat').innerHTML=m;
-    /* 赊欠款项汇总（全量，不受筛选影响） */
+    /* 赊欠款项汇总（全量，不受筛选影响；代买赊欠归到代买人名下） */
     const cr={};D.cash.filter(c=>c.credit).forEach(c=>{
-      const kk=(c.pid||'')+'|'+(c.vendor||'未指定供应商');
-      const x=cr[kk]=cr[kk]||{pid:c.pid,vendor:c.vendor||'未指定供应商',n:0,amt:0};x.n++;x.amt+=amt(c);});
+      const kind=C.isProxyCredit(c)?'代买人':'供应商',owner=C.creditOwner(c);
+      const kk=(c.pid||'')+'|'+kind+'|'+owner;
+      const x=cr[kk]=cr[kk]||{pid:c.pid,kind,owner,n:0,amt:0};x.n++;x.amt+=amt(c);});
     const cv=Object.values(cr).sort((a,b)=>b.amt-a.amt);
-    let c='<thead><tr><th class="l">工程</th><th class="l">供应商 / 债权人</th><th>笔数</th><th>赊欠金额(元)</th></tr></thead><tbody>';
-    cv.forEach(x=>{c+=`<tr><td class="l">${esc(pName(x.pid))}</td><td class="l"><b>${esc(x.vendor)}</b></td><td>${x.n}</td><td class="neg"><b>${n0(x.amt)}</b></td></tr>`;});
-    c+=`<tr class="sum"><td class="l" colspan="2">欠款合计</td><td>${cv.reduce((s,x)=>s+x.n,0)}</td><td>${n0(cv.reduce((s,x)=>s+x.amt,0))}</td></tr></tbody>`;
-    document.getElementById('tbCredit').innerHTML=cv.length?c:'<tbody><tr><td colspan="4" class="empty">当前没有赊欠未付的款项</td></tr></tbody>';
+    const crSup=cv.filter(x=>x.kind==='供应商'),crBuy=cv.filter(x=>x.kind==='代买人');
+    let c='<thead><tr><th class="l">工程</th><th class="l">欠款对象</th><th>欠款类型</th><th>笔数</th><th>赊欠金额(元)</th></tr></thead><tbody>';
+    cv.forEach(x=>{c+=`<tr><td class="l">${esc(pName(x.pid))}</td><td class="l"><b>${esc(x.owner)}</b></td><td><span class="chip ${x.kind==='代买人'?'w':'r'}">${x.kind}</span></td><td>${x.n}</td><td class="neg"><b>${n0(x.amt)}</b></td></tr>`;});
+    c+=`<tr class="sum"><td class="l" colspan="3">欠款合计</td><td>${cv.reduce((s,x)=>s+x.n,0)}</td><td>${n0(cv.reduce((s,x)=>s+x.amt,0))}</td></tr>`;
+    c+=`<tr><td class="l" colspan="3">其中：欠供应商</td><td>${crSup.reduce((s,x)=>s+x.n,0)}</td><td>${n0(crSup.reduce((s,x)=>s+x.amt,0))}</td></tr>`;
+    c+=`<tr><td class="l" colspan="3">其中：欠代买人</td><td>${crBuy.reduce((s,x)=>s+x.n,0)}</td><td>${n0(crBuy.reduce((s,x)=>s+x.amt,0))}</td></tr></tbody>`;
+    document.getElementById('tbCredit').innerHTML=cv.length?c:'<tbody><tr><td colspan="5" class="empty">当前没有赊欠未付的款项</td></tr></tbody>';
+    /* 甲方代付统计（跟随当前筛选） */
+    const agRows=rows.filter(c=>c.agentPay),agAmt=agRows.reduce((s,c)=>s+amt(c),0);
+    const agPhotos=agRows.reduce((s,c)=>s+(c.images||[]).length,0);
+    const allPhotos=rows.reduce((s,c)=>s+(c.images||[]).length,0);
+    const payTotal=D.pays.reduce((s,p)=>s+(parseFloat(p.amt)||0),0);
+    const linkTotal=D.pays.filter(p=>p.agentLink).reduce((s,p)=>s+(parseFloat(p.amt)||0),0);
+    const wageLinkTotal=D.pays.filter(p=>p.loanId).reduce((s,p)=>s+(parseFloat(p.amt)||0),0);
+    document.getElementById('kpiAgent').innerHTML=
+      k('代付笔数',agRows.length,'笔')+k('甲方代付金额',n0(agAmt),'元','b')+
+      k('占总支出比',sum?Math.round(agAmt/sum*1000)/10+'%':'—','','w')+
+      k('联动甲方拨款',n0(linkTotal),'元','b')+
+      k('其中代发工资',n0(wageLinkTotal),'元','w')+
+      k('代付占拨款比',payTotal?Math.round(linkTotal/payTotal*1000)/10+'%':'—','','w')+
+      k('代付单据照片',agPhotos,'张')+k('全部单据照片',allPhotos,'张');
+    const agBy=(keyFn,labelFn)=>{
+      const mp={};agRows.forEach(c=>{const kk=keyFn(c);const x=mp[kk]=mp[kk]||{name:labelFn(c),n:0,amt:0,imgs:0};x.n++;x.amt+=amt(c);x.imgs+=(c.images||[]).length;});
+      return Object.values(mp).sort((a,b)=>b.amt-a.amt);
+    };
+    const agProjMap={};agRows.forEach(c=>{
+      const x=agProjMap[c.pid]=agProjMap[c.pid]||{pid:c.pid,name:c.pid===ALLPID?'全部工程（公摊）':pName(c.pid),n:0,amt:0,imgs:0};
+      x.n++;x.amt+=amt(c);x.imgs+=(c.images||[]).length;});
+    const agProj=Object.values(agProjMap).sort((a,b)=>b.amt-a.amt);
+    let ap='<thead><tr><th class="l">工程</th><th>代付笔数</th><th>代付金额(元)</th><th>占代付总额比</th><th>该工程甲方拨款(元)</th><th>代付占拨款比</th><th>单据照片(张)</th></tr></thead><tbody>';
+    agProj.forEach(x=>{const pAmt=C.payAmt(x.pid);
+      ap+=`<tr><td class="l"><b>${esc(x.name)}</b></td><td>${x.n}</td><td class="pos"><b>${n0(x.amt)}</b></td>
+      <td>${agAmt?Math.round(x.amt/agAmt*1000)/10+'%':'—'}</td><td>${n0(pAmt)}</td>
+      <td>${pAmt?Math.round(x.amt/pAmt*1000)/10+'%':'—'}</td><td>${x.imgs}</td></tr>`;});
+    ap+=`<tr class="sum"><td class="l">合计</td><td>${agRows.length}</td><td>${n0(agAmt)}</td><td>${agAmt?'100%':'—'}</td>
+      <td>${n0(payTotal)}</td><td>${payTotal?Math.round(linkTotal/payTotal*1000)/10+'%':'—'}</td><td>${agPhotos}</td></tr></tbody>`;
+    document.getElementById('tbAgentProj').innerHTML=agProj.length?ap:'<tbody><tr><td colspan="7" class="empty">当前筛选条件下没有甲方代付记录</td></tr></tbody>';
+    const agType=agBy(c=>c.type||'未分类',c=>c.type||'未分类');
+    let at='<thead><tr><th class="l">类型</th><th>代付笔数</th><th>代付金额(元)</th><th>占代付总额比</th><th>单据照片(张)</th></tr></thead><tbody>';
+    agType.forEach(x=>{at+=`<tr><td class="l"><b>${esc(x.name)}</b></td><td>${x.n}</td><td class="pos"><b>${n0(x.amt)}</b></td>
+      <td>${agAmt?Math.round(x.amt/agAmt*1000)/10+'%':'—'}</td><td>${x.imgs}</td></tr>`;});
+    at+=`<tr class="sum"><td class="l">合计</td><td>${agRows.length}</td><td>${n0(agAmt)}</td><td>${agAmt?'100%':'—'}</td><td>${agPhotos}</td></tr></tbody>`;
+    document.getElementById('tbAgentType').innerHTML=agType.length?at:'<tbody><tr><td colspan="5" class="empty">当前筛选条件下没有甲方代付记录</td></tr></tbody>';
+    /* 甲方代发工资统计（全量，不受流水筛选影响） */
+    const wageL=(D.loans||[]).filter(l=>l.agentPay),wageLAmt=wageL.reduce((s,l)=>s+(parseFloat(l.amt)||0),0);
+    const wm={};wageL.forEach(l=>{const x=wm[l.wid]=wm[l.wid]||{wid:l.wid,name:wName(l.wid),n:0,amt:0,pids:{}};
+      x.n++;x.amt+=(parseFloat(l.amt)||0);x.pids[l.pid||'']=1;});
+    let aw='<thead><tr><th class="l">工人</th><th>代发笔数</th><th>代发金额(元)</th><th>占代发总额比</th><th class="l">归属工程</th></tr></thead><tbody>';
+    Object.values(wm).sort((a,b)=>b.amt-a.amt).forEach(x=>{
+      aw+=`<tr><td class="l"><b>${esc(x.name)}</b></td><td>${x.n}</td><td class="pos"><b>${n0(x.amt)}</b></td>
+        <td>${wageLAmt?Math.round(x.amt/wageLAmt*1000)/10+'%':'—'}</td>
+        <td class="l mini">${Object.keys(x.pids).map(pid=>esc(pid?pName(pid):'—')).join('、')||'—'}</td></tr>`;});
+    aw+=`<tr class="sum"><td class="l">合计</td><td>${wageL.length}</td><td>${n0(wageLAmt)}</td><td>${wageLAmt?'100%':'—'}</td><td></td></tr></tbody>`;
+    document.getElementById('tbAgentWage').innerHTML=wageL.length?aw:'<tbody><tr><td colspan="5" class="empty">暂无甲方代发工资记录，请在「工人结算」页登记借支时说明选「甲方代发工资」</td></tr></tbody>';
   },
 
   /* --- 施工日记 --- */
@@ -1503,6 +1690,28 @@ const UI={
   toggleTodo(id){const t=(D.todos||[]).find(x=>x.id===id);if(t){t.done=!t.done;Store.save();this.render();UI.flash(t.done?'已标记完成':'已恢复为待办');}},
   delTodo(id){Sec.guard('删除这条待办？',()=>{D.todos=(D.todos||[]).filter(x=>x.id!==id);Store.save();this.render();UI.flash('待办已删除');});},
 
+  renderProjCash(){
+    const tb=document.getElementById('tbProjCash');if(!tb)return;
+    const esc=this.esc,rows=C.projCashFlow();
+    const sum=f=>rows.reduce((s,x)=>s+x[f],0);
+    const inSum=sum('inSum'),outSum=sum('outSum'),bal=sum('bal'),credit=sum('credit');
+    const projCards=rows.map(r=>k(`${esc(r.name)}${r.bal>=0?'·余':'·缺'}`,n0(r.bal),'元',r.bal>=0?'':'r')).join('');
+    document.getElementById('kpiProjCash').innerHTML=
+      k('流入合计',n0(inSum),'元','b')+k('支出合计',n0(outSum),'元','r')+
+      k('剩余资金合计',n0(bal),'元',bal>=0?'':'r')+
+      k('赊欠负债',n0(credit),'元',credit>0?'w':'')+projCards;
+    let h='<thead><tr><th class="l">工程</th><th>甲方拨款</th><th>资金流入合计</th><th>已付资金流水</th><th>借支/付款给工人</th><th>资金支出合计</th><th>剩余资金</th><th>赊欠未付(负债)</th><th>支出占流入比</th></tr></thead><tbody>';
+    rows.forEach(r=>{
+      const pct=r.inSum?Math.round(r.outSum/r.inSum*1000)/10:0;
+      h+=`<tr><td class="l"><b>${esc(r.name)}</b></td><td class="pos">${n0(r.paid)}</td>
+        <td><b>${n0(r.inSum)}</b></td><td class="neg">${n0(r.cashOut)}</td><td class="neg">${n0(r.loan)}</td>
+        <td><b>${n0(r.outSum)}</b></td><td class="${r.bal>=0?'pos':'neg'}"><b>${n0(r.bal)}</b></td>
+        <td class="mini">${r.credit?n0(r.credit):'—'}</td><td>${r.inSum?pct+'%':'—'}</td></tr>`;});
+    h+=`<tr class="sum"><td class="l">合计</td><td>${n0(sum('paid'))}</td><td>${n0(inSum)}</td>
+      <td>${n0(sum('cashOut'))}</td><td>${n0(sum('loan'))}</td><td>${n0(outSum)}</td><td>${n0(bal)}</td><td>${n0(credit)}</td>
+      <td>${inSum?Math.round(outSum/inSum*1000)/10+'%':'—'}</td></tr></tbody>`;
+    tb.innerHTML=rows.length?h:'<tbody><tr><td colspan="9" class="empty">暂无工程，请先在基础档案中新增工程</td></tr></tbody>';
+  },
   renderAn(){
     const esc=UI.esc,wName=C.wName,pName=C.pName,cell=C.cell,wage=C.wage;
     const rows=C.analysis().sort((a,b)=>b.ord-a.ord);
@@ -1514,6 +1723,7 @@ const UI={
       k('动态成本合计',n0(s('total')),'元','w')+k('暂估总盈亏',n0(s('prof')),'元',s('prof')>=0?'':'r')+
       k('期初资金合计',n0(s('start')+C.cashFlow().startPub),'元','b')+k('现金余额',n0(C.cashFlow().bal),'元',C.cashFlow().bal>=0?'':'r')+
       k('赊欠未付（已计成本）',n0(s('credit')),'元',s('credit')>0?'r':'')+
+      k('其中欠代买人',n0(C.proxyCreditSum()),'元',C.proxyCreditSum()>0?'r':'')+
       (pubOut>0?k('公摊费用（已按造价分摊）',n0(pubOut),'元','w'):'');
     let h='<thead><tr><th class="l">工程</th><th>工日</th><th>工资合计</th><th>材料款</th><th>机械费</th><th>资金流水<br><span class="mini">杂支/其他</span></th><th>支出合计</th><th>动态总金额<br><span class="mini">工资+支出</span></th>'
         +'<th>期初资金</th><th>净投入<br><span class="mini">总金额−期初</span></th>'
@@ -1547,7 +1757,10 @@ const UI={
     b+=`<tr class="sum" style="background:${cf.bal>=0?'var(--main-l)':'#fdecea'}"><td class="l"><b>现金余额</b></td><td class="${cf.bal>=0?'pos':'neg'}"><b>${n0(cf.bal)}</b></td>
       <td class="l mini">${cf.bal>=0?'现金结余':'现金缺口（已垫付）'}</td></tr>`;
     b+=`<tr style="background:var(--warn-l)"><td class="l">另：赊欠未付款项（负债）</td><td class="neg"><b>${n0(cf.credit)}</b></td>
-      <td class="l mini">已计入工程成本，但尚未付现金；不减少上方现金余额</td></tr></tbody>`;
+      <td class="l mini">已计入工程成本，但尚未付现金；不减少上方现金余额</td></tr>`;
+    if(cf.credit)b+=`<tr><td class="l">其中：欠供应商</td><td class="neg">${n0(C.supCreditSum())}</td><td class="l mini">欠材料/机械等供应商</td></tr>
+      <tr><td class="l">其中：欠代买人</td><td class="neg">${n0(C.proxyCreditSum())}</td><td class="l mini">其他人代买且赊欠，欠款对象为代买人</td></tr>`;
+    b+=`</tbody>`;
     document.getElementById('tbBal').innerHTML=b;
     /* 录入明细（订单价 / 拨款 / 期初资金） */
     const allDet=[];
@@ -1557,9 +1770,9 @@ const UI={
     const drows=allDet.filter(x=>(!fk||x._kind===fk)&&(!fp||x.pid===fp));
     let d='<thead><tr><th class="l">工程</th><th>类别</th><th>金额(元)</th><th>日期</th><th class="l">说明</th><th style="width:96px">操作</th></tr></thead><tbody>';
     drows.forEach(x=>{const info=ANDET[x._kind],chip=x._kind==='order'?'b':x._kind==='start'?'w':'';
-      d+=`<tr><td class="l">${esc(pName(x.pid))}</td><td><span class="chip ${chip}">${info.name}</span></td>
+      d+=`<tr><td class="l">${esc(pName(x.pid))}</td><td><span class="chip ${chip}">${info.name}</span>${x.agentLink?'<span class="chip b" style="margin-left:5px">代付联动</span>':''}</td>
         <td class="neg"><b>${n0(x.amt)}</b></td><td>${esc(x.date||'—')}</td><td class="l mini">${esc(x.note||'')}</td>
-        <td><button class="btn sm gh" onclick="UI.editAnDlg('${x._kind}','${x.id}')">改</button> <button class="btn sm dn" onclick="UI.delAnRec('${x._kind}','${x.id}')">删</button></td></tr>`;});
+        <td>${x.agentLink?'<span class="mini">在资金流水页改/删</span>':`<button class="btn sm gh" onclick="UI.editAnDlg('${x._kind}','${x.id}')">改</button> <button class="btn sm dn" onclick="UI.delAnRec('${x._kind}','${x.id}')">删</button>`}</td></tr>`;});
     d+=`<tr class="sum"><td class="l" colspan="5">共 ${drows.length} 条记录</td><td></td></tr></tbody>`;
     document.getElementById('tbAnDet').innerHTML=drows.length?d:'<tbody><tr><td colspan="6" class="empty">暂无录入记录，请在上方「工程订单 / 拨款 录入」中添加</td></tr></tbody>';
   },
@@ -1574,13 +1787,44 @@ const UI={
   delProj(id){Sec.guard('删除该工程？相关记工、加班与清单记录也会一并删除',()=>{
     D.projects=D.projects.filter(p=>p.id!==id);
     Object.keys(D.cells).forEach(k=>{if(k.split('|')[2]===id)delete D.cells[k];});D.overtime=D.overtime.filter(o=>o.pid!==id);
-    D.boqs=D.boqs.filter(b=>b.pid!==id);Store.save();this.render();});},
+    D.boqs=D.boqs.filter(b=>b.pid!==id);D.retentions=(D.retentions||[]).filter(r=>r.pid!==id);Store.save();this.render();});},
   delWorker(id){Sec.guard('删除该工人？相关记工、加班和借支记录也会删除',()=>{
+    const loanIds=(D.loans||[]).filter(l=>l.wid===id).map(l=>l.id);
     D.workers=D.workers.filter(w=>w.id!==id);
     Object.keys(D.cells).forEach(k=>{if(k.split('|')[1]===id)delete D.cells[k];});D.loans=D.loans.filter(l=>l.wid!==id);
+    D.pays=(D.pays||[]).filter(p=>!loanIds.includes(p.loanId));
     D.overtime=D.overtime.filter(o=>o.wid!==id);Store.save();this.render();});},
-  delLoan(id){Sec.guard('删除这条借支/付款记录？',()=>{D.loans=D.loans.filter(l=>l.id!==id);Store.save();this.render();});},
-  delCash(id){Sec.guard('删除这笔资金流水？',()=>{D.cash=D.cash.filter(c=>c.id!==id);Store.save();this.render();});},
+  delLoan(id){Sec.guard('删除这条借支/付款记录？关联的甲方代发联动拨款也会一并删除',()=>{
+    D.loans=D.loans.filter(l=>l.id!==id);D.pays=(D.pays||[]).filter(p=>p.loanId!==id);Store.save();this.render();});},
+  delCash(id){Sec.guard('删除这笔资金流水？关联的甲方代付联动拨款也会一并删除',()=>{
+    D.cash=D.cash.filter(c=>c.id!==id);D.pays=D.pays.filter(p=>p.cashId!==id);Store.save();this.render();});},
+  /* 旧数据补齐：为已勾选甲方代付/代发但缺少联动拨款的记录补建，幂等 */
+  ensureAgentLinks(){let added=false;D.pays=D.pays||[];
+    (D.cash||[]).forEach(c=>{if(c.agentPay&&!D.pays.some(p=>p.cashId===c.id)){
+      if(C.cashAmt(c)>0){this.syncAgentPay(c);added=true;}}});
+    (D.loans||[]).forEach(l=>{if(l.agentPay&&l.pid&&!D.pays.some(p=>p.loanId===l.id)){
+      if((parseFloat(l.amt)||0)>0){this.syncLoanAgentPay(l);added=true;}}});
+    if(added)Store.save();
+  },
+  /* 甲方代发工资联动：在 D.pays 中同步维护一条带 loanId 的甲方拨款 */
+  syncLoanAgentPay(l){
+    D.pays=D.pays||[];
+    const old=D.pays.find(p=>p.loanId===l.id),amt=parseFloat(l.amt)||0;
+    if(!l.agentPay||amt<=0||!l.pid){if(old)D.pays=D.pays.filter(p=>p.loanId!==l.id);return;}
+    const note='甲方代发工资联动：'+C.wName(l.wid)+(l.note?'（'+l.note+'）':'');
+    if(old){old.pid=l.pid;old.amt=amt;old.date=l.date;old.note=note;}
+    else D.pays.push({id:Store.uid(),pid:l.pid,amt,date:l.date,note,loanId:l.id,agentLink:true});
+  },
+  /* 甲方代付联动：在 D.pays 中同步维护一条带 cashId 的甲方拨款，避免重复手录 */
+  syncAgentPay(c){
+    D.pays=D.pays||[];
+    const old=D.pays.find(p=>p.cashId===c.id);
+    const amt=C.cashAmt(c);
+    if(!c.agentPay||amt<=0){if(old)D.pays=D.pays.filter(p=>p.cashId!==c.id);return;}
+    const note='甲方代付联动：'+c.item+(c.agentNote?'（'+c.agentNote+'）':'');
+    if(old){old.pid=c.pid;old.amt=amt;old.date=c.date;old.note=note;}
+    else D.pays.push({id:Store.uid(),pid:c.pid,amt,date:c.date,note,cashId:c.id,agentLink:true});
+  },
   delDate(){const d=document.getElementById('selDate').value;if(!d)return alert('先选一个日期');
     Sec.guard('删除 '+d+' 当天的全部记工和加班？',()=>{
       Object.keys(D.cells).forEach(k=>{if(k.split('|')[0]===d)delete D.cells[k];});
@@ -1595,6 +1839,15 @@ const UI={
     <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.addProj()">保存</button></div>`);},
   addProj(){const n=document.getElementById('i1').value.trim();if(!n)return alert('填名称');
     D.projects.push({id:Store.uid(),name:n,note:document.getElementById('i2').value.trim()});Store.save();this.close();this.render();},
+  editProjDlg(id){const p=D.projects.find(x=>x.id===id);if(!p)return alert('工程不存在');
+    this.dlg(`<h3>✎ 修改工程</h3>
+      <div class="fld"><label>工程名称 / 编号</label><input id="i1" value="${this.esc(p.name||'')}"></div>
+      <div class="fld"><label>备注</label><input id="i2" value="${this.esc(p.note||'')}" placeholder="楼号、部位、分包内容"></div>
+      <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.saveProjEdit('${id}')">保存修改</button></div>`);},
+  saveProjEdit(id){const p=D.projects.find(x=>x.id===id);if(!p)return alert('工程不存在');
+    const n=document.getElementById('i1').value.trim();if(!n)return alert('填名称');
+    p.name=n;p.note=document.getElementById('i2').value.trim();
+    Store.save();this.close();this.render();UI.flash('工程已修改');},
   workerDlg(){this.dlg(`<h3>＋ 新增工人</h3>
     <div class="row2"><div class="fld"><label>姓名</label><input id="i1" placeholder="张三"></div>
     <div class="fld"><label>工种</label><select id="s1" onchange="UI.customTradeDlg(this)"><option value="">不指定（用个人单价）</option>${D.trades.map(t=>`<option value="${t.id}">${this.esc(t.name)}（${n0(t.wage)}/天）</option>`).join('')}<option value="__custom__">＋ 自定义工种…</option></select></div></div>
@@ -1608,6 +1861,21 @@ const UI={
       tradeId:document.getElementById('s1').value,payMode:document.getElementById('s2').value,
       stdHours:parseFloat(document.getElementById('i4').value)||8,phone:document.getElementById('i3').value.trim()});
     Store.save();this.close();this.render();},
+  editWorkerDlg(id){const w=D.workers.find(x=>x.id===id);if(!w)return alert('工人不存在');
+    this.dlg(`<h3>✎ 修改工人</h3>
+      <div class="row2"><div class="fld"><label>姓名</label><input id="i1" value="${this.esc(w.name||'')}"></div>
+      <div class="fld"><label>工种</label><select id="s1" onchange="UI.customTradeDlg(this)"><option value=""${!w.tradeId?' selected':''}>不指定（用个人单价）</option>${D.trades.map(t=>`<option value="${t.id}"${w.tradeId===t.id?' selected':''}>${this.esc(t.name)}（${n0(t.wage)}/天）</option>`).join('')}<option value="__custom__">＋ 自定义工种…</option></select></div></div>
+      <div class="row2"><div class="fld"><label>计薪方式</label><select id="s2"><option value="day"${C.payMode(w)==='day'?' selected':''}>按天计薪</option><option value="hour"${C.payMode(w)==='hour'?' selected':''}>按小时计薪</option></select></div>
+      <div class="fld"><label>单价（元，留空则用工种单价）</label><input id="i2" type="number" step="10" value="${w.wage||''}" placeholder="个人单价"></div></div>
+      <div class="fld"><label>日标准工时（按天计薪时用于折算加班小时价）</label><input id="i4" type="number" step="0.5" value="${w.stdHours||8}"></div>
+      <div class="fld"><label>电话 / 备注</label><input id="i3" value="${this.esc(w.phone||'')}"></div>
+      <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.saveWorkerEdit('${id}')">保存修改</button></div>`);},
+  saveWorkerEdit(id){const w=D.workers.find(x=>x.id===id);if(!w)return alert('工人不存在');
+    const n=document.getElementById('i1').value.trim();if(!n)return alert('填姓名');
+    w.name=n;w.wage=parseFloat(document.getElementById('i2').value)||0;
+    w.tradeId=document.getElementById('s1').value;w.payMode=document.getElementById('s2').value;
+    w.stdHours=parseFloat(document.getElementById('i4').value)||8;w.phone=document.getElementById('i3').value.trim();
+    Store.save();this.close();this.render();UI.flash('工人已修改');},
   tradeDlg(){this.dlg(`<h3>＋ 新增工种单价</h3>
     <div class="fld"><label>工种名称</label><input id="i1" placeholder="如：木工 / 钢筋工 / 小工"></div>
     <div class="row2"><div class="fld"><label>单价（元/天 或 元/时）</label><input id="i2" type="number" step="10"></div>
@@ -1710,18 +1978,47 @@ const UI={
     ds.forEach(d=>{if(!D.dates.includes(d))D.dates.push(d);});
     ds.forEach(d=>ws.forEach(w=>{if(v>0)D.cells[d+'|'+w+'|'+p]=v;else delete D.cells[d+'|'+w+'|'+p];}));
     Store.save();this.close();this.render();UI.flash('已写入 '+(ds.length*ws.length)+' 格');},
-  loanDlg(){if(!D.workers.length)return alert('先建工人');
-    this.dlg(`<h3>＋ 登记借支 / 付款给工人</h3>
-    <div class="row2"><div class="fld"><label>工人</label><select id="s1">${D.workers.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('')}</select></div>
-    <div class="fld"><label>金额（元）</label><input id="i1" type="number" step="50" placeholder="1000"></div></div>
-    <div class="row2"><div class="fld"><label>日期</label><input id="i2" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
-    <div class="fld"><label>说明</label><select id="s2" onchange="UI.customLoanNote(this)">${(D.loanNotes||DEFAULT.loanNotes).map(n=>`<option${n==='借支'?' selected':''}>${esc(n)}</option>`).join('')}<option value="__custom__">＋ 自定义…</option></select></div></div>
-    <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.doLoan()">保存</button></div>`);},
+  loanDlg(id){const editing=!!id,r=editing?(D.loans||[]).find(x=>x.id===id):null;
+    if(editing&&!r)return alert('记录不存在');
+    if(!D.workers.length)return alert('先建工人');
+    const notes=D.loanNotes||DEFAULT.loanNotes;
+    const noteSel=r?(notes.includes(r.note)?r.note:'借支'):'借支';
+    const agentOn=r?!!(r.agentPay||r.note==='甲方代发工资'):false;
+    const pOpts=D.projects.map(p=>`<option value="${p.id}"${p.id===(r?r.pid:'')?' selected':''}>${esc(p.name)}</option>`).join('');
+    const saveBtn=editing?`<button class="btn" onclick="UI.saveLoanEdit('${id}')">保存修改</button>`:`<button class="btn" onclick="UI.doLoan()">保存</button>`;
+    this.dlg(`<h3>${editing?'✎ 修改':'＋ 登记'}借支 / 付款给工人</h3>
+    <div class="row2"><div class="fld"><label>工人</label><select id="s1">${D.workers.map(w=>`<option value="${w.id}"${w.id===(r?r.wid:'')?' selected':''}>${esc(w.name)}</option>`).join('')}</select></div>
+    <div class="fld"><label>金额（元）</label><input id="i1" type="number" step="50" value="${r?r.amt:''}" placeholder="1000"></div></div>
+    <div class="row2"><div class="fld"><label>日期</label><input id="i2" type="date" value="${esc(r?r.date:new Date().toISOString().slice(0,10))}"></div>
+    <div class="fld"><label>说明</label><select id="s2" onchange="UI.customLoanNote(this)">${notes.map(n=>`<option${n===noteSel?' selected':''}>${esc(n)}</option>`).join('')}<option value="__custom__">＋ 自定义…</option></select></div></div>
+    <div class="row2"><div class="fld"><label>归属工程（可选项）</label><select id="s4"><option value=""${!(r&&r.pid)?' selected':''}>不指定工程</option>${pOpts}</select></div>
+    <div class="fld"><label>甲方代付</label><select id="s3" onchange="UI.toggleAgentLoanRow()"><option value="0"${!agentOn?' selected':''}>否（本单位发放）</option><option value="1"${agentOn?' selected':''}>是（甲方代付 / 代发工资，联动甲方拨款）</option></select></div></div>
+    <div id="agentLoanRow" style="display:none">
+      <p class="mini">甲方代付保存后会自动联动登记一条同金额、同日期、同工程的甲方拨款，无需重复录入；请先在上方选择归属工程，修改或删除该借支会同步更新/移除联动拨款。</p>
+    </div>
+    <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button>${saveBtn}</div>`);
+    this.toggleAgentLoanRow();},
   doLoan(){const a=parseFloat(document.getElementById('i1').value)||0;if(!a)return alert('填金额');
-    D.loans.push({id:Store.uid(),wid:document.getElementById('s1').value,date:document.getElementById('i2').value,amt:a,note:document.getElementById('s2').value});
-    Store.save();this.close();this.render();UI.flash('已登记');},
+    const note=document.getElementById('s2').value;
+    const agentPay=document.getElementById('s3').value==='1'||note==='甲方代发工资';
+    const pid=document.getElementById('s4').value;
+    if(agentPay&&!pid)return alert('甲方代付需选择归属工程，才能联动甲方拨款');
+    const rec={id:Store.uid(),wid:document.getElementById('s1').value,date:document.getElementById('i2').value,amt:a,note,
+      agentPay,pid};
+    D.loans.push(rec);this.syncLoanAgentPay(rec);
+    Store.save();this.close();this.render();UI.flash(agentPay?'已登记，并联动登记甲方拨款':'已登记');},
+  saveLoanEdit(id){const r=(D.loans||[]).find(x=>x.id===id);if(!r)return alert('记录不存在');
+    const a=parseFloat(document.getElementById('i1').value)||0;if(!a)return alert('填金额');
+    const note=document.getElementById('s2').value;
+    const agentPay=document.getElementById('s3').value==='1'||note==='甲方代发工资';
+    const pid=document.getElementById('s4').value;
+    if(agentPay&&!pid)return alert('甲方代付需选择归属工程，才能联动甲方拨款');
+    r.wid=document.getElementById('s1').value;r.date=document.getElementById('i2').value;r.amt=a;r.note=note;
+    r.agentPay=agentPay;r.pid=pid;
+    this.syncLoanAgentPay(r);
+    Store.save();this.close();this.render();UI.flash(agentPay?'借支已修改，甲方拨款联动已同步':'借支已修改');},
   cashDlg(type){if(!D.projects.length)return alert('先建工程');
-    const def=type||'材料';
+    const def=type||'材料';cashDraft=[];
     this.dlg(`<h3>＋ 记一笔资金流水</h3>
     <div class="row2"><div class="fld"><label>日期</label><input id="i1" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
     <div class="fld"><label>工程</label><select id="s1"><option value="${ALLPID}">全部工程（公摊）</option>${D.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div></div>
@@ -1730,18 +2027,32 @@ const UI={
     <div class="row3"><div class="fld"><label>单位</label><input id="i3" placeholder="吨/方/米/台班"></div>
     <div class="fld"><label>数量</label><input id="i4" type="number" step="0.01" value="1"></div>
     <div class="fld"><label>单价(元)</label><input id="i5" type="number" step="0.01"></div></div>
-    <div class="row2"><div class="fld"><label>付款状态</label><select id="s3"><option value="paid">已付款</option><option value="credit">赊欠未付（欠别人）</option></select></div>
-    <div class="fld"><label>供应商 / 债权人（赊欠时填）</label><input id="i7" placeholder="如：XX 建材店 / XX 机械租赁"></div></div>
+    <div class="row2"><div class="fld"><label>付款状态</label><select id="s3" onchange="UI.toggleProxyBuyRow()"><option value="paid">已付款</option><option value="credit" id="optCredit">赊欠未付（欠供应商）</option></select></div>
+    <div class="fld"><label id="lbVendor">供应商 / 债权人（赊欠时填）</label><input id="i7" placeholder="如：XX 建材店 / XX 机械租赁"></div></div>
+    <div class="row2"><div class="fld"><label>甲方代付（代买专款）</label><select id="s4"><option value="0">否（本单位自付）</option><option value="1">是（甲方代付 / 代买，自动联动甲方拨款）</option></select></div>
+    <div class="fld"><label>代付说明 / 凭证号</label><input id="i8" placeholder="如：甲方代付钢筋款"></div></div>
+    <div class="row2"><div class="fld"><label>其他人代买</label><select id="s5" onchange="UI.toggleProxyBuyRow()"><option value="0">否</option><option value="1">是（其他人代买）</option></select></div></div>
+    <div id="proxyBuyRow" style="display:none">
+      <div class="fld"><label>代买人</label><input id="i9" oninput="UI.toggleProxyBuyRow()" placeholder="如：张三 / 李四（代买人姓名）"></div>
+      <p class="mini" id="proxyCreditHint" style="display:none">此笔若选「赊欠未付」，欠款对象是代买人本人，将单独记为「欠代买人」，与欠供应商分开统计。</p>
+    </div>
     <div class="fld"><label>备注</label><input id="i6"></div>
-    <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.doCash()">保存</button></div>`);},
+    <div class="fld"><label>单据照片（发票 / 收据 / 送货单，可多选，自动压缩）</label><input type="file" id="cImgs" accept="image/*" multiple onchange="UI.pickCashImgs(this)"><div id="cashThumbs"></div></div>
+    <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.doCash()">保存</button></div>`);
+    this.cashThumbs();this.toggleProxyBuyRow();},
   doCash(){const it=document.getElementById('i2').value.trim();if(!it)return alert('填名称');
-    D.cash.push({id:Store.uid(),date:document.getElementById('i1').value,pid:document.getElementById('s1').value,type:document.getElementById('s2').value,
+    const rec={id:Store.uid(),date:document.getElementById('i1').value,pid:document.getElementById('s1').value,type:document.getElementById('s2').value,
       item:it,unit:document.getElementById('i3').value.trim(),qty:parseFloat(document.getElementById('i4').value)||0,
       price:parseFloat(document.getElementById('i5').value)||0,credit:document.getElementById('s3').value==='credit',
-      vendor:document.getElementById('i7').value.trim(),note:document.getElementById('i6').value.trim()});
-    Store.save();this.close();this.render();UI.flash('已记账');},
+      vendor:document.getElementById('i7').value.trim(),note:document.getElementById('i6').value.trim(),
+      agentPay:document.getElementById('s4').value==='1',agentNote:document.getElementById('i8').value.trim(),
+      proxyBuy:document.getElementById('s5').value==='1',buyer:document.getElementById('i9').value.trim(),
+      images:cashDraft.slice()};
+    D.cash.push(rec);this.syncAgentPay(rec);
+    Store.save();this.close();this.render();UI.flash(rec.agentPay?'已记账，并联动登记甲方拨款':'已记账');},
   /* --- 资金流水：修改 --- */
   editCashDlg(id){const c=D.cash.find(x=>x.id===id);if(!c)return alert('记录不存在');
+    cashDraft=(c.images||[]).slice();
     const pOpts=`<option value="${ALLPID}"${c.pid===ALLPID?' selected':''}>全部工程（公摊）</option>`+D.projects.map(p=>`<option value="${p.id}"${p.id===c.pid?' selected':''}>${esc(p.name)}</option>`).join('');
     const tOpts=TYPES().map(t=>`<option${t===c.type?' selected':''}>${esc(t)}</option>`).join('');
     this.dlg(`<h3>✎ 修改资金流水</h3>
@@ -1752,11 +2063,20 @@ const UI={
       <div class="row3"><div class="fld"><label>单位</label><input id="i3" value="${esc(c.unit||'')}"></div>
       <div class="fld"><label>数量</label><input id="i4" type="number" step="0.01" value="${c.qty||0}"></div>
       <div class="fld"><label>单价(元)</label><input id="i5" type="number" step="0.01" value="${c.price||0}"></div></div>
-      <div class="row2"><div class="fld"><label>付款状态</label><select id="s3"><option value="paid"${!c.credit?' selected':''}>已付款</option><option value="credit"${c.credit?' selected':''}>赊欠未付（欠别人）</option></select></div>
-      <div class="fld"><label>供应商 / 债权人（赊欠时填）</label><input id="i7" value="${esc(c.vendor||'')}"></div></div>
+      <div class="row2"><div class="fld"><label>付款状态</label><select id="s3" onchange="UI.toggleProxyBuyRow()"><option value="paid"${!c.credit?' selected':''}>已付款</option><option value="credit" id="optCredit"${c.credit?' selected':''}>赊欠未付（欠供应商）</option></select></div>
+      <div class="fld"><label id="lbVendor">供应商 / 债权人（赊欠时填）</label><input id="i7" value="${esc(c.vendor||'')}"></div></div>
+      <div class="row2"><div class="fld"><label>甲方代付（代买专款）</label><select id="s4"><option value="0"${!c.agentPay?' selected':''}>否（本单位自付）</option><option value="1"${c.agentPay?' selected':''}>是（甲方代付 / 代买，自动联动甲方拨款）</option></select></div>
+      <div class="fld"><label>代付说明 / 凭证号</label><input id="i8" value="${esc(c.agentNote||'')}"></div></div>
+      <div class="row2"><div class="fld"><label>其他人代买</label><select id="s5" onchange="UI.toggleProxyBuyRow()"><option value="0"${!c.proxyBuy?' selected':''}>否</option><option value="1"${c.proxyBuy?' selected':''}>是（其他人代买）</option></select></div></div>
+      <div id="proxyBuyRow" style="display:none">
+        <div class="fld"><label>代买人</label><input id="i9" value="${esc(c.buyer||'')}" oninput="UI.toggleProxyBuyRow()" placeholder="如：张三 / 李四（代买人姓名）"></div>
+        <p class="mini" id="proxyCreditHint" style="display:none">此笔若选「赊欠未付」，欠款对象是代买人本人，将单独记为「欠代买人」，与欠供应商分开统计。</p>
+      </div>
       <div class="fld"><label>备注</label><input id="i6" value="${esc(c.note||'')}"></div>
+      <div class="fld"><label>单据照片（发票 / 收据 / 送货单，可多选，自动压缩）</label><input type="file" id="cImgs" accept="image/*" multiple onchange="UI.pickCashImgs(this)"><div id="cashThumbs"></div></div>
       <p class="mini">金额按「数量 × 单价」计入资金流水；改动工程、类型或付款状态后，分类汇总与赊欠统计会按新数据重新计算。</p>
-      <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.saveCashEdit('${id}')">保存修改</button></div>`);},
+      <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.saveCashEdit('${id}')">保存修改</button></div>`);
+    this.cashThumbs();this.toggleProxyBuyRow();},
   saveCashEdit(id){const c=D.cash.find(x=>x.id===id);if(!c)return alert('记录不存在');
     const it=document.getElementById('i2').value.trim();if(!it)return alert('填名称');
     c.date=document.getElementById('i1').value;c.pid=document.getElementById('s1').value;
@@ -1764,7 +2084,33 @@ const UI={
     c.qty=parseFloat(document.getElementById('i4').value)||0;c.price=parseFloat(document.getElementById('i5').value)||0;
     c.credit=document.getElementById('s3').value==='credit';
     c.vendor=document.getElementById('i7').value.trim();c.note=document.getElementById('i6').value.trim();
-    Store.save();this.close();this.render();UI.flash('资金流水已修改');},
+    c.agentPay=document.getElementById('s4').value==='1';c.agentNote=document.getElementById('i8').value.trim();
+    c.proxyBuy=document.getElementById('s5').value==='1';c.buyer=document.getElementById('i9').value.trim();
+    c.images=cashDraft.slice();this.syncAgentPay(c);
+    Store.save();this.close();this.render();UI.flash(c.agentPay?'资金流水已修改，甲方拨款联动已同步':'资金流水已修改');},
+  pickCashImgs(input){const files=Array.from(input.files||[]);if(!files.length)return;
+    this.compressImgs(files).then(arr=>{arr.forEach(d=>{if(d)cashDraft.push(d);});input.value='';this.cashThumbs();});},
+  rmCashImg(i){cashDraft.splice(i,1);this.cashThumbs();},
+  toggleProxyBuyRow(){const s=document.getElementById('s5'),row=document.getElementById('proxyBuyRow'),
+    opt=document.getElementById('optCredit'),lb=document.getElementById('lbVendor'),hint=document.getElementById('proxyCreditHint'),
+    st=document.getElementById('s3'),v=document.getElementById('i7'),b=document.getElementById('i9');
+    const on=!!(s&&s.value==='1');
+    if(row)row.style.display=on?'':'none';
+    if(opt)opt.textContent=on?'赊欠未付（欠代买人）':'赊欠未付（欠供应商）';
+    if(lb)lb.textContent=on?'供应商 / 代买人（赊欠时欠代买人）':'供应商 / 债权人（赊欠时填）';
+    if(hint)hint.style.display=(on&&st&&st.value==='credit')?'':'none';
+    if(v&&on&&st&&st.value==='credit'&&b)v.value=b.value.trim();},
+  cashThumbs(){const e=document.getElementById('cashThumbs');if(!e)return;
+    e.innerHTML=cashDraft.map((d,i)=>`<div style="display:inline-block;position:relative;margin:5px 6px 0 0"><img src="${d}" style="width:72px;height:72px;object-fit:cover;border:1px solid var(--line);border-radius:5px;cursor:pointer" onclick="UI.showCashImg('draft',${i})"><span onclick="UI.rmCashImg(${i})" style="position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:50%;width:18px;height:18px;text-align:center;font-size:12px;line-height:18px;cursor:pointer">×</span></div>`).join('')||'<div class="mini" style="margin-top:5px">暂无单据照片</div>';},
+  showCashImg(src,i){lightboxImgs=src==='draft'?cashDraft:(src==='view'?lightboxImgs:(((D.cash||[]).find(x=>x.id===src)||{}).images||[]));
+    const d=lightboxImgs[i];if(!d)return;document.getElementById('imgView').src=d;document.getElementById('imgMask').classList.add('on');},
+  viewCashImgs(id){const r=(D.cash||[]).find(x=>x.id===id);if(!r||!(r.images||[]).length)return;
+    lightboxImgs=r.images||[];
+    const imgs=lightboxImgs.map((d,i)=>`<img src="${d}" style="width:74px;height:74px;object-fit:cover;border:1px solid var(--line);border-radius:5px;margin:5px 6px 0 0;cursor:pointer" onclick="UI.showCashImg('view',${i})">`).join('');
+    this.dlg(`<h3>单据照片 · ${esc(r.date||'')} ${esc(r.item||'')}</h3>
+      <p class="mini">金额 ${n0(C.cashAmt(r))} 元${r.agentPay?' · 甲方代付专款':''}${r.agentNote?' · '+esc(r.agentNote):''}</p>
+      <div>${imgs}</div>
+      <div class="acts"><button class="btn gray" onclick="UI.close()">关闭</button><button class="btn" onclick="UI.editCashDlg('${id}')">修改流水</button></div>`);},
   toggleCashPaid(id){Sec.guard('确认这笔已付款？将从赊欠中移除并计入现金流出',()=>{
     const c=D.cash.find(x=>x.id===id);if(c){c.credit=false;Store.save();this.render();UI.flash('已标记为付款');}});},
   payDlg(){if(!D.projects.length)return alert('先建工程');
@@ -1792,6 +2138,7 @@ const UI={
   /* --- 录入明细：修改 / 删除 --- */
   editAnDlg(kind,id){const info=ANDET[kind];if(!info)return;
     const rec=info.arr().find(x=>x.id===id);if(!rec)return alert('记录不存在');
+    if(rec.agentLink)return alert('该笔为甲方代付联动拨款，请在「资金流水」页修改对应流水以同步更新');
     const opts=`<option value="${ALLPID}"${rec.pid===ALLPID?' selected':''}>全部工程（公摊）</option>`+D.projects.map(p=>`<option value="${p.id}"${p.id===rec.pid?' selected':''}>${esc(p.name)}</option>`).join('');
     this.dlg(`<h3>✎ 修改${info.name}录入</h3>
       <div class="fld"><label>工程</label><select id="i1">${opts}</select></div>
@@ -1807,6 +2154,7 @@ const UI={
     rec.date=document.getElementById('i3').value;rec.note=document.getElementById('i4').value.trim();
     Store.save();this.close();this.render();UI.flash(info.name+'录入已修改');},
   delAnRec(kind,id){const info=ANDET[kind];if(!info)return;
+    const rec=info.arr().find(x=>x.id===id);if(rec&&rec.agentLink)return alert('该笔为甲方代付联动拨款，请在「资金流水」页删除对应流水以同步移除');
     Sec.guard('删除这条'+info.name+'录入？分析结果将随之重算',()=>{
       const arr=info.arr(),idx=arr.findIndex(x=>x.id===id);if(idx>=0)arr.splice(idx,1);
       Store.save();this.render();UI.flash(info.name+'录入已删除');});}
@@ -1828,16 +2176,59 @@ const CSV={
     else if(k==='mbill'){const r=[['月份','出勤人数','工日/工时','加班工资','应发工资','借支/已付','还应发']];
       C.monthBills().forEach(x=>r.push([x.month,x.workers,x.days,x.otPay,x.wage,x.loan,x.left]));
       this.dl('月账单汇总',r);}
+    else if(k==='loan'){const r=[['日期','工人','归属工程','金额(元)','说明','甲方代付']];
+      const ls=[...D.loans].sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+      ls.forEach(x=>r.push([x.date||'',C.wName(x.wid),x.pid?C.pName(x.pid):'未指定工程',Math.round(x.amt||0),x.note||'',x.agentPay?'是':'否']));
+      r.push(['合计','','',Math.round(ls.reduce((s,x)=>s+(+x.amt||0),0)),'','']);
+      r.push([]);r.push(['按工程汇总']);r.push(['工程','笔数','借支金额','其中甲方代发']);
+      const m={};ls.forEach(x=>{const kk=x.pid||'';const e=m[kk]=m[kk]||{n:0,amt:0,ag:0};e.n++;e.amt+=(+x.amt||0);if(x.agentPay)e.ag+=(+x.amt||0);});
+      Object.keys(m).forEach(kk=>r.push([kk?C.pName(kk):'未指定工程',m[kk].n,Math.round(m[kk].amt),Math.round(m[kk].ag)]));
+      this.dl('借支付款流水',r);}
     else if(k==='ot'){const r=[['日期','工人','工种','工程','加班类型','小时','小时工资','倍率','加班工资','备注']];
       D.overtime.forEach(o=>{const w=D.workers.find(x=>x.id===o.wid)||{};const price=C.unitPrice(w);const hp=C.payMode(w)==='hour'?price:price/C.stdHours(w);const rate=C.otRate(w,o.type);const t=C.tradeOf(w);
         r.push([o.date,C.wName(o.wid),t?t.name:'',C.pName(o.pid),o.type,o.hours,Math.round(hp*100)/100,rate,Math.round((+o.hours||0)*hp*rate),o.note]);});
       this.dl('加班明细',r);}
-    else if(k==='cash'){const r=[['日期','工程','类型','材料/费用','供应商','单位','数量','单价','金额','付款状态','备注']];
-      D.cash.forEach(c=>r.push([c.date,C.pName(c.pid),c.type,c.item,c.vendor||'',c.unit,c.qty,c.price,C.cashAmt(c),c.credit?'赊欠未付':'已付',c.note]));this.dl('资金流水',r);}
-    else if(k==='credit'){const r=[['工程','供应商/债权人','笔数','赊欠金额']];
-      const cr={};D.cash.filter(c=>c.credit).forEach(c=>{const kk=(c.pid||'')+'|'+(c.vendor||'未指定供应商');const x=cr[kk]=cr[kk]||{pid:c.pid,vendor:c.vendor||'未指定供应商',n:0,amt:0};x.n++;x.amt+=C.cashAmt(c);});
-      Object.keys(cr).forEach(k=>{const x=cr[k];r.push([C.pName(x.pid),x.vendor,x.n,Math.round(x.amt)]);});
-      r.push(['合计','',Object.keys(cr).reduce((s,k)=>s+cr[k].n,0),Math.round(Object.keys(cr).reduce((s,k)=>s+cr[k].amt,0))]);
+    else if(k==='cash'){const r=[['日期','工程','类型','材料/费用','供应商','单位','数量','单价','金额','付款状态','赊欠对象','备注','甲方代付','代付说明','单据照片数','其他人代买','代买人']];
+      D.cash.forEach(c=>r.push([c.date,C.pName(c.pid),c.type,c.item,c.vendor||'',c.unit,c.qty,c.price,C.cashAmt(c),
+        c.credit?(C.isProxyCredit(c)?'赊欠代买人':'赊欠供应商'):'已付',c.credit?C.creditOwner(c):'',
+        c.note,c.agentPay?'是':'否',c.agentNote||'',(c.images||[]).length,c.proxyBuy?'是':'否',c.buyer||'']));
+      const pr=D.cash.filter(c=>c.proxyBuy),ps=pr.reduce((s,c)=>s+C.cashAmt(c),0);
+      if(pr.length){r.push([]);r.push(['其他人代买统计']);r.push(['代买人','笔数','金额合计(元)','其中欠代买人(元)','已付(元)']);
+        const ba={};pr.forEach(c=>{const b=(c.buyer||'').trim()||'未填代买人';const x=ba[b]=ba[b]||{n:0,amt:0,cred:0};x.n++;x.amt+=C.cashAmt(c);if(C.isProxyCredit(c))x.cred+=C.cashAmt(c);});
+        Object.keys(ba).sort((a,b)=>ba[b].amt-ba[a].amt).forEach(b=>r.push([b,ba[b].n,Math.round(ba[b].amt),Math.round(ba[b].cred),Math.round(ba[b].amt-ba[b].cred)]));
+        r.push(['合计',pr.length,Math.round(ps),Math.round(pr.filter(C.isProxyCredit).reduce((s,c)=>s+C.cashAmt(c),0)),Math.round(ps-pr.filter(C.isProxyCredit).reduce((s,c)=>s+C.cashAmt(c),0))]);}
+      this.dl('资金流水',r);}
+    else if(k==='agent'){const r=[['日期','工程','类型','材料/费用','代付金额','代付说明','备注','单据照片数']];
+      const ag=D.cash.filter(c=>c.agentPay);
+      ag.forEach(c=>r.push([c.date,C.pName(c.pid),c.type,c.item,Math.round(C.cashAmt(c)),c.agentNote||'',c.note||'',(c.images||[]).length]));
+      r.push(['合计','','','',Math.round(ag.reduce((s,c)=>s+C.cashAmt(c),0)),'','',ag.reduce((s,c)=>s+(c.images||[]).length,0)]);
+      const payTotal=D.pays.reduce((s,p)=>s+(parseFloat(p.amt)||0),0);
+      const linkTotal=D.pays.filter(p=>p.agentLink).reduce((s,p)=>s+(parseFloat(p.amt)||0),0);
+      r.push([]);r.push(['联动统计']);r.push(['甲方拨款总额',Math.round(payTotal)],['代付联动拨款',Math.round(linkTotal)],['代付占拨款比%',payTotal?Math.round(linkTotal/payTotal*1000)/10:0]);
+      r.push([]);r.push(['按工程汇总']);r.push(['工程','代付笔数','代付金额','该工程甲方拨款','代付占拨款比%','单据照片数']);
+      const m={};ag.forEach(c=>{const x=m[c.pid]=m[c.pid]||{n:0,amt:0,imgs:0};x.n++;x.amt+=C.cashAmt(c);x.imgs+=(c.images||[]).length;});
+      Object.keys(m).forEach(pid=>{const pa=C.payAmt(pid);r.push([C.pName(pid),m[pid].n,Math.round(m[pid].amt),Math.round(pa),pa?Math.round(m[pid].amt/pa*1000)/10:0,m[pid].imgs]);});
+      r.push([]);r.push(['按类型汇总']);r.push(['类型','代付笔数','代付金额','单据照片数']);
+      const t={};ag.forEach(c=>{const kk=c.type||'未分类';const x=t[kk]=t[kk]||{n:0,amt:0,imgs:0};x.n++;x.amt+=C.cashAmt(c);x.imgs+=(c.images||[]).length;});
+      Object.keys(t).forEach(kk=>r.push([kk,t[kk].n,Math.round(t[kk].amt),t[kk].imgs]));
+      const wl=(D.loans||[]).filter(l=>l.agentPay);
+      r.push([]);r.push(['甲方代发工资明细']);r.push(['日期','工人','归属工程','金额','说明']);
+      wl.forEach(l=>r.push([l.date||'',C.wName(l.wid),C.pName(l.pid),Math.round(l.amt||0),l.note||'']));
+      r.push(['合计','','',Math.round(wl.reduce((s,l)=>s+(parseFloat(l.amt)||0),0)),'']);
+      r.push([]);r.push(['甲方代发工资按工人汇总']);r.push(['工人','代发笔数','代发金额']);
+      const wm={};wl.forEach(l=>{const x=wm[l.wid]=wm[l.wid]||{name:C.wName(l.wid),n:0,amt:0};x.n++;x.amt+=(parseFloat(l.amt)||0);});
+      Object.values(wm).forEach(x=>r.push([x.name,x.n,Math.round(x.amt)]));
+      this.dl('甲方代付统计',r);}
+    else if(k==='credit'){const r=[['工程','欠款对象','欠款类型','笔数','赊欠金额']];
+      const cr={};D.cash.filter(c=>c.credit).forEach(c=>{
+        const kind=C.isProxyCredit(c)?'代买人':'供应商',owner=C.creditOwner(c);
+        const kk=(c.pid||'')+'|'+kind+'|'+owner;const x=cr[kk]=cr[kk]||{pid:c.pid,kind,owner,n:0,amt:0};x.n++;x.amt+=C.cashAmt(c);});
+      const cv=Object.values(cr).sort((a,b)=>b.amt-a.amt);
+      cv.forEach(x=>r.push([C.pName(x.pid),x.owner,x.kind,x.n,Math.round(x.amt)]));
+      r.push(['合计','','',cv.reduce((s,x)=>s+x.n,0),Math.round(cv.reduce((s,x)=>s+x.amt,0))]);
+      const sup=cv.filter(x=>x.kind==='供应商'),buy=cv.filter(x=>x.kind==='代买人');
+      r.push(['其中：欠供应商','','',sup.reduce((s,x)=>s+x.n,0),Math.round(sup.reduce((s,x)=>s+x.amt,0))]);
+      r.push(['其中：欠代买人','','',buy.reduce((s,x)=>s+x.n,0),Math.round(buy.reduce((s,x)=>s+x.amt,0))]);
       this.dl('赊欠款项',r);}
     else if(k==='type'){const tp=document.getElementById('cProj').value,tt=document.getElementById('cType').value,
         tf=document.getElementById('cFrom').value,tt2=document.getElementById('cTo').value;
@@ -1860,16 +2251,34 @@ const CSV={
       const tv=Object.values(pm);
       r.push(['合计',rows.length,Math.round(tv.reduce((s,x)=>s+x.mat,0)),Math.round(tv.reduce((s,x)=>s+x.mach,0)),Math.round(tv.reduce((s,x)=>s+x.oth,0)),Math.round(tv.reduce((s,x)=>s+x.amt,0)),Math.round(tv.reduce((s,x)=>s+x.paid,0)),Math.round(tv.reduce((s,x)=>s+x.credit,0))]);
       this.dl('流水按工程汇总',r);}
+    else if(k==='pflow'){const rows=C.projCashFlow(),s=f=>rows.reduce((a,x)=>a+x[f],0);
+      const r=[['工程','甲方拨款','资金流入合计','已付资金流水','借支/付款给工人','资金支出合计','剩余资金','赊欠未付(负债)','支出占流入比%']];
+      rows.forEach(x=>r.push([x.name,x.paid,x.inSum,x.cashOut,x.loan,x.outSum,x.bal,x.credit,
+        x.inSum?Math.round(x.outSum/x.inSum*1000)/10:0]));
+      const ins=s('inSum'),outs=s('outSum');
+      r.push(['合计',s('paid'),ins,s('cashOut'),s('loan'),outs,s('bal'),s('credit'),ins?Math.round(outs/ins*1000)/10:0]);
+      this.dl('各工程资金流入支出与剩余',r);}
     else if(k==='an'){const r=[['工程','工日','工资合计','材料款','机械费','资金流水','支出合计','动态总金额','期初资金','净投入','清单价','订单价','已拨款','外欠余额','回款率%','暂估盈亏']];
       C.analysis().forEach(a=>r.push([a.name,a.days,a.wage,a.mat,a.mach,a.flow,a.out,a.total,a.start,a.net,a.boq,a.ord,a.paid,a.left,a.rate,a.prof]));this.dl('工程分析',r);}
     else if(k==='andet'){const r=[['类别','工程','金额(元)','日期','说明']];
       const all=[];Object.keys(ANDET).forEach(kind=>ANDET[kind].arr().forEach(x=>all.push(Object.assign({_kind:kind},x))));
       all.sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(x=>r.push([ANDET[x._kind].name,C.pName(x.pid),x.amt,x.date||'',x.note||'']));
       this.dl('录入明细',r);}
-    else if(k==='boq'){const r=[['工程','分项名称','单位','数量','单价','合价','备注']];
-      (D.boqs||[]).forEach(b=>r.push([C.pName(b.pid),b.name,b.unit,b.qty,b.price,(+b.qty||0)*(+b.price||0),b.note]));
+    else if(k==='boq'){const r=[['工程','分项名称','单位','数量','单价','合价','质保金比例(%)','质保金金额(元)','质保金(元)','扣后应收(元)','备注']];
+      const sub={};(D.boqs||[]).forEach(b=>sub[b.pid]=(sub[b.pid]||0)+(parseFloat(b.qty)||0)*(parseFloat(b.price)||0));
+      (D.boqs||[]).forEach(b=>{const a=(+b.qty||0)*(+b.price||0),rr=C.itemRetention(b);
+        r.push([C.pName(b.pid),b.name,b.unit,b.qty,b.price,a,
+          b.retRate||0,b.retAmt||0,Math.round(rr),Math.round(a-rr),b.note]);});
       const total=(D.boqs||[]).reduce((s,b)=>s+(parseFloat(b.qty)||0)*(parseFloat(b.price)||0),0);
-      r.push(['合计','','','','',Math.round(total),'']);this.dl('工程项目清单',r);}
+      const ret=C.retentionSummary();
+      r.push(['合计','','','','',Math.round(total),'','',Math.round(ret.total),Math.round(total-ret.total),'']);
+      r.push([]);r.push(['按工程汇总（含质保金）']);
+      r.push(['工程','清单合价','质保金比例(%)','固定金额','质保金扣留','扣后应收','未退质保金','状态']);
+      Object.keys(sub).forEach(pid=>{const c=C.retentionOf(pid);
+        r.push([C.pName(pid),Math.round(sub[pid]),c.rate,c.amount,c.held,Math.round(sub[pid]-c.held),
+          c.returned?0:c.held,c.returned?'已退':'待退']);});
+      r.push(['质保金合计','','','',Math.round(ret.total),Math.round(total-ret.total),Math.round(ret.unpaid),'']);
+      this.dl('工程项目清单',r);}
     else if(k==='prog'){const r=[['日期','工程','施工阶段/完成内容','完成产值(元)','进度说明']];
       (D.progress||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(x=>r.push([x.date||'',C.pName(x.pid),x.stage||'',Math.round(x.amount||0),x.note||'']));
       r.push(['合计','','',Math.round((D.progress||[]).reduce((s,x)=>s+(parseFloat(x.amount)||0),0)),'']);
@@ -1890,6 +2299,8 @@ const CSV={
         ['现金流出合计',cf.outSum,'已付流水支出 + 借支'],
         ['现金余额',cf.bal,'现金流入 − 现金流出'],
         ['另：赊欠未付款项（负债）',cf.credit,'已计入工程成本，尚未付现金，不减少现金余额']);
+      if(cf.credit)r.push(['其中：欠供应商',Math.round(C.supCreditSum()),'欠材料/机械等供应商'],
+        ['其中：欠代买人',Math.round(C.proxyCreditSum()),'其他人代买且赊欠，欠款对象为代买人']);
       this.dl('现金余额',r);}
     else if(k==='diary'){const r=[['日期','工程','天气','现场人数','施工内容','照片数']];
       (D.diaries||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(d=>r.push([d.date,C.pName(d.pid),d.weather||'',d.workers||'',d.content||'',(d.images||[]).length]));
@@ -1899,7 +2310,7 @@ const CSV={
       (D.todos||[]).forEach(t=>r.push([t.title,C.pName(t.pid),t.due||'',!t.done?(t.due&&t.due<today?'已逾期':'待办'):'已完成',t.note||'']));
       this.dl('待办事项',r);}
   },
-  exportAll(){this.t('boq');setTimeout(()=>this.t('proj'),400);setTimeout(()=>this.t('worker'),800);setTimeout(()=>this.t('mbill'),1100);setTimeout(()=>this.t('ot'),1400);setTimeout(()=>this.t('cash'),1800);setTimeout(()=>this.t('credit'),2200);setTimeout(()=>this.t('type'),2600);setTimeout(()=>this.t('cproj'),3000);setTimeout(()=>this.t('an'),3400);setTimeout(()=>this.t('andet'),3800);setTimeout(()=>this.t('bal'),4200);setTimeout(()=>this.t('diary'),4600);setTimeout(()=>this.t('todo'),5000);}
+  exportAll(){this.t('boq');setTimeout(()=>this.t('proj'),400);setTimeout(()=>this.t('worker'),800);setTimeout(()=>this.t('mbill'),1100);setTimeout(()=>this.t('ot'),1400);setTimeout(()=>this.t('cash'),1800);setTimeout(()=>this.t('credit'),2200);setTimeout(()=>this.t('type'),2600);setTimeout(()=>this.t('cproj'),3000);setTimeout(()=>this.t('an'),3400);setTimeout(()=>this.t('andet'),3800);setTimeout(()=>this.t('bal'),4200);setTimeout(()=>this.t('diary'),4600);setTimeout(()=>this.t('todo'),5000);setTimeout(()=>this.t('loan'),5400);setTimeout(()=>this.t('pflow'),5800);}
 };
 UI.init();
 </script>
