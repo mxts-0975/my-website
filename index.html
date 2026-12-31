@@ -275,6 +275,35 @@ input.num,td input{text-align:right}
   </div>
 </section>
 
+<!-- ============ 工程信息 ============ -->
+<section class="page" id="p-info">
+  <div class="kpis" id="kpiInfo"></div>
+  <div class="card">
+    <h2>工程信息 <span class="tag">每个工程一份基本资料，点「改」填写或修改</span></h2>
+    <div class="bar noprint">
+      <button class="btn sm gh" onclick="CSV.t('info')">⤓ 导出CSV</button>
+      <button class="btn sm gray" onclick="window.print()">🖨 打印</button>
+      <span class="spacer"></span>
+      <label>工程</label><select id="infoProj" style="width:160px" onchange="UI.renderProjInfo()"></select>
+    </div>
+    <div class="wrap"><table id="tbProjInfo"></table></div>
+    <p class="mini" style="margin-top:7px">工程信息保存在本机浏览器，随「备份」JSON 一起导出；合同金额仅作资料登记，不参与工程分析盈亏计算。</p>
+  </div>
+  <div class="card">
+    <h2>工程资料存储 <span class="tag">合同 / 图纸 / 证件 / 验收等资料，可拍照或上传图片（自动压缩存本机）</span></h2>
+    <div class="bar noprint">
+      <button class="btn sm" onclick="UI.docDlg()">＋ 添加资料</button>
+      <button class="btn sm gh" onclick="CSV.t('doc')">⤓ 导出CSV</button>
+      <button class="btn sm gray" onclick="window.print()">🖨 打印</button>
+      <span class="spacer"></span>
+      <label>工程</label><select id="docProj" style="width:160px" onchange="UI.renderProjInfo()"></select>
+      <label>类别</label><select id="docCat" style="width:120px" onchange="UI.renderProjInfo()"></select>
+    </div>
+    <div class="wrap"><table id="tbProjDoc"></table></div>
+    <p class="mini" style="margin-top:7px">资料照片自动压缩后保存在本机浏览器；数据量大时请定期用页头「备份」导出 JSON 留存。</p>
+  </div>
+</section>
+
 <!-- ============ 工人结算 ============ -->
 <section class="page" id="p-worker">
   <div class="kpis" id="kpiWorker"></div>
@@ -580,7 +609,7 @@ input.num,td input{text-align:right}
 <script>
 /* ==================== 数据层 ==================== */
 const KEY='gongdi_jigong_v2';
-const DEFAULT={projects:[],workers:[],dates:[],cells:{},workNotes:[],loans:[],cash:[],orders:[],pays:[],starts:[],boqs:[],retentions:[],diaries:[],todos:[],progress:[],
+const DEFAULT={projects:[],workers:[],dates:[],cells:{},workNotes:[],loans:[],cash:[],orders:[],pays:[],starts:[],boqs:[],retentions:[],diaries:[],todos:[],progress:[],projInfo:[],projDocs:[],
   trades:[],overtime:[],cashTypes:['材料','机械','杂支','其他'],
   loanNotes:['借支','生活费','预付工资','结清尾款','甲方代发工资','其他'],cfg:{otW:1.5,otE:2,otH:3,stdHours:8}};
 let D=JSON.parse(JSON.stringify(DEFAULT));
@@ -844,11 +873,12 @@ const n2=v=>(Math.round((v||0)*100)/100).toLocaleString();
 const money=v=>(v<0?'−':'')+Math.abs(Math.round(v||0)).toLocaleString();
 
 /* ==================== 界面 ==================== */
-const PAGES=[['work','📝 记工录入','记工'],['boq','📑 工程项目清单','清单'],['worker','👷 工人结算','工人'],['cash','💰 资金流水','流水'],['an','📊 工程分析','分析'],['diary','📔 施工日记','日记'],['set','⚙ 设置及说明','设置']];
+const PAGES=[['work','📝 记工录入','记工'],['boq','📑 工程项目清单','清单'],['info','🏗 工程信息','信息'],['worker','👷 工人结算','工人'],['cash','💰 资金流水','流水'],['an','📊 工程分析','分析'],['diary','📔 施工日记','日记'],['set','⚙ 设置及说明','设置']];
 const TYPES=()=>D.cashTypes&&D.cashTypes.length?D.cashTypes:['材料','机械','杂支','其他'];
+const DOC_CATS=['合同','图纸','证件','验收资料','结算资料','其他'];
 /* 工程分析页“录入明细”三类记录：订单价 / 甲方拨款 / 期初资金 */
 const ANDET={order:{name:'订单价',arr:()=>D.orders},pay:{name:'甲方拨款',arr:()=>D.pays},start:{name:'期初资金',arr:()=>D.starts||[]}};
-let cur='work',hidProjs={},workFit=true,diaryDraft=[],diaryWorkers=[],cashDraft=[],loanDraft=[],lightboxImgs=[];
+let cur='work',hidProjs={},workFit=true,diaryDraft=[],diaryWorkers=[],cashDraft=[],loanDraft=[],docDraft=[],lightboxImgs=[];
 
 /* ==================== 删除密码（防误删） ==================== */
 const PWD_KEY='gongdi_del_pwd_v1';
@@ -934,7 +964,7 @@ const UI={
     b2+='</tbody>';document.getElementById('tbWork0')||0;document.getElementById('tbBase').insertAdjacentHTML('afterend','');
     this.renderWorkers(b2);
     const ps=document.getElementById('pwdState');if(ps)ps.textContent=Sec.stateText();
-    this.renderBoq();this.renderProgress();this.renderTypes();this.renderTrades();this.renderOt();this.renderWork();this.renderWorkNotes();this.renderWorkNoteStat();this.renderProj();this.renderWorker();this.renderCash();this.renderProjCash();this.renderAn();this.renderDiary();this.renderTodos();
+    this.renderBoq();this.renderProgress();this.renderTypes();this.renderTrades();this.renderOt();this.renderWork();this.renderWorkNotes();this.renderWorkNoteStat();this.renderProj();this.renderProjInfo();this.renderWorker();this.renderCash();this.renderProjCash();this.renderAn();this.renderDiary();this.renderTodos();
     this.foldTables();
   },
   renderWorkers(b2){
@@ -1322,6 +1352,126 @@ const UI={
     this.fitWorkCols();
   },
 
+  /* --- 工程信息与资料存储 --- */
+  renderProjInfo(){
+    const tb=document.getElementById('tbProjInfo');if(!tb)return;
+    const esc=this.esc;
+    D.projInfo=D.projInfo||[];D.projDocs=D.projDocs||[];
+    const ip=document.getElementById('infoProj');
+    if(ip){const v=ip.value;ip.innerHTML='<option value="">全部工程</option>'+D.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');ip.value=v;}
+    const dp=document.getElementById('docProj');
+    if(dp){const v=dp.value;dp.innerHTML='<option value="">全部工程</option>'+D.projects.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');dp.value=v;}
+    const dc=document.getElementById('docCat');
+    if(dc){const v=dc.value;dc.innerHTML='<option value="">全部类别</option>'+DOC_CATS.map(c=>`<option>${esc(c)}</option>`).join('');dc.value=v;}
+    const fip=ip?ip.value:'',fdp=dp?dp.value:'',fdc=dc?dc.value:'';
+    const infos=D.projects.filter(p=>!fip||p.id===fip);
+    const doneInfo=D.projInfo.filter(x=>D.projects.some(p=>p.id===x.pid)&&Object.keys(x).some(k=>k!=='pid'&&x[k])).length;
+    document.getElementById('kpiInfo').innerHTML=
+      k('工程总数',D.projects.length,'个')+k('已录工程信息',doneInfo,'个','b')+
+      k('工程资料',D.projDocs.length,'条','w')+k('资料照片',D.projDocs.reduce((s,x)=>s+((x.images||[]).length),0),'张');
+    let h='<thead><tr><th class="l">工程</th><th class="l">建设单位</th><th class="l">施工单位</th><th class="l">监理单位</th><th class="l">设计单位</th><th class="l">工程地址</th><th>开工日期</th><th>计划竣工</th><th class="l">合同编号</th><th>合同金额(元)</th><th class="l">负责人 / 电话</th><th class="l">规模 / 结构</th><th style="width:110px">操作</th></tr></thead><tbody>';
+    infos.forEach(p=>{
+      const x=D.projInfo.find(z=>z.pid===p.id)||{};
+      h+=`<tr><td class="l"><b>${esc(p.name)}</b></td>
+        <td class="l mini">${esc(x.owner||'—')}</td><td class="l mini">${esc(x.contractor||'—')}</td>
+        <td class="l mini">${esc(x.supervisor||'—')}</td><td class="l mini">${esc(x.designer||'—')}</td>
+        <td class="l mini">${esc(x.addr||'—')}</td><td class="mini">${esc(x.startDate||'—')}</td><td class="mini">${esc(x.endDate||'—')}</td>
+        <td class="l mini">${esc(x.contractNo||'—')}</td><td>${x.contractAmt?n0(x.contractAmt):'—'}</td>
+        <td class="l mini">${esc(x.manager||'—')}${x.phone?' / '+esc(x.phone):''}</td>
+        <td class="l mini">${esc(x.scale||'—')}${x.struct?' / '+esc(x.struct):''}</td>
+        <td><button class="btn sm gh" onclick="UI.infoDlg('${p.id}')">改</button>${x.pid?` <button class="btn sm dn" onclick="UI.delProjInfo('${p.id}')">删</button>`:''}</td></tr>`;
+    });
+    tb.innerHTML=infos.length?h+'</tbody>':'<tbody><tr><td colspan="13" class="empty">暂无工程，请先在「记工录入」页新增工程</td></tr></tbody>';
+    const docs=D.projDocs.filter(x=>(!fdp||x.pid===fdp)&&(!fdc||x.cat===fdc))
+      .sort((a,b)=>(b.date||'').localeCompare(a.date||'')||String(a.name||'').localeCompare(String(b.name||''),'zh'));
+    let d='<thead><tr><th class="l">日期</th><th class="l">工程</th><th>类别</th><th class="l">资料名称</th><th class="l">说明</th><th>资料照片</th><th style="width:120px">操作</th></tr></thead><tbody>';
+    docs.forEach(x=>{d+=`<tr><td class="l">${esc(x.date||'—')}</td><td class="l">${esc(C.pName(x.pid))}</td>
+      <td><span class="chip">${esc(x.cat||'其他')}</span></td><td class="l"><b>${esc(x.name||'')}</b></td><td class="l mini">${esc(x.note||'')}</td>
+      <td>${(x.images||[]).length?`<button class="btn sm gh" onclick="UI.viewDocImgs('${x.id}')">📷 ${(x.images||[]).length}</button>`:'<span class="mini">—</span>'}</td>
+      <td><button class="btn sm gh" onclick="UI.docDlg('${x.id}')">改</button> <button class="btn sm dn" onclick="UI.delDoc('${x.id}')">删</button></td></tr>`;});
+    d+=`<tr class="sum"><td class="l" colspan="5">合计 ${docs.length} 条资料</td><td>${docs.reduce((s,x)=>s+((x.images||[]).length),0)}</td><td></td></tr></tbody>`;
+    document.getElementById('tbProjDoc').innerHTML=docs.length?d:'<tbody><tr><td colspan="7" class="empty">暂无工程资料，点上方「＋ 添加资料」录入</td></tr></tbody>';
+  },
+  infoDlg(pid){const p=D.projects.find(x=>x.id===pid);if(!p)return alert('工程不存在');
+    D.projInfo=D.projInfo||[];
+    const x=D.projInfo.find(z=>z.pid===pid)||{};
+    this.dlg(`<h3>✎ 工程信息 · ${esc(p.name)}</h3>
+      <div class="row2"><div class="fld"><label>建设单位（甲方）</label><input id="f1" value="${esc(x.owner||'')}"></div>
+      <div class="fld"><label>施工单位（乙方）</label><input id="f2" value="${esc(x.contractor||'')}"></div></div>
+      <div class="row2"><div class="fld"><label>监理单位</label><input id="f3" value="${esc(x.supervisor||'')}"></div>
+      <div class="fld"><label>设计单位</label><input id="f4" value="${esc(x.designer||'')}"></div></div>
+      <div class="fld"><label>工程地址</label><input id="f5" value="${esc(x.addr||'')}"></div>
+      <div class="row2"><div class="fld"><label>开工日期</label><input id="f6" type="date" value="${esc(x.startDate||'')}"></div>
+      <div class="fld"><label>计划竣工日期</label><input id="f7" type="date" value="${esc(x.endDate||'')}"></div></div>
+      <div class="row2"><div class="fld"><label>合同编号</label><input id="f8" value="${esc(x.contractNo||'')}"></div>
+      <div class="fld"><label>合同金额（元）</label><input id="f9" type="number" step="0.01" value="${x.contractAmt||''}"></div></div>
+      <div class="row2"><div class="fld"><label>项目负责人</label><input id="f10" value="${esc(x.manager||'')}"></div>
+      <div class="fld"><label>联系电话</label><input id="f11" value="${esc(x.phone||'')}"></div></div>
+      <div class="row2"><div class="fld"><label>建筑面积 / 工程规模</label><input id="f12" value="${esc(x.scale||'')}" placeholder="如：12000㎡ / 3 栋"></div>
+      <div class="fld"><label>结构类型 / 层数</label><input id="f13" value="${esc(x.struct||'')}" placeholder="如：框架 6 层"></div></div>
+      <div class="fld"><label>工程概况 / 备注</label><textarea id="f14" rows="3">${esc(x.note||'')}</textarea></div>
+      <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button><button class="btn" onclick="UI.saveProjInfo('${pid}')">保存</button></div>`);
+  },
+  saveProjInfo(pid){
+    const g=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
+    D.projInfo=D.projInfo||[];
+    let x=D.projInfo.find(z=>z.pid===pid);
+    if(!x){x={pid};D.projInfo.push(x);}
+    x.owner=g('f1');x.contractor=g('f2');x.supervisor=g('f3');x.designer=g('f4');x.addr=g('f5');
+    x.startDate=g('f6');x.endDate=g('f7');x.contractNo=g('f8');x.contractAmt=parseFloat(g('f9'))||0;
+    x.manager=g('f10');x.phone=g('f11');x.scale=g('f12');x.struct=g('f13');x.note=g('f14');
+    Store.save();this.close();this.render();UI.flash('工程信息已保存');
+  },
+  delProjInfo(pid){Sec.guard('删除该工程的资料信息？不影响工程本身及流水',()=>{D.projInfo=(D.projInfo||[]).filter(x=>x.pid!==pid);Store.save();this.render();UI.flash('工程信息已删除');});},
+  docDlg(id){
+    const editing=!!id,r=editing?(D.projDocs||[]).find(x=>x.id===id):null;
+    if(editing&&!r)return alert('记录不存在');
+    if(!D.projects.length)return alert('先建工程');
+    D.projDocs=D.projDocs||[];
+    docDraft=editing?(r.images||[]).slice():[];
+    const dp=document.getElementById('docProj'),v=dp?dp.value:'';
+    const pid=r?r.pid:(v||D.projects[0].id);
+    const cats=[...new Set([...DOC_CATS,...(r&&r.cat?[r.cat]:[])])];
+    const saveBtn=editing?`<button class="btn" onclick="UI.saveDocEdit('${id}')">保存修改</button>`:`<button class="btn" onclick="UI.doDoc()">保存</button>`;
+    this.dlg(`<h3>${editing?'✎ 修改':'＋ 添加'}工程资料</h3>
+      <div class="row2"><div class="fld"><label>工程</label><select id="s1">${D.projects.map(p=>`<option value="${p.id}"${p.id===pid?' selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+      <div class="fld"><label>资料类别</label><select id="s2">${cats.map(c=>`<option${c===((r&&r.cat)||'合同')?' selected':''}>${esc(c)}</option>`).join('')}</select></div></div>
+      <div class="row2"><div class="fld"><label>资料名称</label><input id="i1" value="${esc(r?r.name:'')}" placeholder="如：施工合同 / 施工图第一册 / 开工许可证"></div>
+      <div class="fld"><label>日期</label><input id="i2" type="date" value="${esc(r?r.date:new Date().toISOString().slice(0,10))}"></div></div>
+      <div class="fld"><label>说明</label><input id="i3" value="${esc(r?r.note:'')}"></div>
+      <div class="fld"><label>资料照片（可多选，自动压缩）</label><input type="file" id="docImgs" accept="image/*" multiple onchange="UI.pickDocImgs(this)"><div id="docThumbs"></div></div>
+      <div class="acts"><button class="btn gray" onclick="UI.close()">取消</button>${saveBtn}</div>`);
+    this.docThumbs();
+  },
+  doDoc(){
+    const name=document.getElementById('i1').value.trim();if(!name)return alert('填写资料名称');
+    D.projDocs=D.projDocs||[];
+    D.projDocs.push({id:Store.uid(),pid:document.getElementById('s1').value,cat:document.getElementById('s2').value,
+      name,date:document.getElementById('i2').value,note:document.getElementById('i3').value.trim(),images:docDraft.slice()});
+    Store.save();this.close();this.render();UI.flash('工程资料已添加');
+  },
+  saveDocEdit(id){
+    const r=(D.projDocs||[]).find(x=>x.id===id);if(!r)return alert('记录不存在');
+    const name=document.getElementById('i1').value.trim();if(!name)return alert('填写资料名称');
+    r.pid=document.getElementById('s1').value;r.cat=document.getElementById('s2').value;r.name=name;
+    r.date=document.getElementById('i2').value;r.note=document.getElementById('i3').value.trim();r.images=docDraft.slice();
+    Store.save();this.close();this.render();UI.flash('工程资料已修改');
+  },
+  delDoc(id){Sec.guard('删除这条工程资料及其照片？',()=>{D.projDocs=(D.projDocs||[]).filter(x=>x.id!==id);Store.save();this.render();UI.flash('工程资料已删除');});},
+  pickDocImgs(input){const files=Array.from(input.files||[]);if(!files.length)return;
+    this.compressImgs(files).then(arr=>{arr.forEach(d=>{if(d)docDraft.push(d);});input.value='';this.docThumbs();});},
+  rmDocImg(i){docDraft.splice(i,1);this.docThumbs();},
+  docThumbs(){const e=document.getElementById('docThumbs');if(!e)return;
+    e.innerHTML=docDraft.map((d,i)=>`<div style="display:inline-block;position:relative;margin:5px 6px 0 0"><img src="${d}" style="width:72px;height:72px;object-fit:cover;border:1px solid var(--line);border-radius:5px;cursor:pointer" onclick="UI.showDocImg('draft',${i})"><span onclick="UI.rmDocImg(${i})" style="position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border-radius:50%;width:18px;height:18px;text-align:center;font-size:12px;line-height:18px;cursor:pointer">×</span></div>`).join('')||'<div class="mini" style="margin-top:5px">暂无资料照片</div>';},
+  showDocImg(src,i){lightboxImgs=src==='draft'?docDraft:(src==='view'?lightboxImgs:(((D.projDocs||[]).find(x=>x.id===src)||{}).images||[]));
+    const d=lightboxImgs[i];if(!d)return;document.getElementById('imgView').src=d;document.getElementById('imgMask').classList.add('on');},
+  viewDocImgs(id){const r=(D.projDocs||[]).find(x=>x.id===id);if(!r||!(r.images||[]).length)return;
+    lightboxImgs=r.images||[];
+    const imgs=lightboxImgs.map((d,i)=>`<img src="${d}" style="width:74px;height:74px;object-fit:cover;border:1px solid var(--line);border-radius:5px;margin:5px 6px 0 0;cursor:pointer" onclick="UI.showDocImg('view',${i})">`).join('');
+    this.dlg(`<h3>资料照片 · ${esc(r.name||'')}</h3>
+      <p class="mini">工程：${esc(C.pName(r.pid))}　类别：${esc(r.cat||'其他')}　日期：${esc(r.date||'—')}</p>
+      <div>${imgs}</div>
+      <div class="acts"><button class="btn gray" onclick="UI.close()">关闭</button><button class="btn" onclick="UI.docDlg('${id}')">修改资料</button></div>`);},
   renderProj(){
     const esc=UI.esc,wName=C.wName,pName=C.pName,cell=C.cell,wage=C.wage;
     const rows=C.byProj().sort((a,b)=>b.wage-a.wage);
@@ -1834,7 +1984,8 @@ const UI={
     D.projects=D.projects.filter(p=>p.id!==id);
     Object.keys(D.cells).forEach(k=>{if(k.split('|')[2]===id)delete D.cells[k];});D.overtime=D.overtime.filter(o=>o.pid!==id);
     D.boqs=D.boqs.filter(b=>b.pid!==id);D.retentions=(D.retentions||[]).filter(r=>r.pid!==id);
-    D.workNotes=(D.workNotes||[]).filter(x=>x.pid!==id);Store.save();this.render();});},
+    D.workNotes=(D.workNotes||[]).filter(x=>x.pid!==id);
+    D.projInfo=(D.projInfo||[]).filter(x=>x.pid!==id);D.projDocs=(D.projDocs||[]).filter(x=>x.pid!==id);Store.save();this.render();});},
   delWorker(id){Sec.guard('删除该工人？相关记工、加班和借支记录也会删除',()=>{
     const loanIds=(D.loans||[]).filter(l=>l.wid===id).map(l=>l.id);
     D.workers=D.workers.filter(w=>w.id!==id);
@@ -2401,6 +2552,14 @@ const CSV={
       if(cf.credit)r.push(['其中：欠供应商',Math.round(C.supCreditSum()),'欠材料/机械等供应商'],
         ['其中：欠代买人',Math.round(C.proxyCreditSum()),'其他人代买且赊欠，欠款对象为代买人']);
       this.dl('现金余额',r);}
+    else if(k==='info'){const r=[['工程','建设单位','施工单位','监理单位','设计单位','工程地址','开工日期','计划竣工日期','合同编号','合同金额(元)','项目负责人','联系电话','建筑面积/规模','结构类型/层数','工程概况/备注']];
+      D.projects.forEach(p=>{const x=(D.projInfo||[]).find(z=>z.pid===p.id)||{};
+        r.push([p.name,x.owner||'',x.contractor||'',x.supervisor||'',x.designer||'',x.addr||'',x.startDate||'',x.endDate||'',x.contractNo||'',x.contractAmt||0,x.manager||'',x.phone||'',x.scale||'',x.struct||'',x.note||'']);});
+      this.dl('工程信息',r);}
+    else if(k==='doc'){const r=[['日期','工程','类别','资料名称','说明','资料照片数']];
+      (D.projDocs||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).forEach(x=>r.push([x.date||'',C.pName(x.pid),x.cat||'',x.name||'',x.note||'',(x.images||[]).length]));
+      r.push(['合计','','',''+(D.projDocs||[]).length+' 条','',(D.projDocs||[]).reduce((s,x)=>s+((x.images||[]).length),0)]);
+      this.dl('工程资料存储',r);}
     else if(k==='worknote'){const r=[['日期','工人','工程','工作内容','工日/工时合计']],gs={};
       (D.workNotes||[]).forEach(x=>{
         const key=(x.date||'')+'|'+(x.pid||'')+'|'+(x.content||'');
@@ -2432,7 +2591,7 @@ const CSV={
       (D.todos||[]).forEach(t=>r.push([t.title,C.pName(t.pid),t.due||'',!t.done?(t.due&&t.due<today?'已逾期':'待办'):'已完成',t.note||'']));
       this.dl('待办事项',r);}
   },
-  exportAll(){this.t('boq');setTimeout(()=>this.t('proj'),400);setTimeout(()=>this.t('worker'),800);setTimeout(()=>this.t('mbill'),1100);setTimeout(()=>this.t('ot'),1400);setTimeout(()=>this.t('cash'),1800);setTimeout(()=>this.t('credit'),2200);setTimeout(()=>this.t('type'),2600);setTimeout(()=>this.t('cproj'),3000);setTimeout(()=>this.t('an'),3400);setTimeout(()=>this.t('andet'),3800);setTimeout(()=>this.t('bal'),4200);setTimeout(()=>this.t('worknote'),4500);setTimeout(()=>this.t('wnstat'),4800);setTimeout(()=>this.t('diary'),5100);setTimeout(()=>this.t('todo'),5400);setTimeout(()=>this.t('loan'),5700);setTimeout(()=>this.t('pflow'),6000);}
+  exportAll(){this.t('boq');setTimeout(()=>this.t('proj'),400);setTimeout(()=>this.t('worker'),800);setTimeout(()=>this.t('mbill'),1100);setTimeout(()=>this.t('ot'),1400);setTimeout(()=>this.t('cash'),1800);setTimeout(()=>this.t('credit'),2200);setTimeout(()=>this.t('type'),2600);setTimeout(()=>this.t('cproj'),3000);setTimeout(()=>this.t('an'),3400);setTimeout(()=>this.t('andet'),3800);setTimeout(()=>this.t('bal'),4200);setTimeout(()=>this.t('worknote'),4500);setTimeout(()=>this.t('wnstat'),4800);setTimeout(()=>this.t('info'),5100);setTimeout(()=>this.t('doc'),5400);setTimeout(()=>this.t('diary'),5700);setTimeout(()=>this.t('todo'),6000);setTimeout(()=>this.t('loan'),6300);setTimeout(()=>this.t('pflow'),6600);}
 };
 UI.init();
 </script>
