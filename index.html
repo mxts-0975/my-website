@@ -2104,8 +2104,13 @@ const UI={
     this.renderWork();},
   setWage(id,v){const w=D.workers.find(x=>x.id===id);if(w){w.wage=parseFloat(v)||0;Store.save();this.render();}},
   setCell(d,w,p,v){const k=d+'|'+w+'|'+p;v=parseFloat(v)||0;
+    /* 手机端录入后停留在当前位置：记录表格横向/纵向滚动与页面位置，重绘后原样恢复 */
+    const t=document.getElementById('tbWork'),wr=t?t.parentNode:null,fb=t?t.closest('.fold-bd'):null;
+    const sx=wr?wr.scrollLeft:0,sy=wr?wr.scrollTop:0,ft=fb?fb.scrollTop:0,px=window.scrollX,py=window.scrollY;
     if(v>0){D.cells[k]=v;if(!D.dates.includes(d))D.dates.push(d);}else delete D.cells[k];
-    Store.save();this.render();},
+    Store.save();this.render();
+    const back=()=>{if(wr){wr.scrollLeft=sx;wr.scrollTop=sy;}if(fb)fb.scrollTop=ft;window.scrollTo(px,py);};
+    back();requestAnimationFrame(back);},
   delProj(id){Sec.guard('删除该工程？相关记工、加班、清单、资金流水、借支与拨款记录也会一并删除',()=>{
     D.projects=D.projects.filter(p=>p.id!==id);
     Object.keys(D.cells).forEach(k=>{if(k.split('|')[2]===id)delete D.cells[k];});D.overtime=D.overtime.filter(o=>o.pid!==id);
