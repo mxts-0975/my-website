@@ -1291,6 +1291,13 @@ const UI={
   toggleWorkFit(){workFit=!workFit;this.fitWorkCols();UI.flash(workFit?'已缩放至显示全部列':'已还原 100%');},
   fitWorkCols(){const t=document.getElementById('tbWork'),wrap=t?t.parentNode:null,btn=document.getElementById('workFitBtn');
     if(!t||!wrap)return;
+    if(window.innerWidth<=768){
+      const pz=Pinch.z.get(t);
+      if(workFit&&pz){t.style.zoom=pz;return;}
+      Pinch.z.delete(t);t.style.zoom='1';
+      if(btn)btn.innerHTML='🔍 缩放至全部显示列';
+      return;
+    }
     t.style.zoom='1';
     let z=1;
     if(workFit&&window.innerWidth>768){const avail=wrap.clientWidth,natural=t.scrollWidth;
@@ -2772,6 +2779,59 @@ const CSV={
   },
   exportAll(){this.t('boq');setTimeout(()=>this.t('proj'),400);setTimeout(()=>this.t('worker'),800);setTimeout(()=>this.t('mbill'),1100);setTimeout(()=>this.t('ot'),1400);setTimeout(()=>this.t('cash'),1800);setTimeout(()=>this.t('credit'),2200);setTimeout(()=>this.t('type'),2600);setTimeout(()=>this.t('cproj'),3000);setTimeout(()=>this.t('an'),3400);setTimeout(()=>this.t('andet'),3800);setTimeout(()=>this.t('bal'),4200);setTimeout(()=>this.t('worknote'),4500);setTimeout(()=>this.t('wnstat'),4800);setTimeout(()=>this.t('info'),5100);setTimeout(()=>this.t('doc'),5400);setTimeout(()=>this.t('diary'),5700);setTimeout(()=>this.t('todo'),6000);setTimeout(()=>this.t('loan'),6300);setTimeout(()=>this.t('pflow'),6600);setTimeout(()=>this.t('work'),6900);setTimeout(()=>this.t('projects'),7200);setTimeout(()=>this.t('workers'),7500);}
 };
+/* ==================== 手机版明细双指缩放（≤768px，仅缩放明细表格，不缩放整页） ==================== */
+const Pinch={
+  z:new WeakMap(),
+  ok(){return window.innerWidth<=768;},
+  wrapOf(t){return t&&t.closest?t.closest('section.page .wrap'):null;},
+  targetOf(w){return w&&w.firstElementChild;},
+  dist(t){const a=t[0],b=t[1];return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);},
+  apply(w,cx,cy,nz){
+    const el=Pinch.targetOf(w);if(!el)return;
+    const oz=Pinch.z.get(el)||1;
+    nz=Math.max(0.5,Math.min(3,Math.round(nz*100)/100));
+    if(nz===oz)return;
+    const r=w.getBoundingClientRect(),rx=cx-r.left,ry=cy-r.top,sl=w.scrollLeft,st=w.scrollTop;
+    el.style.zoom=nz;Pinch.z.set(el,nz);
+    w.scrollLeft=(sl+rx)*(nz/oz)-rx;
+    w.scrollTop=(st+ry)*(nz/oz)-ry;
+  },
+  init(){
+    if(Pinch._on)return;Pinch._on=1;
+    let start=null;
+    document.addEventListener('touchstart',e=>{
+      if(!Pinch.ok()||e.touches.length!==2)return;
+      const w=Pinch.wrapOf(e.touches[0].target);if(!w||Pinch.wrapOf(e.touches[1].target)!==w)return;
+      const el=Pinch.targetOf(w);if(!el)return;
+      start={w,el,d:Pinch.dist(e.touches),z:Pinch.z.get(el)||1};
+    },{passive:true});
+    document.addEventListener('touchmove',e=>{
+      if(!start||e.touches.length!==2)return;
+      if(Pinch.wrapOf(e.touches[0].target)!==start.w)return;
+      e.preventDefault();
+      const d=Pinch.dist(e.touches);if(!d||!start.d)return;
+      const cx=(e.touches[0].clientX+e.touches[1].clientX)/2,cy=(e.touches[0].clientY+e.touches[1].clientY)/2;
+      Pinch.apply(start.w,cx,cy,start.z*d/start.d);
+    },{passive:false});
+    const end=e=>{if(!e.touches||e.touches.length<2)start=null;};
+    document.addEventListener('touchend',end,{passive:true});
+    document.addEventListener('touchcancel',end,{passive:true});
+    /* iOS Safari 手势事件：阻止整页缩放，只缩放手指所在的明细区域 */
+    let gs=null;
+    document.addEventListener('gesturestart',e=>{
+      if(!Pinch.ok())return;
+      const w=Pinch.wrapOf(e.target);if(!w)return;
+      const el=Pinch.targetOf(w);if(!el)return;
+      e.preventDefault();gs={w,el,z:Pinch.z.get(el)||1};
+    },{passive:false});
+    document.addEventListener('gesturechange',e=>{
+      if(!gs)return;e.preventDefault();
+      Pinch.apply(gs.w,(e.clientX!=null?e.clientX:window.innerWidth/2),(e.clientY!=null?e.clientY:window.innerHeight/2),gs.z*(e.scale||1));
+    },{passive:false});
+    document.addEventListener('gestureend',()=>{gs=null;},{passive:true});
+  }
+};
+Pinch.init();
 UI.init();
 </script>
 </body>
