@@ -1000,8 +1000,8 @@ const UI={
         hd.appendChild(btns);
         if(foldBtnKey==='work'){
           const host=document.createElement('span');host.id='workFilterHost';host.className='noprint';
+          /* 整行点击都能展开/收起；只有下拉按钮与下拉面板内部不触发折叠切换 */
           host.style.cssText='display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin-left:6px;max-width:100%';
-          host.onclick=ev=>ev.stopPropagation();
           const pf=document.getElementById('projFilter');
           if(pf){host.innerHTML=pf.innerHTML;pf.innerHTML='';pf.style.display='none';}
           hd.insertBefore(host,btns);
@@ -1362,11 +1362,11 @@ const UI={
     const pCnt=pSel.length+(pubOn?1:0),pList=pSel.map(p=>p.name).concat(pubOn?['公摊']:[]);
     const pLab=!workDPs||pCnt===P.length+1?'全部工程':(pCnt<=2?pList.join('、'):pList[0]+' 等'+pCnt+'项');
     (document.getElementById('workFilterHost')||document.getElementById('projFilter')).innerHTML=
-      `<div class="msDrop${msOpen.w?' open':''}" id="msDrop-w"><button type="button" class="msBtn" onclick="UI.msToggle('w',event)">工人：<b>${esc(wLab)}</b> ▾</button><div class="msPanel">`+
+      `<div class="msDrop${msOpen.w?' open':''}" id="msDrop-w"><button type="button" class="msBtn" onclick="UI.msToggle('w',event)">工人：<b>${esc(wLab)}</b> ▾</button><div class="msPanel" onclick="event.stopPropagation()">`+
       `<div class="msActs"><button type="button" class="btn sm gh" onclick="UI.workWAll(1)">全选</button><button type="button" class="btn sm gray" onclick="UI.workWAll(0)">清空</button></div>`+
       W.map(w=>`<label class="chk${wOn(w.id)?' on':''}"><input type="checkbox"${wOn(w.id)?' checked':''} onchange="UI.toggleWorkW('${w.id}')">${esc(w.name)}</label>`).join('')+
       `</div></div>`+
-      `<div class="msDrop${msOpen.p?' open':''}" id="msDrop-p"><button type="button" class="msBtn" onclick="UI.msToggle('p',event)">工程：<b>${esc(pLab)}</b> ▾</button><div class="msPanel">`+
+      `<div class="msDrop${msOpen.p?' open':''}" id="msDrop-p"><button type="button" class="msBtn" onclick="UI.msToggle('p',event)">工程：<b>${esc(pLab)}</b> ▾</button><div class="msPanel" onclick="event.stopPropagation()">`+
       `<div class="msActs"><button type="button" class="btn sm gh" onclick="UI.workPAll(1)">全选</button><button type="button" class="btn sm gray" onclick="UI.workPAll(0)">清空</button></div>`+
       P.map(p=>`<label class="chk${pOn(p.id)?' on':''}"><input type="checkbox"${pOn(p.id)?' checked':''} onchange="UI.toggleWorkP('${p.id}')">${esc(p.name)}</label>`).join('')+
       `<label class="chk${pubOn?' on':''}"><input type="checkbox"${pubOn?' checked':''} onchange="UI.toggleWorkP('${ALLPID}')">全部工程（公摊）</label>`+
