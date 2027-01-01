@@ -1391,7 +1391,7 @@ const UI={
         if(pi===0)h+=`<td class="l" rowspan="${rowspan}" style="background:${wbg};border-left:4px solid ${wbar};color:${wfg}"><b>${esc(w.name)}</b><div class="mini">${n0(C.wage(w.id))}${u}${t?' · '+esc(t.name):''}</div></td>`;
         h+=`<td class="l mini">${esc(p.name)}</td><td class="mini">${n0(C.wage(w.id))}</td>`;
         DS.forEach(d=>{const v=cell(d,w.id,p.id),wd=new Date(d+'T00:00:00').getDay();
-          h+=`<td style="padding:3px;${wd===0||wd===6?'background:#fdfaf7':''}"><input class="num" style="border:none;width:100%;padding:2px;background:${v>0?'var(--main-l)':'transparent'};font-weight:${v>0?700:400}" type="number" step="0.5" min="0" value="${v||''}" placeholder="—" onchange="UI.setCell('${d}','${w.id}','${p.id}',this.value)"></td>`;});
+          h+=`<td style="padding:3px;${wd===0||wd===6?'background:#fdfaf7':''}"><input class="num" style="border:none;width:100%;padding:2px;background:${v>0?'var(--main-l)':'transparent'};font-weight:${v>0?700:400}" type="number" step="0.5" min="0" value="${v||''}" placeholder="—" data-k="${d}|${w.id}|${p.id}" onchange="UI.setCell('${d}','${w.id}','${p.id}',this.value)"></td>`;});
         let rs=0;DS.forEach(d=>{rs+=cell(d,w.id,p.id);});
         h+=`<td><b>${n2(rs)}</b></td><td class="pos">${n0(C.payWP(w.id,p.id,DS)+pubPay*SH[p.id])}</td></tr>`;
       });
@@ -1401,7 +1401,7 @@ const UI={
         if(!show.length)h+=`<td class="l" rowspan="1" style="background:${wbg};border-left:4px solid ${wbar};color:${wfg}"><b>${esc(w.name)}</b><div class="mini">${n0(C.wage(w.id))}${u}${t?' · '+esc(t.name):''}</div></td>`;
         h+=`<td class="l mini" title="全部工程（公摊）：工资按各工程订单价占比分摊计入工程成本">全部工程（公摊） <span class="chip b">公摊</span></td><td class="mini">${n0(C.wage(w.id))}</td>`;
         DS.forEach(d=>{const v=cell(d,w.id,ALLPID),wd=new Date(d+'T00:00:00').getDay();
-          h+=`<td style="padding:3px;${wd===0||wd===6?'background:#fdfaf7':''}"><input class="num" style="border:none;width:100%;padding:2px;background:${v>0?'var(--main-l)':'transparent'};font-weight:${v>0?700:400}" type="number" step="0.5" min="0" value="${v||''}" placeholder="—" onchange="UI.setCell('${d}','${w.id}','${ALLPID}',this.value)"></td>`;});
+          h+=`<td style="padding:3px;${wd===0||wd===6?'background:#fdfaf7':''}"><input class="num" style="border:none;width:100%;padding:2px;background:${v>0?'var(--main-l)':'transparent'};font-weight:${v>0?700:400}" type="number" step="0.5" min="0" value="${v||''}" placeholder="—" data-k="${d}|${w.id}|${ALLPID}" onchange="UI.setCell('${d}','${w.id}','${ALLPID}',this.value)"></td>`;});
         let rp=0;DS.forEach(d=>{rp+=cell(d,w.id,ALLPID);});
         h+=`<td><b>${n2(rp)}</b></td><td class="pos" title="公摊工日/工时工资（含公摊加班），已按订单价占比分摊到各工程">${n0(pubPay)}</td></tr>`;
       }
@@ -2110,7 +2110,29 @@ const UI={
     if(v>0){D.cells[k]=v;if(!D.dates.includes(d))D.dates.push(d);}else delete D.cells[k];
     Store.save();this.render();
     const back=()=>{if(wr){wr.scrollLeft=sx;wr.scrollTop=sy;}if(fb)fb.scrollTop=ft;window.scrollTo(px,py);};
-    back();requestAnimationFrame(back);},
+    if(window.innerWidth<=768){
+      /* 手机端表格显示不全：每次记工后自动把刚录入的格子滚动到可视区域中间 */
+      if(!this.revealWorkCell(k))back();
+      requestAnimationFrame(()=>{if(!this.revealWorkCell(k))back();});
+    }else{back();requestAnimationFrame(back);}
+  },
+  /* 把指定格子（key = 日期|工人|工程）滚动到可视区域中间；找不到该格子时返回 false */
+  revealWorkCell(k){
+    if(!k||window.innerWidth>768)return false;
+    const run=()=>{
+      const inp=document.querySelector('#tbWork input[data-k="'+k+'"]');if(!inp)return false;
+      const fold=inp.closest('.fold');if(fold&&!fold.classList.contains('open'))fold.classList.add('open');
+      const w2=inp.closest('.wrap'),f2=inp.closest('.fold-bd');
+      if(w2){const r=inp.getBoundingClientRect(),q=w2.getBoundingClientRect();w2.scrollLeft+=(r.left+r.width/2)-(q.left+q.width/2);w2.scrollTop+=(r.top+r.height/2)-(q.top+q.height/2);}
+      if(f2){const r=inp.getBoundingClientRect(),q=f2.getBoundingClientRect();f2.scrollTop+=(r.top+r.height/2)-(q.top+q.height/2);}
+      const r=inp.getBoundingClientRect();
+      if(r.top<0||r.bottom>window.innerHeight)window.scrollBy(0,r.top-Math.max(70,(window.innerHeight-r.height)/2));
+      return true;
+    };
+    if(!run())return false;
+    requestAnimationFrame(run);
+    return true;
+  },
   delProj(id){Sec.guard('删除该工程？相关记工、加班、清单、资金流水、借支与拨款记录也会一并删除',()=>{
     D.projects=D.projects.filter(p=>p.id!==id);
     Object.keys(D.cells).forEach(k=>{if(k.split('|')[2]===id)delete D.cells[k];});D.overtime=D.overtime.filter(o=>o.pid!==id);
@@ -2313,7 +2335,7 @@ const UI={
       D.workNotes=D.workNotes.filter(x=>!(x.date===d&&x.wid===wid&&x.pid===pid));
       D.workNotes.push(rec);
     }else if(old){D.workNotes=D.workNotes.filter(x=>x.id!==old.id);}
-    Store.save();this.close();this.render();UI.flash('已记工');
+    Store.save();this.close();this.render();this.revealWorkCell(d+'|'+wid+'|'+pid);UI.flash('已记工');
   },
   pickWorkImgs(input){const files=Array.from(input.files||[]);if(!files.length)return;
     this.compressImgs(files).then(arr=>{arr.forEach(d=>{if(d)workDraft.push(d);});input.value='';this.workThumbs();});},
@@ -2451,7 +2473,7 @@ const UI={
     workDWs=new Set(ws);workDPs=new Set([p]);msOpen.w=0;msOpen.p=0;
     const wmEl=document.getElementById('workMonth');
     if(wmEl&&ds.length)wmEl.value=ds[ds.length-1].slice(0,7);
-    Store.save();this.close();this.render();UI.flash('已写入 '+(ds.length*ws.length)+' 格');},
+    Store.save();this.close();this.render();this.revealWorkCell(ds[ds.length-1]+'|'+ws[0]+'|'+p);UI.flash('已写入 '+(ds.length*ws.length)+' 格');},
   /* --- 批量更改记工：按 工人 × 日期 批量修改 工程 / 工日数 / 工作内容（只改已有记录） --- */
   beDlg(){if(!D.workers.length||!D.projects.length)return alert('先建工程、工人');
     this._beSel=new Set();this._beWs=new Set();this._beYm=new Date().toISOString().slice(0,7);
